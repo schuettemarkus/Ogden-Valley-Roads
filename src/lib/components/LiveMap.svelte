@@ -1,0 +1,352 @@
+<script lang="ts">
+	import 'maplibre-gl/dist/maplibre-gl.css';
+	import * as maplibregl from 'maplibre-gl';
+	// Bundle MapLibre's tile worker with the app (self-hosted, no CDN).
+	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+	maplibregl.setWorkerUrl(workerUrl);
+	import { onMount } from 'svelte';
+	import { snapshot } from '#lib/app/snapshot.svelte.ts';
+	import { toGeo } from '#lib/app/geo.ts';
+	import { STATUS_META } from '#lib/app/status-meta.ts';
+	import MapSheet from './MapSheet.svelte';
+	import type { Status } from '#lib/shared/types.ts';
+
+	let el: HTMLDivElement;
+	let map: maplibregl.Map | null = null;
+	let ready = $state(false);
+	let selected = $state<{ kind: string; id: string | number } | null>(null);
+	let locateError = $state<string | null>(null);
+	const LAYERS = [
+		{ key: 'events', label: 'Closures & events', ids: ['events-line', 'events-point', 'detours'] },
+		{
+			key: 'corridors',
+			label: 'Road conditions',
+			ids: (['CLOSED', 'RESTRICTED', 'DELAYS', 'CAUTION', 'OPEN', 'UNKNOWN'] as Status[]).map(
+				(s) => `corr-${s}`
+			)
+		},
+		{ key: 'cameras', label: 'Cameras', ids: ['cameras'] },
+		{ key: 'plows', label: 'Snow plows', ids: ['plows'] },
+		{ key: 'signs', label: 'Message signs', ids: ['signs'] },
+		{ key: 'stations', label: 'Weather stations', ids: ['stations', 'stations-label'] }
+	];
+	let visible = $state<Record<string, boolean>>({
+		events: true,
+		corridors: true,
+		cameras: true,
+		plows: true,
+		signs: false,
+		stations: false
+	});
+
+	// Colorblind-safe: each status also has its own dash pattern (see DESIGN.md).
+	const DASH: Record<Status, number[] | null> = {
+		CLOSED: null,
+		RESTRICTED: [3, 1.2, 0.6, 1.2],
+		DELAYS: [3, 1.5],
+		CAUTION: [1.4, 1.2],
+		OPEN: null,
+		UNKNOWN: [0.3, 1.5]
+	};
+	const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+	const dark = () =>
+		matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light';
+
+	function addArrow(m: maplibregl.Map) {
+		const c = document.createElement('canvas');
+		c.width = c.height = 48;
+		const g = c.getContext('2d')!;
+		g.fillStyle = '#ffb547';
+		g.strokeStyle = '#111';
+		g.lineWidth = 3;
+		g.beginPath();
+		g.moveTo(24, 4);
+		g.lineTo(42, 42);
+		g.lineTo(24, 33);
+		g.lineTo(6, 42);
+		g.closePath();
+		g.fill();
+		g.stroke();
+		m.addImage('plow-arrow', g.getImageData(0, 0, 48, 48), { pixelRatio: 2 });
+	}
+
+	function install(m: maplibregl.Map) {
+		const s = snapshot.data;
+		const geo = s ? toGeo(s) : null;
+		const empty = { type: 'FeatureCollection', features: [] } as any;
+		for (const k of ['corridors', 'events', 'cameras', 'signs', 'stations', 'plows'] as const) {
+			m.addSource(k, { type: 'geojson', data: geo?.[k] ?? empty });
+		}
+		const surface = css('--surface');
+		(Object.keys(DASH) as Status[]).forEach((st) => {
+			m.addLayer({
+				id: `corr-casing-${st}`,
+				type: 'line',
+				source: 'corridors',
+				filter: ['==', ['get', 'status'], st],
+				layout: { 'line-cap': 'round', 'line-join': 'round' },
+				paint: { 'line-color': surface, 'line-width': 11 }
+			});
+		});
+		(Object.keys(DASH) as Status[]).forEach((st) => {
+			m.addLayer({
+				id: `corr-${st}`,
+				type: 'line',
+				source: 'corridors',
+				filter: ['==', ['get', 'status'], st],
+				layout: { 'line-cap': DASH[st] ? 'butt' : 'round', 'line-join': 'round' },
+				paint: {
+					'line-color': css(`--${st.toLowerCase()}`),
+					'line-width': st === 'CLOSED' ? 8 : 6,
+					...(DASH[st] ? { 'line-dasharray': DASH[st]! } : {})
+				}
+			});
+		});
+		m.addLayer({
+			id: 'detours',
+			type: 'line',
+			source: 'events',
+			filter: ['==', ['get', 'kind'], 'detour'],
+			paint: { 'line-color': css('--text'), 'line-width': 3, 'line-dasharray': [2, 2] }
+		});
+		m.addLayer({
+			id: 'events-line',
+			type: 'line',
+			source: 'events',
+			filter: ['all', ['==', ['get', 'kind'], 'event'], ['==', ['geometry-type'], 'LineString']],
+			paint: {
+				'line-color': ['case', ['get', 'closure'], css('--closed'), css('--text')],
+				'line-width': 4,
+				'line-opacity': 0.9
+			}
+		});
+		m.addLayer({
+			id: 'events-point',
+			type: 'circle',
+			source: 'events',
+			filter: ['all', ['==', ['get', 'kind'], 'event'], ['==', ['geometry-type'], 'Point']],
+			paint: {
+				'circle-radius': 9,
+				'circle-color': ['case', ['get', 'closure'], css('--closed'), css('--text')],
+				'circle-stroke-color': surface,
+				'circle-stroke-width': 3
+			}
+		});
+		m.addLayer({
+			id: 'cameras',
+			type: 'circle',
+			source: 'cameras',
+			paint: {
+				'circle-radius': 7,
+				'circle-color': css('--text-2'),
+				'circle-stroke-color': surface,
+				'circle-stroke-width': 2.5
+			}
+		});
+		m.addLayer({
+			id: 'signs',
+			type: 'circle',
+			source: 'signs',
+			paint: {
+				'circle-radius': 6,
+				'circle-color': ['case', ['get', 'active'], '#ffb547', css('--text-3')],
+				'circle-stroke-color': '#111',
+				'circle-stroke-width': 2
+			}
+		});
+		m.addLayer({
+			id: 'stations',
+			type: 'circle',
+			source: 'stations',
+			paint: {
+				'circle-radius': 5,
+				'circle-color': surface,
+				'circle-stroke-color': css('--text-2'),
+				'circle-stroke-width': 2
+			}
+		});
+		m.addLayer({
+			id: 'stations-label',
+			type: 'symbol',
+			source: 'stations',
+			layout: {
+				'text-field': ['get', 'label'],
+				'text-size': 12,
+				'text-offset': [0, 1.2],
+				'text-font': ['Noto Sans Regular']
+			},
+			paint: { 'text-color': css('--text'), 'text-halo-color': surface, 'text-halo-width': 1.5 }
+		});
+		addArrow(m);
+		m.addLayer({
+			id: 'plows',
+			type: 'symbol',
+			source: 'plows',
+			layout: {
+				'icon-image': 'plow-arrow',
+				'icon-rotate': ['get', 'heading'],
+				'icon-rotation-alignment': 'map',
+				'icon-allow-overlap': true
+			}
+		});
+		applyVisibility();
+		ready = true;
+	}
+
+	function applyVisibility() {
+		if (!map) return;
+		for (const l of LAYERS) {
+			for (const id of l.ids) {
+				for (const lid of [id, id.replace('corr-', 'corr-casing-')]) {
+					if (map.getLayer(lid))
+						map.setLayoutProperty(lid, 'visibility', visible[l.key] ? 'visible' : 'none');
+				}
+			}
+		}
+	}
+
+	// Push new snapshots into the map sources.
+	$effect(() => {
+		const s = snapshot.data;
+		if (!ready || !map || !s) return;
+		const geo = toGeo(s);
+		for (const [k, v] of Object.entries(geo))
+			(map.getSource(k) as maplibregl.GeoJSONSource | undefined)?.setData(v as any);
+	});
+	$effect(() => {
+		void JSON.stringify(visible);
+		applyVisibility();
+	});
+
+	onMount(() => {
+		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		map = new maplibregl.Map({
+			container: el,
+			style: `https://tiles.openfreemap.org/styles/${dark() ? 'dark' : 'positron'}`,
+			bounds: [
+				[-112.0, 41.1],
+				[-111.45, 41.46]
+			],
+			fitBoundsOptions: { padding: 24 },
+			attributionControl: { compact: true },
+			fadeDuration: reduce ? 0 : 300
+		});
+		map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+		map.on('load', () => install(map!));
+		const clickable = [
+			'events-point',
+			'events-line',
+			'cameras',
+			'signs',
+			'stations',
+			'plows',
+			...(Object.keys(DASH) as Status[]).map((s) => `corr-${s}`)
+		];
+		map.on('click', (e: maplibregl.MapMouseEvent) => {
+			const box: [maplibregl.PointLike, maplibregl.PointLike] = [
+				[e.point.x - 10, e.point.y - 10],
+				[e.point.x + 10, e.point.y + 10]
+			];
+			const f = map!.queryRenderedFeatures(box, { layers: clickable.filter((l) => map!.getLayer(l)) })[0];
+			selected = f ? { kind: f.properties.kind, id: f.properties.id } : null;
+		});
+		for (const l of clickable) {
+			map.on('mouseenter', l, () => (map!.getCanvas().style.cursor = 'pointer'));
+			map.on('mouseleave', l, () => (map!.getCanvas().style.cursor = ''));
+		}
+		return () => map?.remove();
+	});
+
+	let me: maplibregl.Marker | null = null;
+	function locate() {
+		locateError = null;
+		if (!navigator.geolocation) return (locateError = 'Location is not available on this device.');
+		navigator.geolocation.getCurrentPosition(
+			(p) => {
+				const ll: [number, number] = [p.coords.longitude, p.coords.latitude];
+				const dot = document.createElement('div');
+				dot.className = 'size-4 rounded-full border-[3px] border-white shadow';
+				dot.style.background = css('--brand');
+				me?.remove();
+				me = new maplibregl.Marker({ element: dot }).setLngLat(ll).addTo(map!);
+				map!.easeTo({ center: ll, zoom: Math.max(map!.getZoom(), 12) });
+			},
+			() => (locateError = 'Couldn’t get your location.'),
+			{ enableHighAccuracy: true, timeout: 10_000 }
+		);
+	}
+</script>
+
+<div class="relative h-full w-full">
+	<div bind:this={el} class="h-full w-full" role="region" aria-label="Map of Ogden Valley roads"></div>
+
+	<div class="absolute top-3 left-3 flex max-w-[calc(100%-70px)] flex-wrap gap-2">
+		{#each LAYERS as l (l.key)}
+			<button
+				class="h-10 rounded-full border px-3.5 text-[13px] font-semibold shadow-[var(--shadow)] {visible[
+					l.key
+				]
+					? 'border-ink bg-ink text-bg'
+					: 'border-line bg-surface text-ink-2'}"
+				aria-pressed={visible[l.key]}
+				onclick={() => (visible[l.key] = !visible[l.key])}
+			>
+				{l.label}
+			</button>
+		{/each}
+	</div>
+
+	<button
+		class="absolute right-3 bottom-[max(1.5rem,env(safe-area-inset-bottom))] flex h-12 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[15px] font-semibold shadow-[var(--shadow)]"
+		onclick={locate}
+	>
+		<svg
+			viewBox="0 0 24 24"
+			class="size-5"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			aria-hidden="true"
+		>
+			<path d="M12 2v3M12 19v3M2 12h3M19 12h3M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z" />
+		</svg>
+		Locate me
+	</button>
+	{#if locateError}<p
+			class="absolute right-3 bottom-20 rounded-xl bg-surface px-3 py-2 text-[13px] shadow"
+			role="alert"
+		>
+			{locateError}
+		</p>{/if}
+
+	<details
+		class="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-3 rounded-2xl border border-line bg-surface px-4 py-2 text-[13px] shadow-[var(--shadow)]"
+	>
+		<summary class="cursor-pointer py-1 font-semibold">Legend</summary>
+		<ul class="mt-2 space-y-1.5 pb-1">
+			{#each Object.keys(DASH) as st (st)}
+				{@const d = DASH[st as Status]}
+				<li class="flex items-center gap-2">
+					<svg width="36" height="8" aria-hidden="true">
+						<line
+							x1="2"
+							y1="4"
+							x2="34"
+							y2="4"
+							stroke={STATUS_META[st as Status].color}
+							stroke-width="5"
+							stroke-dasharray={d ? d.map((x) => x * 5).join(' ') : undefined}
+						/>
+					</svg>
+					{STATUS_META[st as Status].word}
+				</li>
+			{/each}
+			<li class="text-ink-3">
+				Red marks: closures · dark marks: other UDOT events · grey dots: cameras · arrows: plows
+			</li>
+		</ul>
+	</details>
+
+	{#if selected}<MapSheet {selected} onclose={() => (selected = null)} />{/if}
+</div>
