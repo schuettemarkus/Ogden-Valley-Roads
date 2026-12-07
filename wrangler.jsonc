@@ -14,8 +14,8 @@
 	// 720 KV writes/day at a 2-minute interval (free tier: 1,000/day).
 	"triggers": { "crons": ["*/2 * * * *"] },
 	"kv_namespaces": [
-		// Replace id with the output of `wrangler kv namespace create SNAPSHOT` before the first deploy.
-		{ "binding": "SNAPSHOT", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }
+		// Created 2026-12-07 with `wrangler kv namespace create SNAPSHOT` (an ID, not a secret).
+		{ "binding": "SNAPSHOT", "id": "4305fed340404cb08c2ecb51549f2613" }
 	]
 	// Secrets (never in this file): UDOT_API_KEY — `wrangler secret put UDOT_API_KEY`.
 }
