@@ -146,7 +146,7 @@
 		>
 			Previous
 		</button>
-		<span class="mono">{index + 1} / {cams.length} · refreshes every 60 s</span>
+		<span class="nums">{index + 1} / {cams.length} · refreshes every 60 s</span>
 		<button
 			class="h-12 rounded-full bg-white/15 px-5 font-semibold disabled:opacity-30"
 			onclick={() => go(1)}

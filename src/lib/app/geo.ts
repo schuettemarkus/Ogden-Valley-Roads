@@ -1,5 +1,5 @@
 // Snapshot → GeoJSON for the map. Geometry comes only from UDOT polylines/points.
-import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
+import { CORRIDORS, CORRIDOR_BY_ID } from '#lib/corridors.ts';
 import { decodePolyline } from '#lib/shared/polyline.ts';
 import type { Snapshot } from '#lib/shared/types.ts';
 
@@ -31,6 +31,21 @@ export function toGeo(s: Snapshot) {
 					}))
 				)
 				.filter((f) => f.geometry.coordinates.length > 1)
+				.concat(
+					CORRIDORS.filter((c) => c.geometry && !s.roadConditions.some((r) => r.corridorId === c.id)).map(
+						(c) => ({
+							type: 'Feature',
+							geometry: line(c.geometry!.polyline),
+							properties: {
+								kind: 'corridor',
+								id: c.id,
+								name: c.name,
+								status: status.get(c.id) ?? 'UNKNOWN',
+								segment: c.geometry!.source
+							}
+						})
+					)
+				)
 		),
 		events: fc(
 			s.events.flatMap((e) => {

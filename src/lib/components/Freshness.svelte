@@ -36,5 +36,5 @@
 			style="background:{offline ? 'var(--unknown)' : dot}"
 		></span>
 	</span>
-	<span class="mono">{text}</span>
+	<span class="nums">{text}</span>
 </span>

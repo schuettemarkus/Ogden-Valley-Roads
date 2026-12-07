@@ -54,7 +54,7 @@
 	{#if corridor}
 		{@const cfg = CORRIDOR_BY_ID[corridor.id]}
 		<p class="tight pr-10 text-[20px] font-semibold">
-			{cfg.name} <span class="mono text-[13px] font-normal text-ink-3">{cfg.route}</span>
+			{cfg.name} <span class="nums text-[13px] font-normal text-ink-3">{cfg.route}</span>
 		</p>
 		<div class="mt-2"><StatusPill status={corridor.status} /></div>
 		<p class="mt-2">{corridor.reason}</p>
@@ -72,7 +72,7 @@
 		</p>
 		<p class="mt-2 whitespace-pre-line">{event.description}</p>
 		{#if event.detourInstructions}<p class="mt-2"><b>Detour:</b> {event.detourInstructions}</p>{/if}
-		<p class="mono mt-2 text-[12px] text-ink-3">
+		<p class="nums mt-2 text-[12px] text-ink-3">
 			{event.location ?? event.roadway} · UDOT event #{event.id} · updated {clock(event.lastUpdated)}
 		</p>
 	{:else if cam}
@@ -82,33 +82,33 @@
 		<p class="pr-10 text-[13px] text-ink-2">{sign.name}</p>
 		{#if sign.messages.length}
 			{#each sign.messages as m, i (i)}<p
-					class="mono mt-2 rounded-lg bg-[#111] px-3 py-2 text-[14px] whitespace-pre-line text-[#ffb547] uppercase"
+					class="nums mt-2 rounded-lg bg-[#111] px-3 py-2 text-[14px] whitespace-pre-line text-[#ffb547] uppercase"
 				>
 					{m}
 				</p>{/each}
 		{:else}<p class="mt-2 text-ink-2">Sign is blank.</p>{/if}
-		<p class="mono mt-2 text-[12px] text-ink-3">UDOT message sign · {clock(sign.lastUpdated)}</p>
+		<p class="nums mt-2 text-[12px] text-ink-3">UDOT message sign · {clock(sign.lastUpdated)}</p>
 	{:else if station}
 		<p class="tight pr-10 text-[17px] font-semibold">{station.name}</p>
 		<dl class="mt-2 grid grid-cols-2 gap-2 text-[15px]">
 			<div>
 				<dt class="text-[13px] text-ink-2">Air</dt>
-				<dd class="mono">{t(station.airTemp)}</dd>
+				<dd class="nums">{t(station.airTemp)}</dd>
 			</div>
 			<div>
 				<dt class="text-[13px] text-ink-2">Surface</dt>
-				<dd class="mono">
+				<dd class="nums">
 					{t(station.surfaceTemp)}{station.surfaceStatus ? ` · ${station.surfaceStatus}` : ''}
 				</dd>
 			</div>
 			<div>
 				<dt class="text-[13px] text-ink-2">Wind</dt>
-				<dd class="mono">
+				<dd class="nums">
 					{station.windSpeed ?? '—'} mph{station.windGust ? `, gust ${station.windGust}` : ''}
 				</dd>
 			</div>
 		</dl>
-		<p class="mono mt-2 text-[12px] text-ink-3">
+		<p class="nums mt-2 text-[12px] text-ink-3">
 			UDOT weather station · fetched {timeAgo(
 				s?.sources['udot-weatherstations']?.fetchedAt ?? null,
 				clockStore.now
@@ -119,7 +119,7 @@
 		<p class="mt-1">
 			{plow.heading !== null ? `Heading ${Math.round(plow.heading)}°` : 'Heading not reported'}
 		</p>
-		<p class="mono mt-2 text-[12px] text-ink-3">
+		<p class="nums mt-2 text-[12px] text-ink-3">
 			Position reported {timeAgo(plow.lastUpdated, clockStore.now)}
 		</p>
 	{:else}

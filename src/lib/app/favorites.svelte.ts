@@ -1,26 +1,34 @@
-// Starred cameras, stored on this device only.
-const KEY = 'ovroads:favcams:v1';
-
-class Favorites {
-	ids = $state<number[]>([]);
-	constructor() {
+// Starred cameras and roads, stored on this device only.
+class FavoriteSet<T extends string | number> {
+	ids = $state<T[]>([]);
+	#key: string;
+	constructor(key: string, valid: (x: unknown) => x is T) {
+		this.#key = key;
 		try {
-			const v = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-			if (Array.isArray(v)) this.ids = v.filter((x) => typeof x === 'number');
+			const v = JSON.parse(localStorage.getItem(key) ?? '[]');
+			if (Array.isArray(v)) this.ids = v.filter(valid);
 		} catch {
-			/* private mode */
+			/* private mode or blocked storage */
 		}
 	}
-	has(id: number) {
+	has(id: T) {
 		return this.ids.includes(id);
 	}
-	toggle(id: number) {
+	toggle(id: T) {
 		this.ids = this.has(id) ? this.ids.filter((x) => x !== id) : [...this.ids, id];
 		try {
-			localStorage.setItem(KEY, JSON.stringify(this.ids));
+			localStorage.setItem(this.#key, JSON.stringify(this.ids));
 		} catch {
 			/* ignore */
 		}
 	}
 }
-export const favorites = new Favorites();
+
+export const favorites = new FavoriteSet<number>(
+	'ovroads:favcams:v1',
+	(x): x is number => typeof x === 'number'
+);
+export const favRoads = new FavoriteSet<string>(
+	'ovroads:favroads:v1',
+	(x): x is string => typeof x === 'string'
+);

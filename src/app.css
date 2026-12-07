@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter-tight/wght.css';
-@import '@fontsource-variable/geist-mono/wght.css';
 
 /* Tokens — see DESIGN.md */
 :root {
@@ -29,6 +28,20 @@
 	--unknown-bg: #e8ecf0;
 
 	--shadow: 0 1px 2px rgb(13 21 32 / 0.06), 0 4px 16px rgb(13 21 32 / 0.04);
+	--star: #e8a200;
+	--shadow-lg: 0 2px 6px rgb(13 21 32 / 0.08), 0 16px 40px rgb(13 21 32 / 0.12);
+	--glass: rgb(255 255 255 / 0.72);
+	--glass-border: rgb(255 255 255 / 0.6);
+	--hero-fallback: linear-gradient(160deg, #dfe6ee, #c9d3de);
+	--band: linear-gradient(155deg, #0e2a5c 0%, #1f4fbf 55%, #3f86f5 100%);
+
+	/* Bright status colours for use on top of camera photos (theme-independent). */
+	--open-on-img: #6ee39d;
+	--caution-on-img: #ffd466;
+	--delays-on-img: #ffa868;
+	--restricted-on-img: #ff94c6;
+	--closed-on-img: #ff8a80;
+	--unknown-on-img: #d0d8e2;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -58,6 +71,12 @@
 		--unknown-bg: #1c232d;
 
 		--shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+		--star: #ffc642;
+		--shadow-lg: 0 2px 6px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.45);
+		--glass: rgb(24 30 40 / 0.66);
+		--glass-border: rgb(255 255 255 / 0.08);
+		--hero-fallback: linear-gradient(160deg, #1d2633, #111821);
+		--band: linear-gradient(155deg, #081733 0%, #143a8f 60%, #2a63c9 100%);
 	}
 }
 :root[data-theme='dark'] {
@@ -84,11 +103,16 @@
 	--unknown: #a3afbd;
 	--unknown-bg: #1c232d;
 	--shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+	--star: #ffc642;
+	--shadow-lg: 0 2px 6px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.45);
+	--glass: rgb(24 30 40 / 0.66);
+	--glass-border: rgb(255 255 255 / 0.08);
+	--hero-fallback: linear-gradient(160deg, #1d2633, #111821);
+	--band: linear-gradient(155deg, #081733 0%, #143a8f 60%, #2a63c9 100%);
 }
 
 @theme {
 	--font-sans: 'Inter Tight Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
-	--font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
 	--color-bg: var(--bg);
 	--color-surface: var(--surface);
 	--color-surface-2: var(--surface-2);
@@ -114,10 +138,9 @@ body {
 	font-feature-settings: 'cv11', 'ss01';
 	min-height: 100dvh;
 }
+.nums,
 .mono {
-	font-family: var(--font-mono);
 	font-variant-numeric: tabular-nums;
-	letter-spacing: 0;
 }
 .tight {
 	letter-spacing: -0.02em;
@@ -156,4 +179,18 @@ body {
 	overflow: hidden;
 	clip: rect(0 0 0 0);
 	white-space: nowrap;
+}
+
+/* Liquid-glass surfaces (tab bar, sticky header). */
+.glass {
+	background: var(--glass);
+	-webkit-backdrop-filter: blur(24px) saturate(1.6);
+	backdrop-filter: blur(24px) saturate(1.6);
+	border: 1px solid var(--glass-border);
+}
+.no-scrollbar {
+	scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+	display: none;
 }

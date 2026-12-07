@@ -74,7 +74,7 @@
 	</button>
 	<figcaption class="mt-1.5">
 		<p class="text-[13px] leading-[18px]">{cam.name}</p>
-		<p class="mono text-[12px] text-ink-3">
+		<p class="nums text-[12px] text-ink-3">
 			{enabled && !failed
 				? loadedAt
 					? `Image loaded ${timeAgo(loadedAt, clockStore.now)}`

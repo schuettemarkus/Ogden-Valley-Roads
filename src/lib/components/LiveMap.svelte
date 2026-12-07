@@ -46,7 +46,7 @@
 		DELAYS: [3, 1.5],
 		CAUTION: [1.4, 1.2],
 		OPEN: null,
-		UNKNOWN: [0.3, 1.5]
+		UNKNOWN: [1, 1.2]
 	};
 	const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 	const dark = () =>
