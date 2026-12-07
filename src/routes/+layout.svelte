@@ -1,0 +1,147 @@
+<script lang="ts">
+	import '../app.css';
+	import favicon from '#lib/assets/favicon.svg';
+	import { page } from '$app/state';
+	import { onMount } from 'svelte';
+	import { snapshot } from '#lib/app/snapshot.svelte.ts';
+	import { clockStore } from '#lib/app/now.svelte.ts';
+	import Wordmark from '#lib/components/Wordmark.svelte';
+	import Freshness from '#lib/components/Freshness.svelte';
+	import Topo from '#lib/components/Topo.svelte';
+	import type { LayoutProps } from './$types';
+
+	let { children }: LayoutProps = $props();
+
+	onMount(() => {
+		snapshot.start();
+		clockStore.start();
+	});
+
+	const tabs = [
+		{ href: '/', label: 'Status', icon: 'M4 6h16M4 12h16M4 18h10' },
+		{ href: '/about', label: 'About', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 11v6M12 7.5v.5' }
+	];
+	const active = (href: string) =>
+		href === '/'
+			? page.url.pathname === '/' || page.url.pathname.startsWith('/corridor')
+			: page.url.pathname.startsWith(href);
+
+	// Pull-to-refresh (touch, at top of page).
+	let pull = $state(0);
+	let startY: number | null = null;
+	function onTouchStart(e: TouchEvent) {
+		startY = scrollY <= 0 ? e.touches[0].clientY : null;
+	}
+	function onTouchMove(e: TouchEvent) {
+		if (startY === null) return;
+		pull = Math.max(0, Math.min(90, (e.touches[0].clientY - startY) * 0.5));
+	}
+	function onTouchEnd() {
+		if (pull >= 60) snapshot.refresh();
+		pull = 0;
+		startY = null;
+	}
+</script>
+
+<svelte:head>
+	<link rel="icon" href={favicon} />
+</svelte:head>
+
+<svelte:window ontouchstart={onTouchStart} ontouchmove={onTouchMove} ontouchend={onTouchEnd} />
+
+<a
+	href="#main"
+	class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:p-3"
+>
+	Skip to content
+</a>
+
+<div class="mx-auto flex min-h-dvh max-w-6xl">
+	<!-- Desktop sidebar -->
+	<nav
+		class="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-r border-line px-4 py-6 lg:flex"
+		aria-label="Main"
+	>
+		<a href="/" class="mb-6 px-3"><Wordmark size={26} /></a>
+		{#each tabs as t (t.href)}
+			<a
+				href={t.href}
+				class="flex h-12 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors {active(
+					t.href
+				)
+					? 'bg-surface-2 text-ink'
+					: 'text-ink-2 hover:bg-surface-2'}"
+				aria-current={active(t.href) ? 'page' : undefined}
+			>
+				<svg
+					viewBox="0 0 24 24"
+					class="size-5"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					aria-hidden="true"
+				>
+					<path d={t.icon} />
+				</svg>
+				{t.label}
+			</a>
+		{/each}
+		<p class="mt-auto px-3 text-[12px] leading-[17px] text-ink-3">
+			Independent app. Not affiliated with or endorsed by UDOT. Always obey posted signs.
+		</p>
+	</nav>
+
+	<div class="min-w-0 flex-1">
+		<header class="relative overflow-hidden border-b border-line pt-[env(safe-area-inset-top)] text-ink">
+			<Topo />
+			<div class="relative flex h-16 items-center justify-between gap-4 px-4 lg:px-8">
+				<a href="/" class="lg:invisible" aria-label="OV Roads home"><Wordmark /></a>
+				<Freshness snap={snapshot.data} offline={snapshot.offline} />
+			</div>
+		</header>
+
+		{#if pull > 0}
+			<div class="flex justify-center text-[13px] text-ink-2" style="height:{pull}px" aria-hidden="true">
+				<span class="self-end pb-2">{pull >= 60 ? 'Release to refresh' : 'Pull to refresh'}</span>
+			</div>
+		{/if}
+
+		<main id="main" class="px-4 pt-5 pb-[calc(96px+env(safe-area-inset-bottom))] lg:px-8 lg:pb-12">
+			{@render children()}
+		</main>
+	</div>
+</div>
+
+<!-- Mobile tab bar -->
+<nav
+	class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+	aria-label="Main"
+>
+	<div class="mx-auto flex max-w-xl">
+		{#each tabs as t (t.href)}
+			<a
+				href={t.href}
+				class="flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[12px] font-semibold {active(
+					t.href
+				)
+					? 'text-ink'
+					: 'text-ink-3'}"
+				aria-current={active(t.href) ? 'page' : undefined}
+			>
+				<svg
+					viewBox="0 0 24 24"
+					class="size-6"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					aria-hidden="true"
+				>
+					<path d={t.icon} />
+				</svg>
+				{t.label}
+			</a>
+		{/each}
+	</div>
+</nav>
