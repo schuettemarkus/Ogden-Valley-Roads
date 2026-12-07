@@ -2,6 +2,7 @@
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import { clockStore } from '#lib/app/now.svelte.ts';
@@ -10,6 +11,10 @@
 	import { freshness } from '#lib/shared/freshness.ts';
 	import { isSeasonallyClosed, summarize } from '#lib/shared/status.ts';
 	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
+	import { region } from '#lib/app/region.svelte.ts';
+	import { location } from '#lib/app/location.svelte.ts';
+	import RegionPicker from '#lib/components/RegionPicker.svelte';
+	import TodayStrip from '#lib/components/TodayStrip.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -28,8 +33,9 @@
 		if (!s) return '';
 		if (freshness(s, clockStore.now) === 'unavailable')
 			return 'Data is out of date — check udottraffic.utah.gov';
+		const ids = region.current.corridorIds;
 		const live = s.corridors.filter(
-			(c) => !isSeasonallyClosed(c, CORRIDOR_BY_ID[c.id] ?? { seasonal: false })
+			(c) => ids.includes(c.id) && !isSeasonallyClosed(c, CORRIDOR_BY_ID[c.id] ?? { seasonal: false })
 		);
 		const issues = live.filter((c) =>
 			['CLOSED', 'RESTRICTED', 'DELAYS', 'CAUTION'].includes(c.status)
@@ -39,8 +45,10 @@
 	});
 
 	onMount(() => {
+		document.getElementById('seo')?.remove(); // crawler-only content (see scripts/seo.ts)
 		snapshot.start();
 		clockStore.start();
+		location.start();
 	});
 
 	const tabs = [
@@ -58,20 +66,52 @@
 			? page.url.pathname === '/' || page.url.pathname.startsWith('/corridor')
 			: page.url.pathname.startsWith(href);
 
-	// Pull-to-refresh (touch, at top of page).
+	// Touch gestures on every page:
+	//  • pull down at the top → refresh live data (not on the map, where dragging pans);
+	//  • swipe right from the left edge → go back (like iOS), or home if there's no history.
+	const EDGE = 28;
 	let pull = $state(0);
-	let startY: number | null = null;
+	let swipe = $state(0);
+	let refreshing = $state(false);
+	let start: { x: number; y: number; mode: 'pull' | 'back' | null } | null = null;
 	function onTouchStart(e: TouchEvent) {
-		startY = scrollY <= 0 && page.url.pathname !== '/map' ? e.touches[0].clientY : null;
+		const t = e.touches[0];
+		if (e.touches.length !== 1) return (start = null);
+		const back = t.clientX <= EDGE && page.url.pathname !== '/';
+		const top = scrollY <= 0 && page.url.pathname !== '/map';
+		start = back || top ? { x: t.clientX, y: t.clientY, mode: null } : null;
+		if (start && back) start.mode = 'back';
 	}
 	function onTouchMove(e: TouchEvent) {
-		if (startY === null) return;
-		pull = Math.max(0, Math.min(90, (e.touches[0].clientY - startY) * 0.5));
+		if (!start) return;
+		const t = e.touches[0];
+		const dx = t.clientX - start.x;
+		const dy = t.clientY - start.y;
+		if (start.mode === 'back') {
+			if (Math.abs(dy) > 60 && Math.abs(dy) > dx) return ((start = null), (swipe = 0));
+			swipe = Math.max(0, Math.min(140, dx));
+		} else {
+			if (start.mode === null && Math.abs(dx) > Math.abs(dy) + 8) return (start = null);
+			start.mode = 'pull';
+			pull = Math.max(0, Math.min(96, dy * 0.5));
+		}
 	}
-	function onTouchEnd() {
-		if (pull >= 60 && page.url.pathname !== '/map') snapshot.refresh();
+	async function onTouchEnd() {
+		if (start?.mode === 'back' && swipe >= 90) {
+			if (history.length > 1) history.back();
+			else goto('/');
+		}
+		if (start?.mode === 'pull' && pull >= 60 && !refreshing) {
+			refreshing = true;
+			try {
+				await snapshot.refresh();
+			} finally {
+				refreshing = false;
+			}
+		}
 		pull = 0;
-		startY = null;
+		swipe = 0;
+		start = null;
 	}
 </script>
 
@@ -79,7 +119,66 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<svelte:window ontouchstart={onTouchStart} ontouchmove={onTouchMove} ontouchend={onTouchEnd} />
+<svelte:window
+	ontouchstart={onTouchStart}
+	ontouchmove={onTouchMove}
+	ontouchend={onTouchEnd}
+	ontouchcancel={onTouchEnd}
+/>
+
+<!-- Gesture feedback -->
+{#if pull > 0 || refreshing}
+	<div
+		class="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+64px)] z-50 flex justify-center"
+		aria-live="polite"
+	>
+		<span
+			class="glass flex size-10 items-center justify-center rounded-full shadow-[var(--shadow-lg)]"
+			style="transform: translateY({refreshing ? 8 : pull - 40}px); opacity:{refreshing
+				? 1
+				: Math.min(1, pull / 60)}"
+		>
+			<svg
+				viewBox="0 0 24 24"
+				class="size-5 {refreshing ? 'animate-spin' : ''}"
+				style={refreshing ? '' : `transform: rotate(${pull * 3}deg)`}
+				fill="none"
+				stroke={pull >= 60 || refreshing ? 'var(--brand)' : 'currentColor'}
+				stroke-width="2.4"
+				stroke-linecap="round"
+				aria-hidden="true"
+			>
+				<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4" />
+			</svg>
+			<span class="sr-only">
+				{refreshing ? 'Refreshing' : pull >= 60 ? 'Release to refresh' : 'Pull to refresh'}
+			</span>
+		</span>
+	</div>
+{/if}
+{#if swipe > 0}
+	<div
+		class="pointer-events-none fixed top-1/2 left-0 z-50 -translate-y-1/2"
+		style="transform: translate({Math.min(swipe, 90) / 2 - 20}px, -50%); opacity:{Math.min(1, swipe / 90)}"
+		aria-hidden="true"
+	>
+		<span
+			class="glass flex size-11 items-center justify-center rounded-full shadow-[var(--shadow-lg)]"
+			style={swipe >= 90 ? 'color:var(--brand)' : ''}
+		>
+			<svg
+				viewBox="0 0 24 24"
+				class="size-5"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2.6"
+				stroke-linecap="round"
+			>
+				<path d="m15 5-7 7 7 7" />
+			</svg>
+		</span>
+	</div>
+{/if}
 
 <a
 	href="#main"
@@ -125,27 +224,22 @@
 	</nav>
 
 	<div class="min-w-0 flex-1">
+		<!-- One top bar on every page. -->
 		<header class="glass sticky top-0 z-30 !border-x-0 !border-t-0 pt-[env(safe-area-inset-top)] text-ink">
-			{#if page.url.pathname === '/'}
-				<div class="flex items-start justify-between gap-3 px-4 py-2.5 lg:px-8">
-					<div class="min-w-0">
-						<p class="text-[12px] font-semibold tracking-wide text-ink-3 uppercase">{today}</p>
-						<h1 class="tight text-[24px] leading-[28px] font-bold">Ogden Valley</h1>
-						{#if headline}<p class="line-clamp-2 text-[14px] leading-[19px] text-ink-2">{headline}</p>{/if}
-					</div>
-					<div class="shrink-0 pt-0.5"><Freshness snap={snapshot.data} offline={snapshot.offline} /></div>
-				</div>
-			{:else}
-				<div class="flex h-14 items-center justify-between gap-4 px-4 lg:px-8">
-					<a href="/" class="lg:invisible" aria-label="OV Roads home"><Wordmark /></a>
-					<Freshness snap={snapshot.data} offline={snapshot.offline} />
-				</div>
-			{/if}
+			<div class="flex h-14 items-center justify-between gap-4 px-4 lg:px-8">
+				<a href="/" class="lg:invisible" aria-label="UT Roads home"><Wordmark /></a>
+				<Freshness snap={snapshot.data} offline={snapshot.offline} />
+			</div>
 		</header>
-
-		{#if pull > 0}
-			<div class="flex justify-center text-[13px] text-ink-2" style="height:{pull}px" aria-hidden="true">
-				<span class="self-end pb-2">{pull >= 60 ? 'Release to refresh' : 'Pull to refresh'}</span>
+		{#if page.url.pathname === '/'}
+			<!-- Home page header: date, region (switcher), road summary and today's tiles. -->
+			<div class="px-4 pt-4 lg:px-8">
+				<p class="text-[12px] font-semibold tracking-wide text-ink-3 uppercase">{today}</p>
+				<RegionPicker />
+				{#if headline}<p class="text-[15px] leading-[20px] text-ink-2">{headline}</p>{/if}
+				{#if snapshot.data}
+					<div class="mt-3"><TodayStrip snap={snapshot.data} region={region.current} /></div>
+				{/if}
 			</div>
 		{/if}
 

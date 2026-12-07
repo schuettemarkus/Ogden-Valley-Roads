@@ -1,8 +1,8 @@
-# OV Roads
+# UT Roads
 
 Real-time status of the roads into Utah's Ogden Valley — Ogden Canyon, Trappers Loop, Weber Canyon, Snowbasin Road, Powder Mountain Road, the North Ogden Divide and Monte Cristo — on one glanceable screen. Web (PWA) now; iOS/Android via Capacitor later.
 
-> OV Roads is an independent app and is not affiliated with or endorsed by the Utah Department of Transportation. Data from UDOT Traffic and the National Weather Service. Always obey posted signs.
+> UT Roads is an independent app and is not affiliated with or endorsed by the Utah Department of Transportation. Data from UDOT Traffic and the National Weather Service. Always obey posted signs.
 
 **Rule #1:** only real, sourced data. Every status carries its source record and timestamp; missing data is shown as "No UDOT report", never as open. See `src/lib/shared/status.ts` and `src/lib/shared/integrity.ts`.
 

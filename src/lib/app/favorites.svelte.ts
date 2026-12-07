@@ -32,3 +32,8 @@ export const favRoads = new FavoriteSet<string>(
 	'ovroads:favroads:v1',
 	(x): x is string => typeof x === 'string'
 );
+/** Starred ski areas: pinned to the top of "Heading to". */
+export const favResorts = new FavoriteSet<string>(
+	'ovroads:favresorts:v1',
+	(x): x is string => typeof x === 'string'
+);

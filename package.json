@@ -10,7 +10,7 @@
 		"dev": "vite dev",
 		"dev:worker": "wrangler dev --test-scheduled --port 8787",
 		"poll:local": "curl -s \"http://127.0.0.1:8787/cdn-cgi/handler/scheduled?cron=*/2+*+*+*+*\"",
-		"build": "vite build",
+		"build": "vite build && tsx scripts/seo.ts",
 		"preview": "wrangler dev --port 8787",
 		"prepare": "svelte-kit sync || echo \"\"; git config core.hooksPath .githooks || true",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc -p worker/tsconfig.json && tsc -p tsconfig.scripts.json",
@@ -19,7 +19,8 @@
 		"test": "svelte-kit sync && vitest run",
 		"inspect": "tsx scripts/inspect-udot.ts",
 		"check:live": "tsx scripts/check-live.ts",
-		"deploy": "npm run build && wrangler deploy"
+		"deploy": "npm run build && wrangler deploy",
+		"icons": "tsx scripts/make-icons.ts"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^5.20261205.1",

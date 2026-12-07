@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { CORRIDORS } from '#lib/corridors.ts';
+	import { ALL_CORRIDORS, CORRIDOR_BY_ID } from '#lib/corridors.ts';
+	import { region } from '#lib/app/region.svelte.ts';
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import { favorites } from '#lib/app/favorites.svelte.ts';
 	import CameraTile from '#lib/components/CameraTile.svelte';
@@ -11,14 +12,18 @@
 		favorites.ids.map((id) => cams.find((c) => c.id === id)).filter((c): c is Camera => !!c)
 	);
 	const groups = $derived(
-		CORRIDORS.map((c) => ({ c, cams: cams.filter((x) => x.corridorId === c.id) })).filter(
-			(g) => g.cams.length
-		)
+		// This region's roads first, then every other covered road.
+		[
+			...region.current.corridorIds.map((id) => CORRIDOR_BY_ID[id]),
+			...ALL_CORRIDORS.filter((c) => !region.current.corridorIds.includes(c.id))
+		]
+			.map((c) => ({ c, cams: cams.filter((x) => x.corridorId === c.id) }))
+			.filter((g) => g.cams.length)
 	);
 	let viewer = $state<{ list: Camera[]; start: number } | null>(null);
 </script>
 
-<svelte:head><title>Cameras — OV Roads</title></svelte:head>
+<svelte:head><title>Cameras — UT Roads</title></svelte:head>
 
 <h1 class="tight text-[32px] leading-[36px] font-bold">Cameras</h1>
 <p class="mt-1 text-ink-2">

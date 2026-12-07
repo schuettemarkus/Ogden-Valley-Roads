@@ -10,6 +10,10 @@
 	import { etas, trips } from '#lib/app/trip.svelte.ts';
 	import { camTick, camUrl } from '#lib/app/camtick.svelte.ts';
 	import LocationChip from './LocationChip.svelte';
+	import { region } from '#lib/app/region.svelte.ts';
+	import { favResorts } from '#lib/app/favorites.svelte.ts';
+	import StarButton from './StarButton.svelte';
+	import MapsIcon from './MapsIcon.svelte';
 	import ResortDetail from './ResortDetail.svelte';
 	import type { CorridorStatus, Snapshot, Status } from '#lib/shared/types.ts';
 
@@ -51,19 +55,39 @@
 			// Time/miles of the recommended route; statewide resorts have one route = the direct drive.
 			const t = (pick && trip?.times?.[pick.approach.id]) || (eta?.resorts?.[r.id] ?? null);
 			return { r, i, hint, trip, pick, t };
-		}).sort((a, b) => (a.t?.minutes ?? Infinity) - (b.t?.minutes ?? Infinity) || a.i - b.i)
+		}).sort(
+			(a, b) =>
+				// Starred ski areas stay on top.
+				Number(!favResorts.has(a.r.id)) - Number(!favResorts.has(b.r.id)) ||
+				(a.t?.minutes ?? Infinity) - (b.t?.minutes ?? Infinity) ||
+				// No drive times yet: this region's ski areas first.
+				Number(!region.current.resortIds.includes(a.r.id)) -
+					Number(!region.current.resortIds.includes(b.r.id)) ||
+				a.i - b.i
+		)
 	);
+	// Always show every starred ski area, plus a few more.
+	const min = $derived(Math.max(6, favResorts.ids.length + 3));
 	const visible = $derived(
 		showAll || open
 			? showAll
 				? rows
-				: rows.slice(0, Math.max(6, rows.findIndex((x) => x.r.id === open) + 1))
-			: rows.slice(0, 6)
+				: rows.slice(0, Math.max(min, rows.findIndex((x) => x.r.id === open) + 1))
+			: rows.slice(0, min)
 	);
 
 	$effect(() => camTick.acquire());
 	const byId = $derived(new Map<string, CorridorStatus>(snap.corridors.map((c) => [c.id, c])));
 	const onImg = (s: Status) => (stale ? 'var(--unknown-on-img)' : `var(--${s.toLowerCase()}-on-img)`);
+	/** Road status, worded so it can't be read as the resort's own status. */
+	const ROAD: Record<Status, string> = {
+		OPEN: 'Roads open',
+		CAUTION: 'Road caution',
+		DELAYS: 'Road delays',
+		RESTRICTED: 'Road restricted',
+		CLOSED: 'Road closed',
+		UNKNOWN: 'No road report'
+	};
 	/** 36m · 1h 22m · 5h */
 	const hm = (m: number) => (m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}`);
 	const heroCam = $derived.by(() => {
@@ -110,7 +134,7 @@
 
 	<div class="relative p-4 lg:p-6">
 		<div class="flex items-center justify-between gap-3 px-1">
-			<h2 id="trip-title" class="tight text-[28px] leading-[32px] font-bold">Heading to</h2>
+			<h2 id="trip-title" class="tight text-[28px] leading-[32px] font-bold whitespace-nowrap">Heading to</h2>
 			<LocationChip />
 		</div>
 		<p class="mt-1 px-1 text-[13px] text-white/65">
@@ -120,7 +144,7 @@
 		</p>
 
 		<ul class="mt-4 space-y-2" aria-label="Ski areas">
-			{#each visible as x, i (x.r.id)}
+			{#each visible as x (x.r.id)}
 				{@const isOpen = open === x.r.id}
 				{@const s7 = snap.weather[x.r.nws]?.snow7d?.inches}
 				<li
@@ -128,55 +152,75 @@
 						? 'bg-white/14 ring-white/30'
 						: 'bg-white/8 ring-white/12'} backdrop-blur-xl"
 				>
-					<button
-						class="flex min-h-[64px] w-full items-center gap-3 px-4 py-3 text-left"
-						aria-expanded={isOpen}
-						onclick={() => toggle(x.r.id)}
-					>
-						<span class="nums w-5 shrink-0 text-[13px] font-semibold text-white/45">{i + 1}</span>
-						<span class="min-w-0 flex-1">
-							<span class="block truncate text-[17px] leading-[22px] font-bold">{x.r.name}</span>
-							<span class="mt-0.5 flex items-center gap-1.5 text-[12px] font-semibold text-white/70">
-								<span
-									class="size-2 shrink-0 rounded-full"
-									style="background:{x.pick ? onImg(x.pick.worst) : onImg('CLOSED')}"
-								></span>
-								<span class="truncate">
-									{x.pick ? STATUS_META[x.pick.worst].word : 'Closed'} · {x.r.area}{s7 != null && s7 >= 1
-										? ` · ❄ ${Math.round(s7)}″ / 7 d`
-										: ''}
+					<div class="flex items-center pl-1">
+						<StarButton
+							tone="dark"
+							on={favResorts.has(x.r.id)}
+							label={favResorts.has(x.r.id) ? `Unstar ${x.r.name}` : `Star ${x.r.name} to keep it on top`}
+							onclick={() => favResorts.toggle(x.r.id)}
+						/>
+						<button
+							class="flex min-h-[64px] min-w-0 flex-1 items-center gap-3 py-3 pr-4 pl-1 text-left"
+							aria-expanded={isOpen}
+							onclick={() => toggle(x.r.id)}
+						>
+							<span class="min-w-0 flex-1">
+								<span class="block truncate text-[17px] leading-[22px] font-bold">{x.r.name}</span>
+								<span class="mt-0.5 flex items-center gap-1.5 text-[12px] font-semibold text-white/70">
+									<span
+										class="size-2 shrink-0 rounded-full"
+										style="background:{x.pick ? onImg(x.pick.worst) : onImg('CLOSED')}"
+									></span>
+									<svg
+										viewBox="0 0 24 24"
+										class="-ml-0.5 size-3.5 shrink-0"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2.2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+									>
+										<path d="M5 17h14M6 17v2M18 17v2M4 13l2-6h12l2 6v4H4v-4ZM4 13h16" />
+									</svg>
+									<span class="truncate">
+										{ROAD[x.pick ? x.pick.worst : 'CLOSED']} · {x.r.area}{s7 != null && s7 >= 1
+											? ` · ❄ ${Math.round(s7)}″ / 7 d`
+											: ''}
+									</span>
 								</span>
 							</span>
-						</span>
-						<span class="shrink-0 text-right">
-							{#if x.t}
-								<span class="nums block text-[18px] leading-[22px] font-extrabold">{hm(x.t.minutes)}</span>
-								<span class="nums block text-[12px] text-white/60">{x.t.miles} mi</span>
-							{:else if location.point}
-								<span class="block h-5 w-12 animate-pulse rounded bg-white/15"></span>
-							{/if}
-						</span>
-						<svg
-							viewBox="0 0 24 24"
-							class="size-4 shrink-0 text-white/50 transition-transform duration-200 {isOpen
-								? 'rotate-180'
-								: ''}"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2.4"
-							stroke-linecap="round"
-							aria-hidden="true"
-						>
-							<path d="m6 9 6 6 6-6" />
-						</svg>
-					</button>
+							<span class="shrink-0 text-right">
+								{#if x.t}
+									<span class="nums block text-[18px] leading-[22px] font-extrabold">{hm(x.t.minutes)}</span>
+									<span class="nums block text-[12px] text-white/60">{x.t.miles} mi</span>
+								{:else if location.point}
+									<span class="block h-5 w-12 animate-pulse rounded bg-white/15"></span>
+								{/if}
+							</span>
+							<svg
+								viewBox="0 0 24 24"
+								class="size-4 shrink-0 text-white/50 transition-transform duration-200 {isOpen
+									? 'rotate-180'
+									: ''}"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.4"
+								stroke-linecap="round"
+								aria-hidden="true"
+							>
+								<path d="m6 9 6 6 6-6" />
+							</svg>
+						</button>
+					</div>
 
 					{#if isOpen}
 						{@const links = mapsLinks(x)}
 						{@const note = RESORT_APPROACHES[x.r.id]?.note}
 						<div class="space-y-4 border-t border-white/10 px-4 pt-4 pb-5">
+							<p class="text-[12px] font-bold tracking-wide text-white/55 uppercase">Roads · UDOT</p>
 							{#if x.pick}
-								<p class="text-[15px] font-semibold">via {x.pick.approach.name}</p>
+								<p class="-mt-2 text-[15px] font-semibold">via {x.pick.approach.name}</p>
 								{#if x.pick.legs.length}
 									<ol aria-label="Roads on this route">
 										{#each x.pick.legs as leg, li (leg.id)}
@@ -235,17 +279,15 @@
 									rel="noopener"
 									class="flex h-11 items-center justify-center gap-2 rounded-2xl bg-white text-[14px] font-bold text-[#0b1c3d] active:scale-[0.98]"
 								>
-									<svg viewBox="0 0 24 24" class="size-4" fill="currentColor" aria-hidden="true">
-										<path d="M12 2 4 21l8-4 8 4-8-19Z" />
-									</svg>Apple Maps
+									<MapsIcon app="apple" />Apple Maps
 								</a>
 								<a
 									href={links.google}
 									target="_blank"
 									rel="noopener"
-									class="flex h-11 items-center justify-center rounded-2xl bg-white/15 text-[14px] font-bold ring-1 ring-white/25 active:scale-[0.98]"
+									class="flex h-11 items-center justify-center gap-2 rounded-2xl bg-white/15 text-[14px] font-bold ring-1 ring-white/25 active:scale-[0.98]"
 								>
-									Google Maps
+									<MapsIcon app="google" />Google Maps
 								</a>
 							</div>
 
@@ -275,6 +317,13 @@
 								</details>
 							{/if}
 
+							<p class="pt-1 text-[12px] font-bold tracking-wide text-white/55 uppercase">Resort</p>
+							<p class="-mt-2 text-[13px] leading-[18px] text-white/75">
+								Lift, terrain and operating status aren't in a public feed we can verify — check
+								<a href={x.r.site} target="_blank" rel="noopener" class="font-semibold underline">
+									{x.r.name}
+								</a> before you go.
+							</p>
 							<ResortDetail r={x.r} {snap} />
 						</div>
 					{/if}

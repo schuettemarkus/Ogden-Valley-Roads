@@ -4,8 +4,8 @@
 	import type { Snapshot } from '#lib/shared/types.ts';
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import { clock, timeAgo } from '#lib/app/format.ts';
-	import { snowSentence } from '#lib/shared/routes.ts';
 	import CameraTile from './CameraTile.svelte';
+	import WxIcon from './WxIcon.svelte';
 
 	let { r, snap }: { r: Resort; snap: Snapshot } = $props();
 	const DAY = 86_400_000;
@@ -15,6 +15,18 @@
 		snap.parking.find((p) => p.resort === r.parking && clockStore.now - p.updatedAt <= 7 * DAY)
 	);
 	const cams = $derived(snap.cameras.filter((c) => r.cameraIds.includes(c.id)));
+	// One tile per day: the daytime period, with its high.
+	const days = $derived.by(() => {
+		const ps = (w?.forecast?.periods ?? []).filter((p) => p.isDaytime).slice(0, 7);
+		const today = new Date().toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Denver' });
+		return ps.map((p) => {
+			const wd = new Date(p.startTime).toLocaleDateString('en-US', {
+				weekday: 'short',
+				timeZone: 'America/Denver'
+			});
+			return { ...p, label: wd === today ? 'Today' : wd };
+		});
+	});
 	const gain = (n: number | null) => (n === null ? '—' : `${Math.max(0, n)}″`);
 </script>
 
@@ -22,7 +34,7 @@
 	<!-- Snow -->
 	<div class="grid grid-cols-3 gap-2">
 		<div class="rounded-2xl bg-white/10 p-3 ring-1 ring-white/15">
-			<p class="text-[12px] font-semibold text-white/65">Next 7 days</p>
+			<p class="text-[12px] font-semibold text-white/65">Snow, 7 d</p>
 			<p class="nums tight mt-1 text-[24px] leading-none font-extrabold">
 				{w?.snow7d ? `${Math.round(w.snow7d.inches)}″` : '—'}
 			</p>
@@ -44,21 +56,25 @@
 		</div>
 	</div>
 
-	{#if w?.forecast}
-		<div class="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
-			{#each w.forecast.periods.slice(0, 6) as p (p.startTime)}
-				{@const sn = snowSentence(p.detailedForecast)}
-				<div class="w-[108px] shrink-0 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15">
-					<p class="text-[12px] font-semibold text-white/65">{p.name.replace(' Night', ' night')}</p>
-					<p class="nums tight mt-1 text-[22px] leading-none font-extrabold">{p.temperature ?? '—'}°</p>
-					<p class="mt-1.5 line-clamp-2 text-[12px] leading-[16px] text-white/85">{p.shortForecast}</p>
-					{#if sn}<p class="mt-1 text-[11px] leading-[15px] font-semibold text-[#9cc4ff]">{sn}</p>{/if}
-				</div>
-			{/each}
+	{#if days.length}
+		<div>
+			<ul class="grid grid-cols-7 gap-1" aria-label="7-day forecast">
+				{#each days as d (d.startTime)}
+					<li
+						class="flex flex-col items-center gap-1 rounded-2xl bg-white/10 px-0.5 py-2 ring-1 ring-white/15"
+						title="{d.name}: {d.shortForecast}"
+					>
+						<span class="text-[11px] font-semibold text-white/65">{d.label}</span>
+						<WxIcon text={d.shortForecast} size={26} />
+						<span class="nums text-[15px] font-extrabold">{d.temperature ?? '—'}°</span>
+						<span class="sr-only">{d.shortForecast}</span>
+					</li>
+				{/each}
+			</ul>
+			<p class="mt-1.5 text-[11px] text-white/50">
+				Daytime highs · National Weather Service · issued {clock(w!.forecast!.updated)}
+			</p>
 		</div>
-		<p class="-mt-2 text-[11px] text-white/50">
-			National Weather Service · issued {clock(w.forecast.updated)}
-		</p>
 	{/if}
 
 	{#if park}

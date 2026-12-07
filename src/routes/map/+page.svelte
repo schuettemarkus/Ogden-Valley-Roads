@@ -12,7 +12,7 @@
 	});
 </script>
 
-<svelte:head><title>Map — OV Roads</title></svelte:head>
+<svelte:head><title>Map — UT Roads</title></svelte:head>
 <h1 class="sr-only">Map</h1>
 
 <div class="h-full w-full">

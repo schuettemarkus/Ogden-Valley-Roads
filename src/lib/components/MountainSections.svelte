@@ -2,7 +2,7 @@
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import { clock, timeAgo } from '#lib/app/format.ts';
 	import { RESORTS } from '#lib/resorts.ts';
-	import { UTAH_RESORT_SNOW, VALLEY_SNOTEL } from '#lib/corridors.ts';
+	import { UTAH_RESORT_SNOW } from '#lib/corridors.ts';
 	import { inValley, pickTrip, routeHint, snowSentence } from '#lib/shared/routes.ts';
 	import { location } from '#lib/app/location.svelte.ts';
 	import { etas, trips } from '#lib/app/trip.svelte.ts';
@@ -12,6 +12,7 @@
 	import type { NwsAlert, Snapshot, SnowStation } from '#lib/shared/types.ts';
 	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
 	import StatusInfo from './StatusInfo.svelte';
+	import { region } from '#lib/app/region.svelte.ts';
 
 	const DAY = 86_400_000;
 	let {
@@ -31,7 +32,14 @@
 	const shownResorts = $derived(showAllResorts ? ordered : ordered.slice(0, 5));
 	const alerts = $derived.by(() => {
 		const seen = new Map<string, { a: NwsAlert; where: string[] }>();
-		for (const w of Object.values(snap?.weather ?? {}))
+		// Alerts for this region's forecast points and roads only.
+		const R = region.current;
+		const keys = new Set([
+			R.weather,
+			...R.storm,
+			...R.corridorIds.map((id) => CORRIDOR_BY_ID[id]?.nwsPoint).filter(Boolean)
+		]);
+		for (const w of Object.values(snap?.weather ?? {}).filter((w) => keys.has(w.key)))
 			for (const a of w.alerts) {
 				const e = seen.get(a.id) ?? { a, where: [] };
 				e.where.push(w.name);
@@ -41,7 +49,7 @@
 	});
 	const snowBy = $derived(new Map((snap?.snow ?? []).map((s) => [s.triplet, s])));
 	const valleySnow = $derived(
-		VALLEY_SNOTEL.map((t) => snowBy.get(t)).filter((x): x is SnowStation => !!x && x.depthIn !== null)
+		region.current.snotel.map((t) => snowBy.get(t)).filter((x): x is SnowStation => !!x && x.depthIn !== null)
 	);
 	const utahSnow = $derived(
 		UTAH_RESORT_SNOW.map((x) => ({ ...x, st: snowBy.get(x.triplet) })).filter(
@@ -54,13 +62,8 @@
 	$effect(() => {
 		for (const r of RESORTS) if (r.valley && open[r.id]) trips.ensure(location.point, r.id);
 	});
-	const avy = $derived(snap.avalanche?.find((z) => z.name === 'Ogden') ?? null);
-	const ACCESS = [
-		{ area: 'Ben Lomond & Divide trailheads', id: 'north-ogden-divide' },
-		{ area: 'Powder Mountain backcountry', id: 'powder-mountain' },
-		{ area: 'Snowbasin / Trappers backcountry', id: 'snowbasin' },
-		{ area: 'Monte Cristo backcountry', id: 'monte-cristo' }
-	];
+	const avy = $derived(snap.avalanche?.find((z) => z.name === region.current.avalanche) ?? null);
+	const ACCESS = $derived(region.current.access);
 </script>
 
 {#if part === 'resorts'}
@@ -328,13 +331,15 @@
 	<section id="backcountry" class="mt-10 scroll-mt-20" aria-labelledby="bc">
 		<h2 id="bc" class="tight text-[22px] font-bold">Backcountry</h2>
 		<a
-			href={avy?.link ?? 'https://utahavalanchecenter.org/forecast/ogden'}
+			href={avy?.link ?? region.current.avalancheUrl}
 			rel="noopener"
 			target="_blank"
 			class="card mt-3 block rounded-3xl p-5"
 		>
 			<div class="flex items-center justify-between gap-3">
-				<p class="text-[15px] font-semibold text-ink-2">Avalanche danger · Ogden mountains</p>
+				<p class="text-[15px] font-semibold text-ink-2">
+					Avalanche danger · {region.current.avalanche} mountains
+				</p>
 				<span class="text-[13px] font-semibold" style="color:var(--brand)">UAC forecast ↗</span>
 			</div>
 			{#if avy && avy.level >= 0}
@@ -381,7 +386,7 @@
 		</p>
 
 		{#if valleySnow.length}
-			<h3 class="tight mt-6 text-[19px] font-bold">Snowpack near the valley</h3>
+			<h3 class="tight mt-6 text-[19px] font-bold">Snowpack nearby</h3>
 			<ul class="mt-2 divide-y divide-line rounded-3xl card">
 				{#each valleySnow as st (st.triplet)}
 					<li class="grid grid-cols-[1fr_auto_auto] items-center gap-5 px-5 py-3.5">
@@ -445,7 +450,7 @@
 		<summary class="cursor-pointer text-[17px] font-bold">Traction law</summary>
 		<p class="mt-2 text-[15px]">
 			When UDOT activates the traction law, vehicles need 4WD/AWD or snow-rated tires, or chains / traction
-			devices. OV Roads shows it as <b style="color:var(--restricted)">Restricted</b>. Exact rules:
+			devices. UT Roads shows it as <b style="color:var(--restricted)">Restricted</b>. Exact rules:
 			<a
 				class="font-semibold underline"
 				href="https://ogdenvalley.udot.utah.gov/traction-law/"
@@ -457,7 +462,7 @@
 		</p>
 	</details>
 
-	{#if snap.notices.length}
+	{#if region.id === 'ogden-valley' && snap.notices.length}
 		<section class="mt-8" aria-labelledby="notices">
 			<h2 id="notices" class="tight text-[22px] font-bold">UDOT notices</h2>
 			<ul class="mt-2 space-y-3">

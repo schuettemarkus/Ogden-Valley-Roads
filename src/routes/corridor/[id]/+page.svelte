@@ -32,7 +32,7 @@
 		const text = `${cfg.name} (${cfg.route}): ${c.status === 'UNKNOWN' ? 'No UDOT report' : c.status} — ${c.reason}`;
 		try {
 			if (navigator.share)
-				await navigator.share({ title: `OV Roads — ${cfg.name}`, text, url: location.href });
+				await navigator.share({ title: `UT Roads — ${cfg.name}`, text, url: location.href });
 			else await navigator.clipboard.writeText(`${text} ${location.href}`);
 		} catch {
 			/* cancelled */
@@ -41,7 +41,7 @@
 	const temp = (v: number | null) => (v === null ? '—' : `${Math.round(v)}°F`);
 </script>
 
-<svelte:head><title>{cfg ? `${cfg.name} — OV Roads` : 'OV Roads'}</title></svelte:head>
+<svelte:head><title>{cfg ? `${cfg.name} — UT Roads` : 'UT Roads'}</title></svelte:head>
 
 <a
 	href="/"

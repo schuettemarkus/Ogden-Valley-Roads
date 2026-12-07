@@ -6,6 +6,7 @@
 	maplibregl.setWorkerUrl(workerUrl);
 	import { onMount } from 'svelte';
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
+	import { region } from '#lib/app/region.svelte.ts';
 	import { toGeo } from '#lib/app/geo.ts';
 	import { STATUS_META } from '#lib/app/status-meta.ts';
 	import MapSheet from './MapSheet.svelte';
@@ -223,10 +224,7 @@
 		map = new maplibregl.Map({
 			container: el,
 			style: `https://tiles.openfreemap.org/styles/${dark() ? 'dark' : 'positron'}`,
-			bounds: [
-				[-112.0, 41.1],
-				[-111.45, 41.46]
-			],
+			bounds: region.current.bounds,
 			fitBoundsOptions: { padding: 24 },
 			attributionControl: { compact: true },
 			fadeDuration: reduce ? 0 : 300
@@ -278,7 +276,12 @@
 </script>
 
 <div class="relative h-full w-full">
-	<div bind:this={el} class="h-full w-full" role="region" aria-label="Map of Ogden Valley roads"></div>
+	<div
+		bind:this={el}
+		class="h-full w-full"
+		role="region"
+		aria-label="Map of {region.current.name} roads"
+	></div>
 
 	<div class="absolute top-3 left-3 flex max-w-[calc(100%-70px)] flex-wrap gap-2">
 		{#each LAYERS as l (l.key)}

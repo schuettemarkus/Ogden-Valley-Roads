@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { CORRIDORS, CORRIDOR_BY_ID } from '#lib/corridors.ts';
+	import { ALL_CORRIDORS, CORRIDOR_BY_ID } from '#lib/corridors.ts';
+	import { region } from '#lib/app/region.svelte.ts';
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import { timeAgo } from '#lib/app/format.ts';
 	import { freshness } from '#lib/shared/freshness.ts';
 	import { isSeasonallyClosed } from '#lib/shared/status.ts';
 	import { favorites, favRoads } from '#lib/app/favorites.svelte.ts';
-	import { location } from '#lib/app/location.svelte.ts';
 	import { STATUS_META } from '#lib/app/status-meta.ts';
 	import RoadHero from '#lib/components/RoadHero.svelte';
 	import RoadRow from '#lib/components/RoadRow.svelte';
@@ -14,28 +14,31 @@
 	import TripPlanner from '#lib/components/TripPlanner.svelte';
 	import MountainSections from '#lib/components/MountainSections.svelte';
 	import StatusInfo from '#lib/components/StatusInfo.svelte';
-	import { onMount } from 'svelte';
 	import type { Camera, Status } from '#lib/shared/types.ts';
-
-	onMount(() => location.start());
 
 	const snap = $derived(snapshot.data);
 	const stale = $derived(freshness(snap, clockStore.now) === 'unavailable');
+	const toRow = (cfg: (typeof ALL_CORRIDORS)[number]) => ({
+		cfg,
+		c: snap!.corridors.find((c) => c.id === cfg.id)!,
+		station: snap!.stations.find((s) => cfg.stationIds[0] === s.id) ?? null
+	});
+	// Every covered road (for starred roads in any region).
+	const everyRoad = $derived(snap ? ALL_CORRIDORS.map(toRow).filter((r) => r.c) : []);
 	const all = $derived(
 		snap
-			? CORRIDORS.map((cfg) => ({
-					cfg,
-					c: snap.corridors.find((c) => c.id === cfg.id)!,
-					station: snap.stations.find((s) => cfg.stationIds[0] === s.id) ?? null
-				})).filter((r) => r.c)
+			? region.current.corridorIds
+					.map((id) => CORRIDOR_BY_ID[id])
+					.map(toRow)
+					.filter((r) => r.c)
 			: []
 	);
 	const seasonal = $derived(all.filter((r) => isSeasonallyClosed(r.c, r.cfg)));
 	const rows = $derived(all.filter((r) => !isSeasonallyClosed(r.c, r.cfg)));
 	const starred = $derived(
 		favRoads.ids
-			.map((id) => all.find((r) => r.cfg.id === id))
-			.filter((r): r is (typeof all)[number] => !!r)
+			.map((id) => everyRoad.find((r) => r.cfg.id === id))
+			.filter((r): r is (typeof everyRoad)[number] => !!r)
 			.map((r) => ({
 				...r,
 				cam:
@@ -46,28 +49,6 @@
 	);
 	const myCams = $derived(
 		favorites.ids.map((id) => snap?.cameras.find((c) => c.id === id)).filter((c): c is Camera => !!c)
-	);
-
-	// Today tiles — all from fetched data.
-	const snowToday = $derived.by(() => {
-		const st = (snap?.snow ?? []).filter(
-			(s) => ['1300:UT:SNTL', '332:UT:SNTL'].includes(s.triplet) && s.depthChange24h !== null
-		);
-		return st.sort((a, b) => (b.depthChange24h ?? 0) - (a.depthChange24h ?? 0))[0] ?? null; // largest gain
-	});
-	const nowWx = $derived(snap?.weather['huntsville']?.forecast?.periods[0] ?? null);
-	// Storm watch: the most snow NWS forecasts over 7 days at an Ogden Valley resort.
-	const storm = $derived.by(() => {
-		const pts = ['powder-mountain', 'snowbasin', 'nordic-valley']
-			.map((k) => snap?.weather[k])
-			.filter((w) => w?.snow7d);
-		if (!pts.length) return null;
-		const top = pts.sort((a, b) => b!.snow7d!.inches - a!.snow7d!.inches)[0]!;
-		return { name: top.name, inches: Math.round(top.snow7d!.inches) };
-	});
-	const avy = $derived(snap?.avalanche?.find((z) => z.name === 'Ogden') ?? null);
-	const alertCount = $derived(
-		new Set(Object.values(snap?.weather ?? {}).flatMap((w) => w.alerts.map((a) => a.id))).size
 	);
 
 	type Filter = 'all' | 'issues' | 'open' | 'unknown';
@@ -91,16 +72,14 @@
 </script>
 
 <svelte:head>
-	<title>OV Roads — Ogden Valley road status</title>
-	<meta
-		name="description"
-		content="Live status of Ogden Canyon, Trappers Loop, Weber Canyon and other roads into Utah's Ogden Valley, from UDOT Traffic."
-	/>
+	<title
+		>{region.known ? `${region.current.short} Roads — ${region.current.name}` : 'UT Roads'} road status</title
+	>
 </svelte:head>
 
 {#if !snap && snapshot.loading}
 	<div class="mt-6 space-y-2" aria-busy="true" aria-label="Loading road status">
-		{#each CORRIDORS as c (c.id)}<div class="skeleton h-24 w-full rounded-3xl"></div>{/each}
+		{#each region.current.corridorIds as id (id)}<div class="skeleton h-24 w-full rounded-3xl"></div>{/each}
 	</div>
 {:else if !snap}
 	<div class="mt-6 rounded-3xl card p-6" role="alert">
@@ -153,78 +132,7 @@
 		</div>
 	{/if}
 
-	<!-- Today -->
-	<section class="mt-5" aria-labelledby="today">
-		<h2 id="today" class="sr-only">Today</h2>
-		<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-			<a
-				href={avy?.link ?? 'https://utahavalanchecenter.org/forecast/ogden'}
-				target="_blank"
-				rel="noopener"
-				class="card rounded-3xl p-4"
-			>
-				<p class="text-[13px] font-semibold text-ink-2">Avalanche · Ogden</p>
-				{#if avy && avy.level >= 0}
-					<p class="mt-2 flex items-center gap-2">
-						<span
-							class="nums flex size-9 items-center justify-center rounded-xl text-[18px] font-extrabold"
-							style="background:{avy.color ?? 'var(--unknown)'};color:{avy.level >= 4 ? '#fff' : '#111'}"
-						>
-							{avy.level}
-						</span>
-						<span class="tight text-[20px] font-bold capitalize">{avy.danger}</span>
-					</p>
-					<p class="mt-2 text-[12px] leading-[16px] text-ink-3">Utah Avalanche Center ↗</p>
-				{:else if avy}
-					<p class="tight mt-2 text-[18px] font-bold">No rating</p>
-					<p class="mt-1 text-[12px] text-ink-3">Utah Avalanche Center ↗</p>
-				{:else}
-					<p class="tight mt-2 text-[18px] font-bold">Today's rating ↗</p>
-				{/if}
-			</a>
-			<div class="card rounded-3xl p-4">
-				<p class="text-[13px] font-semibold text-ink-2">New snow · 24 h</p>
-				{#if snowToday}
-					<p class="nums tight mt-2 text-[30px] leading-none font-bold">
-						{Math.max(0, snowToday.depthChange24h ?? 0)}″
-					</p>
-					<p class="mt-2 text-[12px] leading-[16px] text-ink-3">
-						{snowToday.name} · {snowToday.depthIn}″ base
-					</p>
-				{:else}<p class="mt-2 text-ink-3">Loading</p>{/if}
-			</div>
-			<div class="card rounded-3xl p-4">
-				<p class="text-[13px] font-semibold text-ink-2">{nowWx?.name ?? 'Weather'} · Huntsville</p>
-				{#if nowWx}
-					<p class="nums tight mt-2 text-[30px] leading-none font-bold">{nowWx.temperature}°</p>
-					<p class="mt-2 line-clamp-1 text-[12px] text-ink-3">{nowWx.shortForecast}</p>
-				{:else}<p class="mt-2 text-ink-3">Loading</p>{/if}
-			</div>
-			<div class="card rounded-3xl p-4">
-				<p class="text-[13px] font-semibold text-ink-2">Storm watch · 7 days</p>
-				{#if storm}
-					{#if storm.inches >= 1}
-						<p class="nums tight mt-2 text-[30px] leading-none font-bold" style="color:var(--brand)">
-							{storm.inches}″
-						</p>
-						<p class="mt-2 text-[12px] leading-[16px] text-ink-3">forecast at {storm.name} · NWS</p>
-					{:else}
-						<p class="tight mt-2 text-[20px] leading-[24px] font-bold">No storm</p>
-						<p class="mt-2 text-[12px] leading-[16px] text-ink-3">&lt; 1″ forecast in the valley · NWS</p>
-					{/if}
-				{:else}<p class="mt-2 text-ink-3">Loading</p>{/if}
-				{#if alertCount}<a
-						href="#resorts"
-						class="mt-2 block text-[12px] font-bold"
-						style="color:var(--caution)"
-					>
-						{alertCount} NWS alert{alertCount === 1 ? '' : 's'} active
-					</a>{/if}
-			</div>
-		</div>
-	</section>
-
-	<div class="mt-7"><TripPlanner {snap} {stale} /></div>
+	<div class="mt-5"><TripPlanner {snap} {stale} /></div>
 
 	{#if starred.length}
 		<section class="mt-7" aria-labelledby="my-roads">
@@ -294,9 +202,8 @@
 	{/if}
 
 	<p class="mt-8 text-[13px] leading-[19px] text-ink-3">
-		Roads from UDOT Traffic and UDOT Ogden Valley; snow from NRCS SNOTEL; weather from NWS. Updated {timeAgo(
-			snap.generatedAt,
-			clockStore.now
-		)}. "No UDOT report" never means open.
+		Roads from UDOT Traffic{region.id === 'ogden-valley' ? ' and UDOT Ogden Valley' : ''}; snow from NRCS
+		SNOTEL; weather from NWS. Updated {timeAgo(snap.generatedAt, clockStore.now)}. "No UDOT report" never
+		means open.
 	</p>
 {/if}

@@ -6,13 +6,25 @@
 		<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#0a0e13" media="(prefers-color-scheme: dark)" />
 		<meta name="color-scheme" content="light dark" />
-		<meta
-			name="description"
-			content="Live status of the roads into Utah's Ogden Valley. Independent app, data from UDOT Traffic and the National Weather Service."
-		/>
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-title" content="UT Roads" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+		<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+		<!--seo:head-->
+		<script>
+			document.documentElement.classList.add('js');
+		</script>
+		<style>
+			.js #seo {
+				display: none;
+			}
+		</style>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
+		<!--seo:body-->
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

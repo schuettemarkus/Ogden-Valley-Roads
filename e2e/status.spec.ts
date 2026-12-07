@@ -4,7 +4,11 @@ import { expect, test } from '@playwright/test';
 test('status board renders every corridor from the live snapshot', async ({ page }, info) => {
 	const snap = await (await page.request.get('/api/snapshot')).json();
 	await page.goto('/');
-	await expect(page.getByRole('heading', { level: 1, name: 'Ogden Valley', exact: true })).toBeVisible();
+	// No location and no saved choice: brand reads UT Roads, title "Utah", Ogden Valley roads shown.
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('Utah');
+	await page.getByRole('button', { name: /change region/ }).click();
+	await page.getByRole('menuitemradio', { name: /Ogden Valley/ }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('Ogden Valley');
 	const words: Record<string, string> = {
 		CLOSED: 'Closed',
 		RESTRICTED: 'Restricted',
@@ -32,6 +36,19 @@ test('status board renders every corridor from the live snapshot', async ({ page
 	await expect(page.getByRole('dialog').first()).toContainText('Why:');
 	await page.keyboard.press('Escape');
 	await page.screenshot({ path: `test-results/screens/home-${info.project.name}.png`, fullPage: true });
+});
+
+test("switching region shows that region's roads", async ({ page }) => {
+	const snap = await (await page.request.get('/api/snapshot')).json();
+	await page.goto('/');
+	await page.getByRole('button', { name: /change region/ }).click();
+	await page.getByRole('menuitemradio', { name: /Park City/ }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('Park City');
+	for (const id of ['parleys', 'i80-kimball', 'sr-224', 'deer-valley-dr', 'us-40-heber', 'sr-248']) {
+		if (!snap.corridors.some((c: { id: string }) => c.id === id)) continue;
+		await expect(page.locator(`a[href="/corridor/${id}"]`).first()).toBeAttached();
+	}
+	await expect(page.locator('a[href="/corridor/ogden-canyon"]')).toHaveCount(0);
 });
 
 test('corridor detail shows sources', async ({ page }, info) => {
@@ -64,7 +81,7 @@ test('mountain page shows route hint, parking rules and notices', async ({ page 
 
 test('map loads and draws corridor lines', async ({ page }, info) => {
 	await page.goto('/map');
-	await expect(page.getByRole('region', { name: 'Map of Ogden Valley roads' })).toBeVisible();
+	await expect(page.getByRole('region', { name: /^Map of .+ roads$/ })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Locate me' })).toBeVisible();
 	await page.waitForTimeout(4000); // tiles
 	await page.screenshot({ path: `test-results/screens/map-${info.project.name}.png` });
