@@ -9,7 +9,6 @@
 	import { location } from '#lib/app/location.svelte.ts';
 	import { etas, trips } from '#lib/app/trip.svelte.ts';
 	import { camTick, camUrl } from '#lib/app/camtick.svelte.ts';
-	import LocationChip from './LocationChip.svelte';
 	import { region } from '#lib/app/region.svelte.ts';
 	import { favResorts } from '#lib/app/favorites.svelte.ts';
 	import StarButton from './StarButton.svelte';
@@ -155,7 +154,6 @@
 	<div class="relative p-4 lg:p-6">
 		<div class="flex items-center justify-between gap-3 px-1">
 			<h2 id="trip-title" class="tight text-[28px] leading-[32px] font-bold whitespace-nowrap">Heading to</h2>
-			<LocationChip />
 		</div>
 		<div class="mt-3 flex items-center justify-between gap-3 px-1">
 			<p class="min-w-0 text-[13px] text-white/65">
@@ -163,7 +161,7 @@
 					? 'Most 7-day snow first (NWS)'
 					: location.point
 						? 'Fastest recommended route first'
-						: 'Set your location to rank by drive time'}
+						: 'Set your location (top bar) to rank by drive time'}
 			</p>
 			<div
 				class="flex shrink-0 rounded-full bg-white/10 p-0.5 ring-1 ring-white/15"

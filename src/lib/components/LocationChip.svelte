@@ -3,25 +3,31 @@
 	import { region } from '#lib/app/region.svelte.ts';
 	import { REGIONS } from '#lib/regions.ts';
 
+	// Your location, in the top navbar. Drives drive times and the auto region.
 	let picking = $state(false);
-	const text = $derived(
-		location.label
-			? location.manual
-				? location.label
-				: location.label
-			: location.state === 'locating'
-				? 'Finding you…'
-				: 'Set location'
-	);
+	let root: HTMLDivElement;
+	const text = $derived(location.label ?? (location.state === 'locating' ? 'Finding you…' : 'Set location'));
+	function onDoc(e: PointerEvent) {
+		if (picking && !root.contains(e.target as Node)) picking = false;
+	}
 </script>
 
-<div class="relative min-w-0">
+<svelte:document onpointerdown={onDoc} onkeydown={(e) => e.key === 'Escape' && (picking = false)} />
+
+<div class="relative min-w-0" bind:this={root}>
 	<button
-		class="inline-flex h-10 max-w-full items-center gap-2 rounded-full whitespace-nowrap bg-white/18 pr-4 pl-3 text-[14px] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md"
+		class="chip inline-flex h-[30px] max-w-[11rem] items-center gap-1 rounded-full px-2.5 text-[13px] font-semibold whitespace-nowrap"
 		onclick={() => (picking = !picking)}
 		aria-expanded={picking}
+		aria-label="Your location: {text} — change"
 	>
-		<svg viewBox="0 0 24 24" class="size-[18px]" fill="currentColor" aria-hidden="true">
+		<svg
+			viewBox="0 0 24 24"
+			class="size-[15px] shrink-0"
+			style="color:var(--brand)"
+			fill="currentColor"
+			aria-hidden="true"
+		>
 			<path
 				d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"
 			/>
@@ -29,7 +35,7 @@
 		<span class="truncate">{text}</span>
 		<svg
 			viewBox="0 0 24 24"
-			class="size-4 opacity-80"
+			class="size-4 shrink-0 text-ink-3"
 			fill="none"
 			stroke="currentColor"
 			stroke-width="2.4"
@@ -42,7 +48,7 @@
 
 	{#if picking}
 		<div
-			class="absolute top-12 left-0 z-50 w-[min(320px,calc(100vw-32px))] glass rounded-3xl p-3 text-ink shadow-[var(--shadow-lg)]"
+			class="absolute top-9 left-0 z-50 w-[min(320px,calc(100vw-32px))] rounded-3xl border border-[var(--border)] bg-surface p-3 text-ink shadow-[var(--shadow-lg)]"
 			role="dialog"
 			aria-label="Choose your location"
 		>

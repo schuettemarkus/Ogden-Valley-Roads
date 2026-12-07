@@ -14,6 +14,7 @@
 	import { region } from '#lib/app/region.svelte.ts';
 	import { location } from '#lib/app/location.svelte.ts';
 	import RegionPicker from '#lib/components/RegionPicker.svelte';
+	import LocationChip from '#lib/components/LocationChip.svelte';
 	import TodayStrip from '#lib/components/TodayStrip.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -246,7 +247,7 @@
 		<header class="glass sticky top-0 z-30 !border-x-0 !border-t-0 pt-[env(safe-area-inset-top)] text-ink">
 			<div class="flex h-14 items-center gap-1.5 px-4 lg:px-8">
 				<a href="/utah" class="shrink-0 lg:hidden" aria-label="UT Roads overview">
-					<Wordmark ut={onOverview} />
+					<Wordmark size={20} ut={onOverview} />
 				</a>
 				{#if !onOverview}
 					<span class="h-5 w-px shrink-0 bg-[var(--border)] lg:hidden" aria-hidden="true"></span>
@@ -256,17 +257,21 @@
 					<Freshness snap={snapshot.data} offline={snapshot.offline} compact title={today} />
 				</span>
 			</div>
-			{#if snapshot.data && !onOverview && page.url.pathname !== '/map'}
-				<div class="px-4 pb-2.5 lg:px-8">
-					<TodayStrip snap={snapshot.data} region={region.current} {headline} tone={headlineTone} />
-				</div>
-			{/if}
+			<!-- Second line: your location, then today's conditions for the region. -->
+			<div class="flex h-10 items-start gap-1.5 px-4 lg:px-8">
+				<div class="shrink-0"><LocationChip /></div>
+				{#if snapshot.data && !onOverview && page.url.pathname !== '/map'}
+					<div class="min-w-0 flex-1">
+						<TodayStrip snap={snapshot.data} region={region.current} {headline} tone={headlineTone} />
+					</div>
+				{/if}
+			</div>
 		</header>
 
 		<main
 			id="main"
 			class={page.url.pathname === '/map'
-				? 'h-[calc(100dvh-56px-env(safe-area-inset-top))] lg:h-[calc(100dvh-56px)]'
+				? 'h-[calc(100dvh-96px-env(safe-area-inset-top))] lg:h-[calc(100dvh-96px)]'
 				: 'px-4 pt-4 pb-[calc(112px+env(safe-area-inset-bottom))] lg:px-8 lg:pb-12'}
 		>
 			{@render children()}

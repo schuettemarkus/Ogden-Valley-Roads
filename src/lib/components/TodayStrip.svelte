@@ -28,7 +28,7 @@
 </script>
 
 <ul
-	class="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 text-[13px] lg:mx-0 lg:px-0"
+	class="no-scrollbar -mr-4 flex gap-1.5 overflow-x-auto pr-4 text-[13px] lg:mr-0 lg:pr-0"
 	aria-label="Today in {region.name}"
 >
 	{#if headline}
