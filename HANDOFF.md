@@ -10,7 +10,7 @@ Spec: `../OV-Roads-Claude-Code-Prompt.md` (contains the UDOT key — keep it out
 - **Config**: `src/lib/corridors.ts` (7 valley roads + 15 roads in other regions / resort access, NWS points, SNOTEL stations), `src/lib/regions.ts` (5 regions: roads, resorts, weather point, UAC zone, SNOTEL, backcountry access, map bounds), `src/lib/resorts.ts` (15 ski areas).
 - **Regions**: `src/lib/app/region.svelte.ts` — manual pick, else region of the nearest town in `PLACES` (≤ 60 km), else Ogden Valley content under the "UT Roads" brand. Wordmark becomes OV / SLC / PC / Provo / Logan Roads.
 - **SEO / agents**: `scripts/seo.ts` runs after `vite build`: per-page HTML (`build/<path>.html`) with title, description, canonical, Open Graph, JSON-LD and a crawler-only content block (no live statuses), plus `sitemap.xml`, `robots.txt` (all search engines + AI crawlers allowed) and `llms.txt` (API docs). Set `SITE_URL` when the domain changes. Icons: `npm run icons`.
-- **App** (`src/routes`): same top navbar on every page. Home = date, region switcher (`RegionPicker`), summary, compact Today tiles (`TodayStrip`) → Heading to (`TripPlanner`: starred resorts first, then by drive time; road status labelled as road, resort status not shown — no verifiable feed) → Roads → Backcountry/snowpack (`MountainSections part="rest"`). Gestures: pull-to-refresh, left-edge swipe back. `/mountain` redirects to `/#resorts`. Tabs: Mountain, Map, Cameras, About.
+- **App** (`src/routes`): one sticky navbar on every page — logo (→ `/utah` overview), region switcher (`RegionPicker`; h1 on home), compact live age, and a chip line (`TodayStrip`: road summary, avalanche, new snow, weather, 7-day snow; hidden on `/map` and `/utah`). `/utah` = UT Roads overview (hero, region cards → set region and open home, statewide issues, most snow coming, avalanche by UAC zone). Home `/` = Heading to (`TripPlanner`: starred first, Fastest / Most snow) → Roads → Backcountry/snowpack. Gestures: pull-to-refresh, left-edge swipe back. Tabs: Mountain, Map, Cameras, About.
 
 ## Data sources
 
@@ -37,4 +37,4 @@ UDOT Traffic API (9 endpoints) · UDOT Ogden Valley WP notices + parking page ·
 
 ## Checks
 
-`npm run check` · `npm test` (70, recorded real data in `test/recorded/`) · `npm run lint` · `OVROADS_URL=https://ovroads.schuette-markus.workers.dev npx playwright test` (24) · `OVROADS_URL=… npm run check:live` (displayed vs raw UDOT).
+`npm run check` · `npm test` (70, recorded real data in `test/recorded/`) · `npm run lint` · `OVROADS_URL=https://ovroads.schuette-markus.workers.dev npx playwright test` (28) · `OVROADS_URL=… npm run check:live` (displayed vs raw UDOT).

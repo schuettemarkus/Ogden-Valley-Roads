@@ -28,6 +28,21 @@
 			timeZone: 'America/Denver'
 		})
 	);
+	const onOverview = $derived(page.url.pathname === '/utah');
+	// Dot colour for the road summary: the worst status among the region's live roads.
+	const headlineTone = $derived.by(() => {
+		const s = snapshot.data;
+		if (!s || freshness(s, clockStore.now) === 'unavailable') return 'var(--unknown)';
+		const ids = region.current.corridorIds;
+		const st = s.corridors
+			.filter(
+				(c) => ids.includes(c.id) && !isSeasonallyClosed(c, CORRIDOR_BY_ID[c.id] ?? { seasonal: false })
+			)
+			.map((c) => c.status);
+		const order = ['CLOSED', 'RESTRICTED', 'DELAYS', 'CAUTION', 'OPEN', 'UNKNOWN'] as const;
+		const worst = order.find((o) => st.includes(o));
+		return worst ? `var(--${worst.toLowerCase()})` : 'var(--unknown)';
+	});
 	const headline = $derived.by(() => {
 		const s = snapshot.data;
 		if (!s) return '';
@@ -193,7 +208,9 @@
 		class="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-r border-line px-4 py-6 lg:flex"
 		aria-label="Main"
 	>
-		<a href="/" class="mb-6 px-3"><Wordmark size={26} /></a>
+		<a href="/utah" class="mb-6 px-3" aria-label="UT Roads overview">
+			<Wordmark size={26} ut={onOverview} />
+		</a>
 		{#each tabs as t (t.href)}
 			<a
 				href={t.href}
@@ -224,24 +241,27 @@
 	</nav>
 
 	<div class="min-w-0 flex-1">
-		<!-- One top bar on every page. -->
+		<!-- One top bar on every page: logo (→ UT Roads overview), region, live status,
+		     and a line of today's conditions for the region. -->
 		<header class="glass sticky top-0 z-30 !border-x-0 !border-t-0 pt-[env(safe-area-inset-top)] text-ink">
-			<div class="flex h-14 items-center justify-between gap-4 px-4 lg:px-8">
-				<a href="/" class="lg:invisible" aria-label="UT Roads home"><Wordmark /></a>
-				<Freshness snap={snapshot.data} offline={snapshot.offline} />
-			</div>
-		</header>
-		{#if page.url.pathname === '/'}
-			<!-- Home page header: date, region (switcher), road summary and today's tiles. -->
-			<div class="px-4 pt-4 lg:px-8">
-				<p class="text-[12px] font-semibold tracking-wide text-ink-3 uppercase">{today}</p>
-				<RegionPicker />
-				{#if headline}<p class="text-[15px] leading-[20px] text-ink-2">{headline}</p>{/if}
-				{#if snapshot.data}
-					<div class="mt-3"><TodayStrip snap={snapshot.data} region={region.current} /></div>
+			<div class="flex h-14 items-center gap-1.5 px-4 lg:px-8">
+				<a href="/utah" class="shrink-0 lg:hidden" aria-label="UT Roads overview">
+					<Wordmark ut={onOverview} />
+				</a>
+				{#if !onOverview}
+					<span class="h-5 w-px shrink-0 bg-[var(--border)] lg:hidden" aria-hidden="true"></span>
+					<RegionPicker heading={page.url.pathname === '/'} />
 				{/if}
+				<span class="ml-auto shrink-0 pl-2">
+					<Freshness snap={snapshot.data} offline={snapshot.offline} compact title={today} />
+				</span>
 			</div>
-		{/if}
+			{#if snapshot.data && !onOverview && page.url.pathname !== '/map'}
+				<div class="px-4 pb-2.5 lg:px-8">
+					<TodayStrip snap={snapshot.data} region={region.current} {headline} tone={headlineTone} />
+				</div>
+			{/if}
+		</header>
 
 		<main
 			id="main"

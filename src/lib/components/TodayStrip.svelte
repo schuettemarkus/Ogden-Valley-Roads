@@ -1,10 +1,11 @@
 <script lang="ts">
-	// Compact "today" tiles for the top bar: avalanche, new snow, weather, storm
-	// watch — for the selected region, all from fetched data.
+	// The navbar's second line: road summary, avalanche, new snow, weather and
+	// 7-day snow for the selected region, as one row of compact chips.
 	import type { Snapshot } from '#lib/shared/types.ts';
 	import type { Region } from '#lib/regions.ts';
 
-	let { snap, region }: { snap: Snapshot; region: Region } = $props();
+	let { snap, region, headline, tone }: { snap: Snapshot; region: Region; headline: string; tone: string } =
+		$props();
 
 	const avy = $derived(snap.avalanche?.find((z) => z.name === region.avalanche) ?? null);
 	// Largest 24 h depth gain among the region's stations (settling reads as 0″).
@@ -26,82 +27,64 @@
 	);
 </script>
 
-<ul class="grid grid-cols-[1.25fr_1fr_1fr_1fr] gap-1.5 lg:max-w-2xl" aria-label="Today in {region.name}">
+<ul
+	class="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 text-[13px] lg:mx-0 lg:px-0"
+	aria-label="Today in {region.name}"
+>
+	{#if headline}
+		<li class="chip font-semibold" title="Roads in {region.name}">
+			<span class="size-2 shrink-0 rounded-full" style="background:{tone}"></span>{headline}
+		</li>
+	{/if}
 	<li>
 		<a
 			href={avy?.link ?? region.avalancheUrl}
 			target="_blank"
 			rel="noopener"
-			class="tile"
-			style={avy && avy.level >= 0
-				? `box-shadow: inset 3px 0 0 ${avy.color ?? 'var(--unknown)'}, inset 0 0 0 1px var(--border)`
-				: ''}
-			title="Avalanche danger · Utah Avalanche Center ({region.avalanche})"
+			class="chip"
+			title="Avalanche danger, {region.avalanche} · Utah Avalanche Center"
 		>
-			<span class="lbl">Avalanche</span>
-			<span class="val capitalize">{avy && avy.level >= 0 ? avy.danger : avy ? 'No rating' : '—'}</span>
-			<span class="sub">{avy && avy.level >= 0 ? `Level ${avy.level} of 5` : 'UAC ↗'}</span>
+			<span class="text-ink-3">Avalanche</span>
+			{#if avy && avy.level >= 0}
+				<span
+					class="nums flex size-[18px] items-center justify-center rounded-[5px] text-[11px] font-extrabold"
+					style="background:{avy.color ?? 'var(--unknown)'};color:{avy.level >= 4 ? '#fff' : '#111'}"
+				>
+					{avy.level}
+				</span><b class="capitalize">{avy.danger}</b>
+			{:else}<b>{avy ? 'No rating' : '—'}</b>{/if}
 		</a>
 	</li>
-	<li class="tile" title={snow ? `${snow.name} SNOTEL` : 'NRCS SNOTEL'}>
-		<span class="lbl">New 24 h</span>
-		<span class="val nums">{snow ? `${Math.max(0, snow.depthChange24h ?? 0)}″` : '—'}</span>
-		<span class="sub nums">{snow?.depthIn != null ? `${snow.depthIn}″ base` : 'SNOTEL'}</span>
+	<li class="chip" title={snow ? `${snow.name} SNOTEL` : 'NRCS SNOTEL'}>
+		<span class="text-ink-3">New 24 h</span>
+		<b class="nums">{snow ? `${Math.max(0, snow.depthChange24h ?? 0)}″` : '—'}</b>
+		{#if snow?.depthIn != null}<span class="nums text-ink-3">· {snow.depthIn}″ base</span>{/if}
 	</li>
-	<li class="tile" title={wx ? `${wx.name} · ${region.weatherName} · ${wx.shortForecast}` : 'NWS'}>
-		<span class="lbl">{region.weatherName}</span>
-		<span class="val nums">{wx ? `${wx.temperature}°` : '—'}</span>
-		<span class="sub">{wx?.shortForecast ?? 'NWS'}</span>
+	<li class="chip" title={wx ? `${wx.name} · ${region.weatherName} · NWS` : 'NWS'}>
+		<span class="text-ink-3">{region.weatherName}</span>
+		<b class="nums">{wx ? `${wx.temperature}°` : '—'}</b>
+		{#if wx}<span>{wx.shortForecast}</span>{/if}
 	</li>
-	<li
-		class="tile"
-		title={storm ? `${storm.inches}″ forecast over 7 days at ${storm.name} · NWS` : 'NWS 7-day snowfall'}
-	>
-		<span class="lbl">Next 7 days</span>
-		<span class="val nums" style={storm && storm.inches >= 1 ? 'color:var(--brand)' : ''}>
+	<li class="chip" title={storm ? `${storm.inches}″ forecast over 7 days at ${storm.name} · NWS` : 'NWS'}>
+		<span class="text-ink-3">Next 7 d</span>
+		<b class="nums" style={storm && storm.inches >= 1 ? 'color:var(--brand)' : ''}>
 			{storm ? (storm.inches >= 1 ? `❄ ${storm.inches}″` : 'No storm') : '—'}
-		</span>
-		<span class="sub" style={alerts ? 'color:var(--caution);font-weight:700' : ''}>
-			{alerts ? `${alerts} NWS alert${alerts === 1 ? '' : 's'}` : storm ? storm.name : 'NWS'}
-		</span>
+		</b>
+		{#if alerts}<span class="font-bold" style="color:var(--caution)">
+				· {alerts} NWS alert{alerts === 1 ? '' : 's'}
+			</span>{/if}
 	</li>
 </ul>
 
 <style>
-	.tile {
+	ul :global(.chip) {
 		display: flex;
-		min-width: 0;
-		height: 100%;
-		flex-direction: column;
-		gap: 2px;
-		border-radius: 14px;
-		padding: 6px 7px;
-		background: color-mix(in oklab, var(--surface) 70%, transparent);
-		box-shadow: inset 0 0 0 1px var(--border);
-	}
-	.lbl,
-	.sub {
-		overflow: hidden;
-		text-overflow: ellipsis;
+		height: 30px;
+		flex-shrink: 0;
+		align-items: center;
+		gap: 6px;
 		white-space: nowrap;
-	}
-	.sub {
-		font-size: 11px;
-		line-height: 14px;
-		color: var(--text-3);
-	}
-	.lbl {
-		font-size: 11px;
-		line-height: 14px;
-		font-weight: 600;
-		color: var(--text-3);
-	}
-	.val {
-		font-size: 15px;
-		line-height: 20px;
-		font-weight: 800;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		border-radius: 999px;
+		padding: 0 11px;
 	}
 </style>

@@ -4,8 +4,8 @@ import { expect, test } from '@playwright/test';
 test('status board renders every corridor from the live snapshot', async ({ page }, info) => {
 	const snap = await (await page.request.get('/api/snapshot')).json();
 	await page.goto('/');
-	// No location and no saved choice: brand reads UT Roads, title "Utah", Ogden Valley roads shown.
-	await expect(page.getByRole('heading', { level: 1 })).toContainText('Utah');
+	// No location and no saved choice: brand reads UT Roads and the region switcher asks for a region.
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('Choose region');
 	await page.getByRole('button', { name: /change region/ }).click();
 	await page.getByRole('menuitemradio', { name: /Ogden Valley/ }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Ogden Valley');
@@ -49,6 +49,22 @@ test("switching region shows that region's roads", async ({ page }) => {
 		await expect(page.locator(`a[href="/corridor/${id}"]`).first()).toBeAttached();
 	}
 	await expect(page.locator('a[href="/corridor/ogden-canyon"]')).toHaveCount(0);
+});
+
+test('logo opens the UT Roads overview with every region', async ({ page }, info) => {
+	await page.goto('/corridor/parleys');
+	await page.getByRole('link', { name: 'UT Roads overview' }).first().click();
+	await expect(page).toHaveURL(/\/utah$/);
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('UT Roads');
+	for (const name of ['Ogden Valley', 'Salt Lake', 'Park City', 'Provo & Sundance', 'Logan'])
+		await expect(page.getByRole('button', { name: new RegExp(name) }).first()).toBeVisible();
+	await page
+		.getByRole('button', { name: /Park City/ })
+		.first()
+		.click();
+	await expect(page).toHaveURL(/\/$/);
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('Park City');
+	await page.screenshot({ path: `test-results/screens/utah-${info.project.name}.png`, fullPage: true });
 });
 
 test('corridor detail shows sources', async ({ page }, info) => {

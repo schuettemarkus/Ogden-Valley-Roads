@@ -91,6 +91,19 @@ const pages: Page[] = [
 		jsonld: [site, org]
 	},
 	{
+		path: '/utah',
+		title: `${NAME} — Utah canyon & ski-area roads by region`,
+		description:
+			'Every UT Roads region at a glance — Ogden Valley, Salt Lake, Park City, Provo & Sundance and Logan: road status, closures and delays statewide, where the most snow is forecast, and avalanche danger by zone.',
+		body: `<h1>${NAME} — Utah roads by region</h1><p>${esc(DESC)}</p>${regionList}<h2>Also on this page</h2><ul><li>Statewide closures, restrictions, delays and slick roads</li><li>Ski areas with the most snow forecast in the next 7 days (NWS)</li><li>Avalanche danger for every Utah Avalanche Center zone</li></ul>${SOURCES}`,
+		jsonld: [
+			crumbs([
+				[NAME, '/'],
+				['Utah overview', '/utah']
+			])
+		]
+	},
+	{
 		path: '/map',
 		title: `Map of Utah canyon roads — ${NAME}`,
 		description:
@@ -180,7 +193,7 @@ function render(p: Page): string {
 		)
 	].join('\n\t\t');
 	// Crawler/no-JS content; hidden as soon as JS runs (see app.html), removed when the app mounts.
-	const body = `<div id="seo"><nav><a href="/">${NAME}</a> · <a href="/map">Map</a> · <a href="/cameras">Cameras</a> · <a href="/about">About</a></nav><main>${p.body}</main></div>`;
+	const body = `<div id="seo"><nav><a href="/utah">${NAME}</a> · <a href="/">My region</a> · <a href="/map">Map</a> · <a href="/cameras">Cameras</a> · <a href="/about">About</a></nav><main>${p.body}</main></div>`;
 	return shell.replace('<!--seo:head-->', head).replace('<!--seo:body-->', body);
 }
 
@@ -268,7 +281,8 @@ ${ALL_CORRIDORS.filter((c) => !REGIONS.some((r) => r.corridorIds.includes(c.id))
 
 ## Pages
 
-- [Home](${SITE}/): region overview, ski areas by drive time, roads, backcountry, snowpack
+- [Overview](${SITE}/utah): all regions, statewide issues, most snow coming, avalanche danger by zone
+- [Home](${SITE}/): your region — ski areas by drive time or snow, roads, backcountry, snowpack
 - [Map](${SITE}/map) · [Cameras](${SITE}/cameras) · [About & sources](${SITE}/about)
 `
 );

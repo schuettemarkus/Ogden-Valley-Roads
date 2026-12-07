@@ -4,6 +4,7 @@
 	import { region } from '#lib/app/region.svelte.ts';
 	import { location } from '#lib/app/location.svelte.ts';
 
+	let { heading = false }: { heading?: boolean } = $props();
 	let open = $state(false);
 	let root: HTMLDivElement;
 	function onDoc(e: PointerEvent) {
@@ -13,19 +14,19 @@
 
 <svelte:document onpointerdown={onDoc} onkeydown={(e) => e.key === 'Escape' && (open = false)} />
 
-<div class="relative" bind:this={root}>
-	<h1 class="tight text-[24px] leading-[28px] font-bold">
+<div class="relative min-w-0" bind:this={root}>
+	<svelte:element this={heading ? 'h1' : 'div'} class="tight min-w-0 text-[17px] leading-[22px] font-bold">
 		<button
-			class="-ml-1 flex items-center gap-1 rounded-xl px-1 hover:bg-ink/5"
+			class="flex h-9 max-w-full items-center gap-1 rounded-full px-2.5 hover:bg-ink/5"
 			aria-haspopup="menu"
 			aria-expanded={open}
 			aria-label="{region.known ? region.current.name : 'Utah'} — change region"
 			onclick={() => (open = !open)}
 		>
-			{region.known ? region.current.name : 'Utah'}
+			<span class="truncate">{region.known ? region.current.name : 'Choose region'}</span>
 			<svg
 				viewBox="0 0 24 24"
-				class="size-5 text-ink-3 transition-transform {open ? 'rotate-180' : ''}"
+				class="size-4 shrink-0 text-ink-3 transition-transform {open ? 'rotate-180' : ''}"
 				fill="none"
 				stroke="currentColor"
 				stroke-width="2.6"
@@ -35,11 +36,11 @@
 				<path d="m6 9 6 6 6-6" />
 			</svg>
 		</button>
-	</h1>
+	</svelte:element>
 
 	{#if open}
 		<div
-			class="absolute top-10 left-0 z-50 border border-[var(--border)] bg-surface text-ink w-[min(300px,calc(100vw-32px))] rounded-3xl p-2 shadow-[var(--shadow-lg)]"
+			class="absolute top-11 left-0 z-50 border border-[var(--border)] bg-surface text-ink w-[min(300px,calc(100vw-32px))] rounded-3xl p-2 shadow-[var(--shadow-lg)]"
 			role="menu"
 			aria-label="Choose a region"
 		>
@@ -94,6 +95,15 @@
 					{#if region.manual === r.id}<span aria-hidden="true">✓</span>{/if}
 				</button>
 			{/each}
+			<div class="my-1 h-px bg-[var(--border)]"></div>
+			<a
+				href="/utah"
+				class="flex h-12 items-center rounded-2xl px-3 text-[15px] font-semibold hover:bg-surface-2"
+				style="color:var(--brand)"
+				onclick={() => (open = false)}
+			>
+				All regions — UT Roads overview
+			</a>
 		</div>
 	{/if}
 </div>
