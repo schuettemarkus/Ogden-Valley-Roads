@@ -40,3 +40,27 @@ test('corridor detail shows sources', async ({ page }, info) => {
 		fullPage: true
 	});
 });
+
+test('cameras page lists UDOT cameras by corridor', async ({ page }, info) => {
+	const snap = await (await page.request.get('/api/snapshot')).json();
+	await page.goto('/cameras');
+	await expect(page.getByRole('heading', { level: 1, name: 'Cameras' })).toBeVisible();
+	await expect(page.locator('figure')).toHaveCount(snap.cameras.length);
+	await page.waitForTimeout(1500);
+	await page.screenshot({ path: `test-results/screens/cameras-${info.project.name}.png`, fullPage: true });
+});
+
+test('mountain page shows route hint, parking rules and notices', async ({ page }, info) => {
+	await page.goto('/mountain');
+	await expect(page.getByText('Best route to the resort')).toBeVisible();
+	await expect(page.getByText('Traction law', { exact: true })).toBeVisible();
+	await page.screenshot({ path: `test-results/screens/mountain-${info.project.name}.png`, fullPage: true });
+});
+
+test('map loads and draws corridor lines', async ({ page }, info) => {
+	await page.goto('/map');
+	await expect(page.getByRole('region', { name: 'Map of Ogden Valley roads' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Locate me' })).toBeVisible();
+	await page.waitForTimeout(4000); // tiles
+	await page.screenshot({ path: `test-results/screens/map-${info.project.name}.png` });
+});

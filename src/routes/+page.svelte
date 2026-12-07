@@ -7,6 +7,9 @@
 	import { STATUS_META } from '#lib/app/status-meta.ts';
 	import CorridorCard from '#lib/components/CorridorCard.svelte';
 	import CardSkeleton from '#lib/components/CardSkeleton.svelte';
+	import CameraTile from '#lib/components/CameraTile.svelte';
+	import { favorites } from '#lib/app/favorites.svelte.ts';
+	import type { Camera } from '#lib/shared/types.ts';
 
 	const snap = $derived(snapshot.data);
 	const level = $derived(freshness(snap, clockStore.now));
@@ -20,6 +23,9 @@
 		snap
 			? (STATUS_ORDER.find((s) => s !== 'UNKNOWN' && snap.corridors.some((c) => c.status === s)) ?? 'UNKNOWN')
 			: 'UNKNOWN'
+	);
+	const myCams = $derived(
+		favorites.ids.map((id) => snap?.cameras.find((c) => c.id === id)).filter((c): c is Camera => !!c)
 	);
 	const banner = $derived(snap ? summarize(snap.corridors.map((c) => c.status)) : '');
 </script>
@@ -88,6 +94,18 @@
 		</svg>
 		<p class="tight text-[20px] leading-[26px] font-semibold">{banner}</p>
 	</section>
+
+	{#if myCams.length}
+		<section class="mb-6" aria-label="My cameras">
+			<div class="mb-2 flex items-baseline justify-between">
+				<h2 class="tight text-[17px] font-semibold">My cameras</h2>
+				<a href="/cameras" class="text-[13px] font-semibold text-ink-2 underline">All cameras</a>
+			</div>
+			<div class="grid grid-cols-2 gap-3 lg:grid-cols-3">
+				{#each myCams as cam (cam.id)}<CameraTile {cam} />{/each}
+			</div>
+		</section>
+	{/if}
 
 	<div class="grid gap-4 md:grid-cols-2">
 		{#each rows as r (r.cfg.id)}

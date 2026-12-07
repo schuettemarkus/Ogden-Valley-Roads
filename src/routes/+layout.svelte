@@ -19,6 +19,13 @@
 
 	const tabs = [
 		{ href: '/', label: 'Status', icon: 'M4 6h16M4 12h16M4 18h10' },
+		{ href: '/map', label: 'Map', icon: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14' },
+		{
+			href: '/cameras',
+			label: 'Cameras',
+			icon: 'M3 7h3l2-3h8l2 3h3v12H3V7ZM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z'
+		},
+		{ href: '/mountain', label: 'Mountain', icon: 'M2 20 9 8l4 6 3-4 6 10H2ZM9 8l2 3' },
 		{ href: '/about', label: 'About', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 11v6M12 7.5v.5' }
 	];
 	const active = (href: string) =>
@@ -30,14 +37,14 @@
 	let pull = $state(0);
 	let startY: number | null = null;
 	function onTouchStart(e: TouchEvent) {
-		startY = scrollY <= 0 ? e.touches[0].clientY : null;
+		startY = scrollY <= 0 && page.url.pathname !== '/map' ? e.touches[0].clientY : null;
 	}
 	function onTouchMove(e: TouchEvent) {
 		if (startY === null) return;
 		pull = Math.max(0, Math.min(90, (e.touches[0].clientY - startY) * 0.5));
 	}
 	function onTouchEnd() {
-		if (pull >= 60) snapshot.refresh();
+		if (pull >= 60 && page.url.pathname !== '/map') snapshot.refresh();
 		pull = 0;
 		startY = null;
 	}
@@ -107,7 +114,12 @@
 			</div>
 		{/if}
 
-		<main id="main" class="px-4 pt-5 pb-[calc(96px+env(safe-area-inset-bottom))] lg:px-8 lg:pb-12">
+		<main
+			id="main"
+			class={page.url.pathname === '/map'
+				? 'h-[calc(100dvh-64px-64px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] lg:h-[calc(100dvh-64px)]'
+				: 'px-4 pt-5 pb-[calc(96px+env(safe-area-inset-bottom))] lg:px-8 lg:pb-12'}
+		>
 			{@render children()}
 		</main>
 	</div>
@@ -122,7 +134,7 @@
 		{#each tabs as t (t.href)}
 			<a
 				href={t.href}
-				class="flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[12px] font-semibold {active(
+				class="flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold {active(
 					t.href
 				)
 					? 'text-ink'

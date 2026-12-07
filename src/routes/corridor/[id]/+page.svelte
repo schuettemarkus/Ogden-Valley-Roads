@@ -8,6 +8,7 @@
 	import { isActive } from '#lib/shared/status.ts';
 	import { SOURCE_LABELS } from '#lib/shared/types.ts';
 	import StatusPill from '#lib/components/StatusPill.svelte';
+	import CameraTile from '#lib/components/CameraTile.svelte';
 
 	const cfg = $derived(CORRIDOR_BY_ID[page.params.id ?? '']);
 	const snap = $derived(snapshot.data);
@@ -22,15 +23,6 @@
 	const outlook = $derived(snap?.drivingForecasts.filter((x) => x.corridorId === cfg?.id) ?? []);
 	const notices = $derived(snap?.notices.filter((n) => cfg && n.corridorIds.includes(cfg.id)) ?? []);
 	const nws = $derived(cfg && snap ? snap.weather[cfg.nwsPoint] : undefined);
-
-	// Camera images: reload every 60 s while visible.
-	let camTick = $state(Date.now());
-	$effect(() => {
-		const t = setInterval(() => {
-			if (document.visibilityState === 'visible') camTick = Date.now();
-		}, 60_000);
-		return () => clearInterval(t);
-	});
 
 	async function share() {
 		if (!cfg || !c) return;
@@ -213,32 +205,9 @@
 		{#if cams.length}
 			<section class="rounded-2xl border border-line bg-surface p-5 lg:col-span-2">
 				<h2 class="text-[13px] font-semibold tracking-wide text-ink-3 uppercase">Cameras</h2>
-				<ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-					{#each cams as cam (cam.id)}
-						{@const v = cam.views[0]}
-						<li>
-							{#if v && /enabled/i.test(v.status)}
-								<img
-									src="{v.url}?t={camTick}"
-									alt="UDOT camera: {cam.name}"
-									loading="lazy"
-									decoding="async"
-									class="aspect-video w-full rounded-xl bg-surface-2 object-cover"
-									width="400"
-									height="225"
-								/>
-							{:else}
-								<div
-									class="flex aspect-video w-full items-center justify-center rounded-xl bg-surface-2 text-ink-2"
-								>
-									Camera offline
-								</div>
-							{/if}
-							<p class="mt-1.5 text-[13px] leading-[18px]">{cam.name}</p>
-							<p class="mono text-[12px] text-ink-3">Image loaded {timeAgo(camTick, clockStore.now)}</p>
-						</li>
-					{/each}
-				</ul>
+				<div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+					{#each cams as cam (cam.id)}<CameraTile {cam} />{/each}
+				</div>
 			</section>
 		{/if}
 
