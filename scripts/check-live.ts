@@ -16,7 +16,7 @@ import type { Snapshot } from '../src/lib/shared/types';
 const base = process.env.OVROADS_URL ?? 'http://127.0.0.1:8787';
 const key = process.env.UDOT_API_KEY ?? /UDOT_API_KEY=(\S+)/.exec(readFileSync('.dev.vars', 'utf8'))?.[1];
 if (!key) throw new Error('UDOT_API_KEY missing');
-const UA = { 'User-Agent': 'OVRoads/1.0 (+https://ovroads.com)' };
+const UA = { 'User-Agent': 'OVRoads/1.0 (+https://github.com/schuettemarkus/Ogden-Valley-Roads)' };
 
 const snap = (await (await fetch(`${base}/api/snapshot`)).json()) as Snapshot;
 const [rc, ev, wp] = await Promise.all([

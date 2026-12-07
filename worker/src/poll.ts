@@ -9,7 +9,7 @@ import * as N from './normalize';
 import { alertsForZones, normalizeForecast, resolvePoint } from './nws';
 import { parseParking } from './parking';
 
-export const USER_AGENT = 'OVRoads/1.0 (+https://ovroads.com)';
+export const USER_AGENT = 'OVRoads/1.0 (+https://github.com/schuettemarkus/Ogden-Valley-Roads)';
 export const UDOT_BASE = 'https://www.udottraffic.utah.gov/api/';
 export const SNAPSHOT_KEY = 'snapshot:v1';
 /** UDOT allows 10 calls / 60 s per key; the cron runs every 2 minutes. */
