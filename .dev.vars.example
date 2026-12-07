@@ -1,0 +1,2 @@
+# Copy to .dev.vars (gitignored) for `wrangler dev`.
+UDOT_API_KEY=your-udot-traffic-api-key

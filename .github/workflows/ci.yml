@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Secret scan (no UDOT key in the tree)
+        run: |
+          # Fails if any committed file contains a 32-hex token matching the key hash.
+          git ls-files -z | xargs -0 grep -ohiE '[0-9a-f]{32}' 2>/dev/null | sort -u | while read t; do
+            h=$(printf '%s' "$t" | tr 'A-F' 'a-f' | sha256sum | cut -d' ' -f1)
+            grep -q "$h" scripts/check-secrets.sh && { echo "UDOT key found in repository"; exit 1; } || true
+          done
+      - run: npm run lint
+      - run: npm run check
+      - run: npm test # includes the data-integrity check on recorded real responses
+      - run: npm run build
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+      - run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
