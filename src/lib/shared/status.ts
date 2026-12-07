@@ -221,6 +221,11 @@ export function computeCorridorStatus(i: StatusInputs): CorridorStatus {
 	return result('UNKNOWN', 'No UDOT report for this road', []);
 }
 
+/** Corridors that are closed for the season are reported separately, not in the headline. */
+export function isSeasonallyClosed(c: { status: Status }, cfg: { seasonal: boolean }): boolean {
+	return cfg.seasonal && c.status === 'CLOSED';
+}
+
 /** Banner text, computed only from statuses. */
 export function summarize(statuses: Status[]): string {
 	if (statuses.length === 0) return 'No UDOT report';

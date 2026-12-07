@@ -86,10 +86,11 @@ const UDOT_JOBS: Job[] = [
 	}
 ];
 
-/** Due if never fetched, or the interval has elapsed. Failures back off to ≥ 6 min. */
+/** Due if never fetched, or the interval has elapsed. */
 export function isDue(h: SourceHealth | undefined, every: number, now: number): boolean {
 	if (!h?.attemptedAt) return true;
-	const wait = h.ok ? every : Math.max(every, 6 * MIN);
+	// After a failure, retry sooner for slow feeds (≤ 6 min) — never faster than the cron.
+	const wait = h.ok ? every : Math.min(every, 6 * MIN);
 	return now - h.attemptedAt >= wait - 20_000; // slack for cron jitter
 }
 
@@ -161,20 +162,34 @@ export async function poll(
 	const tasks: Promise<void>[] = [];
 
 	// UDOT — budgeted, one call at a time with a short gap so a run never
-	// bursts (the first production run's 9 parallel calls were all refused
-	// with 403 by UDOT's CDN). Stop early if UDOT starts refusing.
-	const dueUdot = UDOT_JOBS.filter((j) => isDue(sources[j.source], j.every, now)).slice(
-		0,
-		UDOT_BUDGET_PER_RUN
-	);
+	// bursts. Cloudflare→UDOT requests are intermittently refused with 403, so:
+	// core feeds go first, the rest rotate by staleness, a refused call is
+	// retried once, and a second refusal ends UDOT calls for this run.
+	const CORE: SourceName[] = ['udot-events', 'udot-roadconditions'];
+	const due = UDOT_JOBS.filter((j) => isDue(sources[j.source], j.every, now));
+	const dueUdot = [
+		...due.filter((j) => CORE.includes(j.source)),
+		...due
+			.filter((j) => !CORE.includes(j.source))
+			.sort((x, y) => (sources[x.source]?.fetchedAt ?? 0) - (sources[y.source]?.fetchedAt ?? 0))
+	];
+	const refused = (src: SourceName) => !sources[src]?.ok && /HTTP 4(03|29)/.test(sources[src]?.error ?? '');
 	tasks.push(
 		(async () => {
+			let retried = false;
 			for (const job of dueUdot) {
+				if (udotCalls >= UDOT_BUDGET_PER_RUN) break;
 				if (udotCalls > 0) await new Promise((r) => setTimeout(r, UDOT_GAP_MS));
 				udotCalls++;
 				const url = `${UDOT_BASE}${job.udot}?key=${encodeURIComponent(env.UDOT_API_KEY)}&format=json`;
 				await record(job.source, async () => job.apply(await get(url), parts, now));
-				if (/HTTP 4(03|29)/.test(sources[job.source]?.error ?? '') && !sources[job.source]?.ok) break;
+				if (refused(job.source) && !retried && udotCalls < UDOT_BUDGET_PER_RUN) {
+					retried = true;
+					await new Promise((r) => setTimeout(r, 2500));
+					udotCalls++;
+					await record(job.source, async () => job.apply(await get(url), parts, now));
+				}
+				if (refused(job.source)) break;
 			}
 		})()
 	);

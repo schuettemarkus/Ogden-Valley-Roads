@@ -75,3 +75,12 @@ describe('snowSentence', () => {
 		expect(snowSentence(p.detailedForecast)).toBe(null); // sunny on capture day
 	});
 });
+
+describe('nordic valley', () => {
+	it('never recommends the Divide while it has no UDOT report', () => {
+		const s = recordedSnapshot();
+		const h = routeHint('nordic-valley', s.corridors);
+		expect(h.best.map((b) => b.approach.id)).toEqual(['trappers']);
+		expect(h.results.find((r) => r.approach.id === 'divide')?.worst).toBe('UNKNOWN');
+	});
+});

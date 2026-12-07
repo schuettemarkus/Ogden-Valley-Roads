@@ -10,10 +10,9 @@ export interface Approach {
 	legs: string[];
 }
 
-export const RESORT_APPROACHES: Record<
-	'snowbasin' | 'powder-mountain',
-	{ name: string; approaches: Approach[] }
-> = {
+export type ResortId = 'snowbasin' | 'powder-mountain' | 'nordic-valley';
+
+export const RESORT_APPROACHES: Record<ResortId, { name: string; approaches: Approach[]; note?: string }> = {
 	snowbasin: {
 		name: 'Snowbasin',
 		approaches: [
@@ -45,6 +44,15 @@ export const RESORT_APPROACHES: Record<
 				legs: ['weber-canyon', 'trappers-loop', 'powder-mountain']
 			}
 		]
+	},
+	'nordic-valley': {
+		name: 'Nordic Valley',
+		approaches: [
+			{ id: 'divide', name: 'North Ogden Divide', legs: ['north-ogden-divide'] },
+			{ id: 'ogden-canyon', name: 'Ogden Canyon', legs: ['ogden-canyon'] },
+			{ id: 'trappers', name: 'Weber Canyon + Trappers Loop', legs: ['weber-canyon', 'trappers-loop'] }
+		],
+		note: 'The last miles through Eden and Liberty (SR-162 / Nordic Valley Road) have no UDOT report.'
 	}
 };
 
@@ -87,7 +95,7 @@ const WORD: Record<Status, string> = {
 	UNKNOWN: 'no report'
 };
 
-export function routeHint(resort: keyof typeof RESORT_APPROACHES, corridors: CorridorStatus[]): RouteHint {
+export function routeHint(resort: ResortId, corridors: CorridorStatus[]): RouteHint {
 	const cfg = RESORT_APPROACHES[resort];
 	const by = new Map(corridors.map((c) => [c.id, c.status]));
 	const results = cfg.approaches.map((a) => {

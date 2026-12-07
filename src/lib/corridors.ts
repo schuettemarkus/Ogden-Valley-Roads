@@ -38,6 +38,11 @@ export interface CorridorConfig {
 	nwsPoint: string;
 	/** Seasonal corridors can be closed by a notice until a reopening notice. */
 	seasonal: boolean;
+	/**
+	 * Map geometry for roads UDOT publishes no polyline for. Shape only — it
+	 * never implies a status. Encoded polyline (precision 5).
+	 */
+	geometry?: { polyline: string; source: string };
 }
 
 /** Valley-wide filter box. Tuned against the 2026-12-07 recordings. */
@@ -141,8 +146,15 @@ export const CORRIDORS: CorridorConfig[] = [
 		stationIds: [1650192],
 		passIds: [],
 		noticePatterns: ['north ogden divide', 'north ogden canyon'],
-		nwsPoint: 'huntsville',
-		seasonal: false
+		nwsPoint: 'nordic-valley',
+		seasonal: false,
+		geometry: {
+			// North Ogden Canyon Road, OSM ways 10208852, 768562812, 768562813, 710760898, 10208848
+			// (North Ogden → 4100 N, Liberty). Fetched 2026-12-07 from api.openstreetmap.org.
+			polyline:
+				'i_e{FntejTPm@R_@\\o@R]Vm@l@_CZgBVuAb@_B\\q@Xi@tEqEv@{@`AcBZe@Z[\\U|As@r@o@jAsAbCcEVi@Lk@\\gDPaAf@}BDo@?c@K_CBs@ReB@g@C]KYm@iAMi@C[Dc@H]JQdB}ARYPa@Jg@Da@@c@G[M]]s@I_@A_@B_@F[R{@Hk@@m@CiABk@JkADmCCm@Q{@Ck@C}@]sCO{@]gAMyAKk@]mAKg@E_@OqCIk@{@aDk@qAQk@O_AW{@[q@qEmGw@mA{@yAUSa@Ug@Qi@Ke@Eg@B}B`@g@A]GYOUQUSOYK_@Ic@Aa@@k@Fy@N}A?g@Ce@Ie@Oa@Sa@yAgBg@u@oBsDgAuAU[O[o@eDGg@Cq@@s@PcC@o@Aq@m@uGo@iD_@}BMiAEmAKcEKaAWgAYgASoA_@aE]aCw@}CY_AKq@QoAYgCKq@K]OYQUWQo@_@WSSYw@iA[_@e@_@kBu@mAm@YI]E[Bo@L_@P}@v@_@VYNa@DWAWEYIoAw@YK]EoCPYHWPs@z@UPULk@PKFsAx@m@Rw@`@u@d@UNYPuB~@cBp@i@VoCfBoDlCg@d@YTQHUB[EMKOMKSMY}AsGKq@Ce@Cs@@s@F{ECsBAkA@g@Bg@HaALw@TyABi@?{@SoGGi@Kc@M_@s@_BGUE_@Ag@LiA`@cDReAN]Vc@f@o@|C_ER]Ni@',
+			source: '© OpenStreetMap contributors (ODbL)'
+		}
 	},
 	{
 		id: 'monte-cristo',
@@ -173,5 +185,7 @@ export const NWS_POINTS: { key: string; name: string; lat: number; lon: number }
 	{ key: 'powder-mountain', name: 'Powder Mountain', lat: 41.3805, lon: -111.7838 },
 	{ key: 'snowbasin', name: 'Snowbasin', lat: 41.221, lon: -111.85 },
 	{ key: 'weber-canyon', name: 'Weber Canyon', lat: 41.141, lon: -111.864 },
-	{ key: 'mountain-green', name: 'Mountain Green', lat: 41.149, lon: -111.796 }
+	{ key: 'mountain-green', name: 'Mountain Green', lat: 41.149, lon: -111.796 },
+	// Nordic Valley Road at the resort (OSM / Nominatim, 2026-12-07).
+	{ key: 'nordic-valley', name: 'Nordic Valley', lat: 41.3108, lon: -111.8595 }
 ];
