@@ -196,5 +196,5 @@ export const RESORTS: Resort[] = [
 
 export const RESORT_BY_ID = Object.fromEntries(RESORTS.map((x) => [x.id, x])) as Record<ResortId, Resort>;
 
-/** Round to ~1 km before a location leaves the device. */
-export const roundCoord = (v: number) => Math.round(v * 100) / 100;
+/** Round to ~100 m before a location leaves the device: precise enough for drive times. */
+export const roundCoord = (v: number) => Math.round(v * 1000) / 1000;

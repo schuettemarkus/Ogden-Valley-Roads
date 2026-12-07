@@ -1,4 +1,4 @@
-// Drive times from our /api/route (OSRM via our Worker). Only a ~1 km-rounded
+// Drive times from our /api/route (Valhalla via our Worker). Only a ~100 m-rounded
 // origin is sent; results are memoised per origin + resort.
 import type { ApproachTimes, ResortId } from '#lib/shared/routes.ts';
 import { roundCoord } from '#lib/resorts.ts';

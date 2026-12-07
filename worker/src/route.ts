@@ -1,7 +1,9 @@
 // GET /api/route?from=lat,lon&to=<resortId>
-// Typical no-traffic drive time per approach, from OSRM (OpenStreetMap data).
-// The origin arrives pre-rounded (~1 km); we re-round, never log it, and cache
-// results for 6 h so the public OSRM server sees little traffic.
+// Typical no-traffic drive time per approach, from Valhalla (OpenStreetMap data,
+// FOSSGIS public server). The origin arrives rounded to ~100 m; we re-round,
+// never log it, and cache results for 6 h so the public server sees little traffic.
+// Valhalla replaced OSRM on 2026-12-07: OSRM's car profile runs ~15–25% slower
+// than posted speeds, so its times read long next to Apple / Google Maps.
 
 import { RESORTS, RESORT_BY_ID, VIA, roundCoord } from '../../src/lib/resorts';
 import type { ResortId } from '../../src/lib/shared/routes';
@@ -11,12 +13,44 @@ export interface RouteResult {
 	resort: ResortId;
 	from: { lat: number; lon: number };
 	approaches: Record<string, { minutes: number; miles: number } | null>;
-	source: 'OSRM (OpenStreetMap)';
+	source: typeof SOURCE;
 	computedAt: number;
 }
 
-const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
+const VALHALLA = 'https://valhalla1.openstreetmap.de';
+const SOURCE = 'Valhalla (OpenStreetMap)';
 const TTL = 6 * 3600;
+/** FOSSGIS usage policy: at most 1 request per second. */
+const GAP_MS = 1100;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+type Pt = { lat: number; lon: number };
+
+async function valhalla<T>(path: string, body: unknown): Promise<T> {
+	const res = await fetch(`${VALHALLA}${path}`, {
+		method: 'POST',
+		headers: { 'User-Agent': USER_AGENT, 'Content-Type': 'application/json' },
+		body: JSON.stringify({ ...(body as object), costing: 'auto', units: 'miles' }),
+		signal: AbortSignal.timeout(10_000)
+	});
+	if (!res.ok) throw new Error(`valhalla ${res.status}`);
+	return (await res.json()) as T;
+}
+
+/** One route through optional via points → minutes / miles, or null. */
+async function routeTime(from: Pt, vias: Pt[], to: Pt) {
+	try {
+		const j = await valhalla<{ trip?: { summary?: { time: number; length: number } } }>('/route', {
+			locations: [from, ...vias.map((v) => ({ ...v, type: 'through' })), to]
+		});
+		const s = j.trip?.summary;
+		return s ? { minutes: Math.round(s.time / 60), miles: Math.round(s.length) } : null;
+	} catch {
+		return null;
+	}
+}
+
+const kmBetween = (a: Pt, b: Pt) =>
+	Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos((a.lat * Math.PI) / 180)) * 111;
 
 function bad(msg: string) {
 	return new Response(JSON.stringify({ error: msg }), {
@@ -35,7 +69,7 @@ export async function handleRoute(req: Request, ctx: ExecutionContext): Promise<
 	if (from.lat < 40.0 || from.lat > 42.1 || from.lon < -113.0 || from.lon > -110.5)
 		return bad('origin outside service area');
 
-	const cacheKey = new Request(`https://cache.ovroads/route/${to}/${from.lat},${from.lon}`);
+	const cacheKey = new Request(`https://cache.ovroads/route2/${to}/${from.lat},${from.lon}`);
 	const cache = caches.default;
 	const hit = await cache.match(cacheKey);
 	if (hit) return hit;
@@ -44,28 +78,19 @@ export async function handleRoute(req: Request, ctx: ExecutionContext): Promise<
 	const approaches: RouteResult['approaches'] = {};
 	let first = true;
 	for (const [id, vias] of Object.entries(resort.via)) {
-		if (!first) await new Promise((r) => setTimeout(r, 1100)); // OSRM demo policy: ≤ 1 req/s
+		if (!first) await sleep(GAP_MS);
 		first = false;
-		const pts = [from, ...vias.map((v) => VIA[v]), resort.dest].map((p) => `${p.lon},${p.lat}`).join(';');
-		try {
-			const res = await fetch(`${OSRM}${pts}?overview=false&alternatives=false&steps=false`, {
-				headers: { 'User-Agent': USER_AGENT },
-				signal: AbortSignal.timeout(8000)
-			});
-			const j = (await res.json()) as { code?: string; routes?: { duration: number; distance: number }[] };
-			const r = j.code === 'Ok' ? j.routes?.[0] : undefined;
-			approaches[id] = r
-				? { minutes: Math.round(r.duration / 60), miles: Math.round(r.distance / 1609.34) }
-				: null;
-		} catch {
-			approaches[id] = null;
-		}
+		approaches[id] = await routeTime(
+			from,
+			vias.map((v) => VIA[v]),
+			resort.dest
+		);
 	}
 	const body: RouteResult = {
 		resort: to,
 		from,
 		approaches,
-		source: 'OSRM (OpenStreetMap)',
+		source: SOURCE,
 		computedAt: Date.now()
 	};
 	const resp = new Response(JSON.stringify(body), {
@@ -79,11 +104,15 @@ export interface EtaResult {
 	from: { lat: number; lon: number };
 	/** Typical no-traffic minutes / miles to each resort (direct route), null if unroutable. */
 	resorts: Record<string, { minutes: number; miles: number } | null>;
-	source: 'OSRM (OpenStreetMap)';
+	source: typeof SOURCE;
 	computedAt: number;
 }
 
-/** GET /api/eta?from=lat,lon — one OSRM table call to every resort, cached 6 h. */
+/**
+ * GET /api/eta?from=lat,lon — drive time to every resort, cached 6 h.
+ * One Valhalla matrix call for resorts within ~100 km (the public server caps
+ * matrix paths at 150 km), then single routes for the far ones.
+ */
 export async function handleEta(req: Request, ctx: ExecutionContext): Promise<Response> {
 	const url = new URL(req.url);
 	const m = /^(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(url.searchParams.get('from') ?? '');
@@ -92,44 +121,46 @@ export async function handleEta(req: Request, ctx: ExecutionContext): Promise<Re
 	if (from.lat < 36.9 || from.lat > 42.1 || from.lon < -114.1 || from.lon > -109.0)
 		return bad('origin outside Utah');
 
-	const cacheKey = new Request(`https://cache.ovroads/eta/${from.lat},${from.lon}`);
+	const cacheKey = new Request(`https://cache.ovroads/eta3/${from.lat},${from.lon}`);
 	const hit = await caches.default.match(cacheKey);
 	if (hit) return hit;
 
-	const pts = [from, ...RESORTS.map((r) => r.dest)].map((p) => `${p.lon},${p.lat}`).join(';');
+	const near = RESORTS.filter((r) => kmBetween(from, r.dest) <= 100);
+	const far = RESORTS.filter((r) => kmBetween(from, r.dest) > 100);
 	const resorts: EtaResult['resorts'] = {};
-	try {
-		const res = await fetch(
-			`https://router.project-osrm.org/table/v1/driving/${pts}?sources=0&annotations=duration,distance`,
-			{ headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) }
-		);
-		const j = (await res.json()) as {
-			code?: string;
-			durations?: (number | null)[][];
-			distances?: (number | null)[][];
-		};
-		if (j.code !== 'Ok' || !j.durations) throw new Error('osrm');
-		RESORTS.forEach((r, i) => {
-			const d = j.durations![0][i + 1];
-			const dist = j.distances?.[0]?.[i + 1];
-			resorts[r.id] =
-				typeof d === 'number' && typeof dist === 'number'
-					? { minutes: Math.round(d / 60), miles: Math.round(dist / 1609.34) }
-					: null;
-		});
-	} catch {
+	let ok = 0;
+	if (near.length) {
+		try {
+			const j = await valhalla<{
+				sources_to_targets?: { time: number | null; distance: number | null }[][];
+			}>('/sources_to_targets', { sources: [from], targets: near.map((r) => r.dest) });
+			near.forEach((r, i) => {
+				const c = j.sources_to_targets?.[0]?.[i];
+				resorts[r.id] =
+					c && typeof c.time === 'number' && typeof c.distance === 'number'
+						? { minutes: Math.round(c.time / 60), miles: Math.round(c.distance) }
+						: null;
+				if (resorts[r.id]) ok++;
+			});
+		} catch {
+			near.forEach((r) => (resorts[r.id] = null));
+		}
+	}
+	// The matrix can't reach some resort lots behind destination-only roads; route those singly.
+	const retry = [...near.filter((r) => !resorts[r.id]), ...far];
+	for (const r of retry) {
+		await sleep(GAP_MS);
+		resorts[r.id] = await routeTime(from, [], r.dest);
+		if (resorts[r.id]) ok++;
+	}
+	if (ok === 0) {
 		return new Response(JSON.stringify({ error: 'routing unavailable' }), {
 			status: 502,
 			headers: { 'Content-Type': 'application/json' }
 		});
 	}
 	const resp = new Response(
-		JSON.stringify({
-			from,
-			resorts,
-			source: 'OSRM (OpenStreetMap)',
-			computedAt: Date.now()
-		} satisfies EtaResult),
+		JSON.stringify({ from, resorts, source: SOURCE, computedAt: Date.now() } satisfies EtaResult),
 		{
 			headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${TTL}` }
 		}

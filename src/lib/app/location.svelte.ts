@@ -1,24 +1,51 @@
 // The viewer's location, kept on this device only (never sent anywhere).
 // Auto-detected via the browser/OS, or picked manually from nearby towns.
 
+import type { RegionId } from '#lib/regions.ts';
+
 export interface Place {
 	id: string;
 	name: string;
 	lat: number;
 	lon: number;
+	region: RegionId;
 }
 
-/** Town centres (OpenStreetMap). Used only to label a location and as manual choices. */
+const P = (id: string, name: string, lat: number, lon: number, region: RegionId): Place => ({
+	id,
+	name,
+	lat,
+	lon,
+	region
+});
+
+/** Town centres (OpenStreetMap). Used to label a location, pick its region, and as manual choices. */
 export const PLACES: Place[] = [
-	{ id: 'ogden', name: 'Ogden', lat: 41.223, lon: -111.9738 },
-	{ id: 'north-ogden', name: 'North Ogden', lat: 41.3072, lon: -111.9602 },
-	{ id: 'huntsville', name: 'Huntsville', lat: 41.2602, lon: -111.7697 },
-	{ id: 'eden', name: 'Eden', lat: 41.3016, lon: -111.8233 },
-	{ id: 'liberty', name: 'Liberty', lat: 41.3327, lon: -111.8644 },
-	{ id: 'mountain-green', name: 'Mountain Green', lat: 41.143, lon: -111.7911 },
-	{ id: 'morgan', name: 'Morgan', lat: 41.036, lon: -111.6766 },
-	{ id: 'layton', name: 'Layton', lat: 41.0602, lon: -111.9711 },
-	{ id: 'salt-lake-city', name: 'Salt Lake City', lat: 40.7608, lon: -111.891 }
+	P('ogden', 'Ogden', 41.223, -111.9738, 'ogden-valley'),
+	P('north-ogden', 'North Ogden', 41.3072, -111.9602, 'ogden-valley'),
+	P('huntsville', 'Huntsville', 41.2602, -111.7697, 'ogden-valley'),
+	P('eden', 'Eden', 41.3016, -111.8233, 'ogden-valley'),
+	P('liberty', 'Liberty', 41.3327, -111.8644, 'ogden-valley'),
+	P('mountain-green', 'Mountain Green', 41.143, -111.7911, 'ogden-valley'),
+	P('morgan', 'Morgan', 41.036, -111.6766, 'ogden-valley'),
+	P('layton', 'Layton', 41.0602, -111.9711, 'ogden-valley'),
+	P('salt-lake-city', 'Salt Lake City', 40.7608, -111.891, 'salt-lake'),
+	P('bountiful', 'Bountiful', 40.8894, -111.8808, 'salt-lake'),
+	P('holladay', 'Holladay', 40.6688, -111.8247, 'salt-lake'),
+	P('cottonwood-heights', 'Cottonwood Heights', 40.6197, -111.8102, 'salt-lake'),
+	P('sandy', 'Sandy', 40.5649, -111.8389, 'salt-lake'),
+	P('draper', 'Draper', 40.5247, -111.8638, 'salt-lake'),
+	P('park-city', 'Park City', 40.6461, -111.498, 'park-city'),
+	P('kimball-junction', 'Kimball Junction', 40.723, -111.543, 'park-city'),
+	P('heber-city', 'Heber City', 40.5069, -111.4133, 'park-city'),
+	P('kamas', 'Kamas', 40.643, -111.2805, 'park-city'),
+	P('lehi', 'Lehi', 40.3916, -111.8508, 'provo'),
+	P('american-fork', 'American Fork', 40.3769, -111.7958, 'provo'),
+	P('orem', 'Orem', 40.2969, -111.6946, 'provo'),
+	P('provo', 'Provo', 40.2338, -111.6585, 'provo'),
+	P('brigham-city', 'Brigham City', 41.5102, -112.0155, 'logan'),
+	P('logan', 'Logan', 41.737, -111.8338, 'logan'),
+	P('smithfield', 'Smithfield', 41.8383, -111.8327, 'logan')
 ];
 
 export function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
@@ -66,17 +93,25 @@ class LocationStore {
 		}
 		if (saved?.mode === 'manual') {
 			this.manual = PLACES.find((p) => p.id === saved.placeId) ?? null;
-			if (this.manual) return;
 		}
-		this.detect();
+		if (!this.manual) this.detect();
+		// Following your location: refresh it when the app comes back to the foreground
+		// and every 5 minutes, so drive times update as you move. Moves under ~100 m
+		// round to the same point and don't trigger a new routing request.
+		const refresh = () => {
+			if (!this.manual && this.state === 'ok' && document.visibilityState === 'visible') this.detect(true);
+		};
+		document.addEventListener('visibilitychange', refresh);
+		setInterval(refresh, 5 * 60_000);
 	}
 
-	detect() {
+	/** `quiet`: a background refresh — keep showing the last position while it runs. */
+	detect(quiet = false) {
 		if (!('geolocation' in navigator)) {
 			this.state = 'unavailable';
 			return;
 		}
-		this.state = 'locating';
+		if (!quiet) this.state = 'locating';
 		navigator.geolocation.getCurrentPosition(
 			(p) => {
 				this.coords = { lat: p.coords.latitude, lon: p.coords.longitude, accuracy: p.coords.accuracy };
@@ -84,8 +119,10 @@ class LocationStore {
 				this.state = 'ok';
 				this.#save({ mode: 'auto' });
 			},
-			(e) => (this.state = e.code === e.PERMISSION_DENIED ? 'denied' : 'unavailable'),
-			{ enableHighAccuracy: false, timeout: 10_000, maximumAge: 5 * 60_000 }
+			(e) => {
+				if (!quiet) this.state = e.code === e.PERMISSION_DENIED ? 'denied' : 'unavailable';
+			},
+			{ enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 }
 		);
 	}
 
