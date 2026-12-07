@@ -26,7 +26,8 @@ export function emptyParts(): Parts {
 		weather: {},
 		parking: [],
 		notices: [],
-		snow: []
+		snow: [],
+		avalanche: []
 	};
 }
 

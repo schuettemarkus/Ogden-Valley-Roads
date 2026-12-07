@@ -20,7 +20,8 @@ export type SourceName =
 	| 'ov-parking'
 	| 'nws-forecast'
 	| 'nws-alerts'
-	| 'nrcs-snotel';
+	| 'nrcs-snotel'
+	| 'nac-avalanche';
 
 export const SOURCE_LABELS: Record<SourceName, string> = {
 	'udot-events': 'UDOT Traffic — events',
@@ -36,7 +37,8 @@ export const SOURCE_LABELS: Record<SourceName, string> = {
 	'ov-parking': 'UDOT Ogden Valley — resort parking',
 	'nws-forecast': 'National Weather Service — forecast',
 	'nws-alerts': 'National Weather Service — alerts',
-	'nrcs-snotel': 'NRCS SNOTEL — snow stations'
+	'nrcs-snotel': 'NRCS SNOTEL — snow stations',
+	'nac-avalanche': 'Utah Avalanche Center via avalanche.org'
 };
 
 export interface SourceHealth {
@@ -260,6 +262,20 @@ export interface SnowStation {
 	sweIn: number | null;
 }
 
+export interface AvalancheZone {
+	name: string;
+	/** "low" | "moderate" | "considerable" | "high" | "extreme" | "no rating" — as published. */
+	danger: string;
+	level: number;
+	/** Official danger-scale colour from the feed. */
+	color: string | null;
+	travelAdvice: string;
+	validFrom: number | null;
+	validUntil: number | null;
+	link: string;
+	warning: string | null;
+}
+
 export interface CorridorStatus {
 	id: string;
 	status: Status;
@@ -274,6 +290,8 @@ export interface CorridorStatus {
 	} | null;
 	eventIds: number[];
 	noticeIds: number[];
+	/** A delay estimate quoted from UDOT's own text (e.g. "delays up to 15 minutes"), if any. */
+	delayNote: string | null;
 	sources: SourceRef[];
 	/** Newest source timestamp contributing to this status. */
 	lastUpdated: number | null;
@@ -297,6 +315,7 @@ export interface Snapshot {
 	parking: ResortParking[];
 	notices: Notice[];
 	snow: SnowStation[];
+	avalanche: AvalancheZone[];
 	/** Diagnostics for /api/health. */
 	run?: { udotCalls: number; durationMs: number };
 }

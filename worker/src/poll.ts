@@ -9,6 +9,7 @@ import * as N from './normalize';
 import { alertsForZones, normalizeForecast, resolvePoint } from './nws';
 import { parseParking } from './parking';
 import { normalizeSnotel, snotelUrls } from './snotel';
+import { NAC_MAP_LAYER, normalizeAvalanche } from './avalanche';
 
 export const USER_AGENT = 'OVRoads/1.0 (+https://github.com/schuettemarkus/Ogden-Valley-Roads)';
 export const UDOT_BASE = 'https://www.udottraffic.utah.gov/api/';
@@ -228,6 +229,16 @@ export async function poll(
 				const [d, h] = await Promise.all([get(u.daily), get(u.hourly)]);
 				return (parts.snow = normalizeSnotel(d, h, now)).length;
 			})
+		);
+	}
+
+	// Avalanche danger (UAC via avalanche.org public map layer), every 30 min.
+	if (isDue(sources['nac-avalanche'], 30 * MIN, now)) {
+		tasks.push(
+			record(
+				'nac-avalanche',
+				async () => (parts.avalanche = normalizeAvalanche(await get(NAC_MAP_LAYER))).length
+			)
 		);
 	}
 

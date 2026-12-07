@@ -12,9 +12,25 @@ export interface Approach {
 
 export type ResortId = 'snowbasin' | 'powder-mountain' | 'nordic-valley';
 
-export const RESORT_APPROACHES: Record<ResortId, { name: string; approaches: Approach[]; note?: string }> = {
+/**
+ * Inside the valley (Huntsville / Eden / Liberty / Pineview) none of the canyon
+ * approaches apply: you drive straight there. [minLat, minLon, maxLat, maxLon]
+ */
+export const VALLEY_FLOOR: [number, number, number, number] = [41.22, -111.875, 41.42, -111.7];
+export const inValley = (p: { lat: number; lon: number } | null) =>
+	!!p &&
+	p.lat >= VALLEY_FLOOR[0] &&
+	p.lat <= VALLEY_FLOOR[2] &&
+	p.lon >= VALLEY_FLOOR[1] &&
+	p.lon <= VALLEY_FLOOR[3];
+
+export const RESORT_APPROACHES: Record<
+	ResortId,
+	{ name: string; approaches: Approach[]; valley: Approach; note?: string }
+> = {
 	snowbasin: {
 		name: 'Snowbasin',
+		valley: { id: 'valley', name: 'Trappers Loop from the valley', legs: ['trappers-loop', 'snowbasin'] },
 		approaches: [
 			{
 				id: 'trappers',
@@ -35,6 +51,7 @@ export const RESORT_APPROACHES: Record<ResortId, { name: string; approaches: App
 	},
 	'powder-mountain': {
 		name: 'Powder Mountain',
+		valley: { id: 'valley', name: 'Powder Mountain Road from the valley', legs: ['powder-mountain'] },
 		approaches: [
 			{ id: 'ogden-canyon', name: 'Ogden Canyon', legs: ['ogden-canyon', 'powder-mountain'] },
 			{ id: 'divide', name: 'North Ogden Divide', legs: ['north-ogden-divide', 'powder-mountain'] },
@@ -47,6 +64,7 @@ export const RESORT_APPROACHES: Record<ResortId, { name: string; approaches: App
 	},
 	'nordic-valley': {
 		name: 'Nordic Valley',
+		valley: { id: 'valley', name: 'Eden / Liberty county roads', legs: [] },
 		approaches: [
 			{ id: 'divide', name: 'North Ogden Divide', legs: ['north-ogden-divide'] },
 			{ id: 'ogden-canyon', name: 'Ogden Canyon', legs: ['ogden-canyon'] },
@@ -78,6 +96,8 @@ export interface RouteHint {
 }
 
 function worstOf(statuses: Status[]): Status {
+	// A route over roads with no UDOT coverage at all is unreported, never open.
+	if (statuses.length === 0) return 'UNKNOWN';
 	if (statuses.includes('CLOSED')) return 'CLOSED';
 	if (statuses.includes('UNKNOWN')) return 'UNKNOWN';
 	return statuses.reduce<Status>(
@@ -95,10 +115,15 @@ const WORD: Record<Status, string> = {
 	UNKNOWN: 'no report'
 };
 
-export function routeHint(resort: ResortId, corridors: CorridorStatus[]): RouteHint {
+export function routeHint(
+	resort: ResortId,
+	corridors: CorridorStatus[],
+	opts: { inValley?: boolean } = {}
+): RouteHint {
 	const cfg = RESORT_APPROACHES[resort];
 	const by = new Map(corridors.map((c) => [c.id, c.status]));
-	const results = cfg.approaches.map((a) => {
+	const candidates = opts.inValley ? [cfg.valley] : cfg.approaches;
+	const results = candidates.map((a) => {
 		const legs = a.legs.map((id) => ({ id, status: by.get(id) ?? ('UNKNOWN' as Status) }));
 		return { approach: a, legs, worst: worstOf(legs.map((l) => l.status)) };
 	});
@@ -126,4 +151,18 @@ export function routeHint(resort: ResortId, corridors: CorridorStatus[]): RouteH
 export function snowSentence(detailed: string): string | null {
 	const m = /[^.]*\bsnow accumulation[^.]*\./i.exec(detailed);
 	return m ? m[0].trim() : null;
+}
+
+export type ApproachTimes = Record<string, { minutes: number; miles: number } | null>;
+
+/**
+ * The route to suggest: the best-status approaches first (status decides),
+ * then the fastest typical time among those. Never a closed or unreported one.
+ */
+export function pickTrip(h: RouteHint, times: ApproachTimes | null): ApproachResult | null {
+	if (h.best.length === 0) return null;
+	if (!times) return h.best[0];
+	return [...h.best].sort(
+		(a, b) => (times[a.approach.id]?.minutes ?? Infinity) - (times[b.approach.id]?.minutes ?? Infinity)
+	)[0];
 }

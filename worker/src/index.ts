@@ -4,6 +4,7 @@
 import { checkIntegrity } from '../../src/lib/shared/integrity';
 import type { Snapshot } from '../../src/lib/shared/types';
 import { makeGet, poll, SNAPSHOT_KEY, UDOT_BUDGET_PER_RUN } from './poll';
+import { handleRoute } from './route';
 
 export interface Env {
 	SNAPSHOT: KVNamespace;
@@ -97,10 +98,11 @@ export async function runPoll(env: Env, now = Date.now()): Promise<Snapshot> {
 }
 
 export default {
-	async fetch(req, env): Promise<Response> {
+	async fetch(req, env, ctx): Promise<Response> {
 		const url = new URL(req.url);
 		if (url.pathname === '/api/snapshot') return handleSnapshot(req, env);
 		if (url.pathname === '/api/health') return handleHealth(env);
+		if (url.pathname === '/api/route') return handleRoute(req, ctx);
 		if (url.pathname.startsWith('/api/')) return json({ error: 'not found' }, { status: 404 });
 		return env.ASSETS.fetch(req);
 	},

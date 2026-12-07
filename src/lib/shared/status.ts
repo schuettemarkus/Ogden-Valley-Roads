@@ -45,6 +45,11 @@ export function isActive(e: RoadEvent, now: number): boolean {
 	return true;
 }
 
+/** Pavement reports that still mean a normal, open road. "Wet" is routine in the canyons. */
+export function isPassable(road: string): boolean {
+	return /^\s*(dry|wet)\s*$/i.test(road);
+}
+
 export function isDry(road: string): boolean {
 	return /^\s*dry\s*$/i.test(road);
 }
@@ -119,6 +124,19 @@ function fmtNoticeDate(ms: number | null): string {
 	});
 }
 
+/**
+ * Quote a delay estimate only when UDOT's text states one, e.g.
+ * "Expect delays up to 15 minutes" → "delays up to 15 minutes". Never invented.
+ */
+export function extractDelay(text: string): string | null {
+	const t = text.replace(/\s+/g, ' ');
+	const m =
+		/\b((?:expect\s+)?(?:delays?|waits?)\s+(?:of\s+)?(?:up\s+to\s+|about\s+|approximately\s+)?\d+(?:\s*(?:-|–|to)\s*\d+)?\s*(?:min(?:ute)?s?|hours?|hrs?))\b/i.exec(
+			t
+		) ?? /\b(\d+(?:\s*(?:-|–|to)\s*\d+)?[- ]minute\s+(?:delays?|waits?|closures?))\b/i.exec(t);
+	return m ? m[1].replace(/^expect\s+/i, '') : null;
+}
+
 export function computeCorridorStatus(i: StatusInputs): CorridorStatus {
 	const { corridor, now } = i;
 	const active = i.events.filter((e) => isActive(e, now));
@@ -136,7 +154,8 @@ export function computeCorridorStatus(i: StatusInputs): CorridorStatus {
 		id: corridor.id,
 		condition,
 		eventIds: active.map((e) => e.id),
-		noticeIds: i.notices.map((n) => n.id)
+		noticeIds: i.notices.map((n) => n.id),
+		delayNote: active.map((e) => extractDelay(eventText(e))).find((d) => d !== null) ?? null
 	};
 	const result = (status: Status, reason: string, sources: SourceRef[]): CorridorStatus => ({
 		...base,
@@ -194,11 +213,11 @@ export function computeCorridorStatus(i: StatusInputs): CorridorStatus {
 	const reported = i.conditions.filter((c) => hasConditionReport(c.roadCondition));
 	if (reported.length) {
 		const adverse = reported.filter(
-			(c) => !isDry(c.roadCondition) || ADVERSE_WEATHER_RE.test(c.weatherCondition)
+			(c) => !isPassable(c.roadCondition) || ADVERSE_WEATHER_RE.test(c.weatherCondition)
 		);
 		if (adverse.length) {
 			const c = adverse[0];
-			const what = isDry(c.roadCondition)
+			const what = isPassable(c.roadCondition)
 				? `${cap(c.weatherCondition)} reported (road dry)`
 				: `${cap(c.roadCondition)} reported`;
 			return result('CAUTION', what, adverse.map(conditionRef));
@@ -210,7 +229,14 @@ export function computeCorridorStatus(i: StatusInputs): CorridorStatus {
 			return result('UNKNOWN', 'Seasonal closure notices unavailable — cannot confirm the road is open', []);
 		}
 		if (fresh.length === reported.length && i.eventsAvailable) {
-			return result('OPEN', 'Dry, no restrictions or closures reported', reported.map(conditionRef));
+			const wet = reported.some((c) => !isDry(c.roadCondition));
+			return result(
+				'OPEN',
+				wet
+					? 'Open — wet pavement reported, no restrictions or closures'
+					: 'Dry, no restrictions or closures reported',
+				reported.map(conditionRef)
+			);
 		}
 		if (!i.eventsAvailable) {
 			return result('UNKNOWN', 'Closure feed unavailable — cannot confirm the road is open', []);

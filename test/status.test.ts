@@ -86,6 +86,12 @@ describe('corridor status precedence', () => {
 		expect(run({ conditions: [seg({ roadCondition: '' })] }).status).toBe('UNKNOWN');
 		expect(run({ conditions: [seg({ roadCondition: 'Unknown' })] }).status).toBe('UNKNOWN');
 	});
+	it('wet pavement is still OPEN (routine), with the wording saying so', () => {
+		expect(run({ conditions: [seg({ roadCondition: 'wet' })] })).toMatchObject({
+			status: 'OPEN',
+			reason: 'Open — wet pavement reported, no restrictions or closures'
+		});
+	});
 	it('adverse road or weather → CAUTION', () => {
 		expect(run({ conditions: [seg({ roadCondition: 'icy spots' })] })).toMatchObject({
 			status: 'CAUTION',
@@ -170,7 +176,7 @@ describe('recorded 2026-12-07 snapshot', () => {
 			'ogden-canyon': 'DELAYS', // event 39014: one-way alternating traffic
 			'trappers-loop': 'OPEN', // segment 335 Dry
 			'weber-canyon': 'OPEN', // segment 338 Dry; bridge roadwork without lane-closure wording
-			snowbasin: 'CAUTION', // segment 336 wet
+			snowbasin: 'OPEN', // segment 336 wet — routine, not a caution
 			'powder-mountain': 'OPEN', // segment 334 Dry
 			'north-ogden-divide': 'UNKNOWN', // no UDOT segment
 			'monte-cristo': 'CLOSED' // WordPress notice 12571
@@ -197,5 +203,20 @@ describe('summarize', () => {
 		expect(summarize(['OPEN', 'UNKNOWN'])).toBe('1 open · 1 no report');
 		expect(summarize(['CLOSED', 'CLOSED', 'RESTRICTED', 'OPEN'])).toBe('2 closures · 1 restriction · 1 open');
 		expect(summarize(['UNKNOWN'])).toBe('No UDOT reports available');
+	});
+});
+
+describe('extractDelay', () => {
+	it('quotes UDOT wording only', async () => {
+		const { extractDelay } = await import('../src/lib/shared/status');
+		expect(extractDelay('Flagging operation. Expect delays up to 15 minutes.')).toBe(
+			'delays up to 15 minutes'
+		);
+		expect(extractDelay('Delays of 10-20 min possible')).toBe('Delays of 10-20 min');
+		expect(extractDelay('Rolling 20-minute closures for blasting')).toBe('20-minute closures');
+		expect(
+			extractDelay('Day- and nighttime single lane closure with one-way alternating traffic.')
+		).toBeNull();
+		expect(extractDelay('Milepost 15 work zone')).toBeNull();
 	});
 });

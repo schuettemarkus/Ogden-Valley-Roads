@@ -26,9 +26,9 @@ export function checkIntegrity(s: Snapshot): IntegrityProblem[] {
 				(r) =>
 					r.source === 'udot-roadconditions' &&
 					r.timestamp !== null &&
-					s.roadConditions.some((rc) => String(rc.id) === r.id && /^\s*dry\s*$/i.test(rc.roadCondition))
+					s.roadConditions.some((rc) => String(rc.id) === r.id && /^\s*(dry|wet)\s*$/i.test(rc.roadCondition))
 			);
-			if (positive.length === 0) add(where, 'OPEN without a positive Dry road-condition report');
+			if (positive.length === 0) add(where, 'OPEN without a positive Dry/Wet road-condition report');
 			if (!s.sources['udot-events']?.fetchedAt)
 				add(where, 'OPEN while the events feed has never been fetched');
 		}

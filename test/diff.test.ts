@@ -9,6 +9,7 @@ const c = (id: string, status: Status): CorridorStatus => ({
 	condition: null,
 	eventIds: [],
 	noticeIds: [],
+	delayNote: null,
 	sources: [],
 	lastUpdated: 1
 });

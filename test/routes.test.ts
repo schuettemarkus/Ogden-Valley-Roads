@@ -11,6 +11,7 @@ const cs = (m: Record<string, Status>): CorridorStatus[] =>
 		condition: null,
 		eventIds: [],
 		noticeIds: [],
+		delayNote: null,
 		sources: [],
 		lastUpdated: 1
 	}));
@@ -82,5 +83,50 @@ describe('nordic valley', () => {
 		const h = routeHint('nordic-valley', s.corridors);
 		expect(h.best.map((b) => b.approach.id)).toEqual(['trappers']);
 		expect(h.results.find((r) => r.approach.id === 'divide')?.worst).toBe('UNKNOWN');
+	});
+});
+
+describe('pickTrip', () => {
+	it('status decides; time only breaks ties', async () => {
+		const { pickTrip } = await import('../src/lib/shared/routes');
+		const h = routeHint(
+			'powder-mountain',
+			cs({
+				'ogden-canyon': 'OPEN',
+				'north-ogden-divide': 'UNKNOWN',
+				'weber-canyon': 'OPEN',
+				'trappers-loop': 'OPEN',
+				'powder-mountain': 'OPEN'
+			})
+		);
+		const times = {
+			'ogden-canyon': { minutes: 30, miles: 20 },
+			trappers: { minutes: 50, miles: 40 },
+			divide: { minutes: 10, miles: 8 }
+		};
+		expect(pickTrip(h, times)?.approach.id).toBe('ogden-canyon'); // divide is faster but unreported
+		const slow = routeHint(
+			'powder-mountain',
+			cs({
+				'ogden-canyon': 'DELAYS',
+				'north-ogden-divide': 'UNKNOWN',
+				'weber-canyon': 'OPEN',
+				'trappers-loop': 'OPEN',
+				'powder-mountain': 'OPEN'
+			})
+		);
+		expect(pickTrip(slow, times)?.approach.id).toBe('trappers'); // slower, but open beats delays
+	});
+});
+
+describe('in-valley origins', () => {
+	it('uses only the roads actually driven, and unreported roads stay unreported', async () => {
+		const { inValley } = await import('../src/lib/shared/routes');
+		const s = recordedSnapshot();
+		expect(inValley({ lat: 41.3016, lon: -111.8233 })).toBe(true); // Eden
+		expect(inValley({ lat: 41.223, lon: -111.9738 })).toBe(false); // Ogden
+		const sb = routeHint('snowbasin', s.corridors, { inValley: true });
+		expect(sb.results.map((r) => r.approach.legs)).toEqual([['trappers-loop', 'snowbasin']]);
+		expect(routeHint('nordic-valley', s.corridors, { inValley: true }).results[0].worst).toBe('UNKNOWN');
 	});
 });

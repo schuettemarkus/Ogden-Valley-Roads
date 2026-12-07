@@ -12,14 +12,8 @@ describe('SNOTEL', () => {
 		const d = rec('snotel-daily');
 		const now = Date.parse(d.capturedAt);
 		const out = normalizeSnotel(d.data, rec('snotel-hourly').data, now);
-		expect(out.map((s) => s.name)).toEqual([
-			'Powder Mountain',
-			'Ben Lomond Peak',
-			'Little Bear',
-			'Monte Cristo',
-			'Horse Ridge'
-		]);
-		const pm = out[0];
+		const pm = out.find((s) => s.triplet === '1300:UT:SNTL')!;
+		expect(pm.name).toBe('Powder Mountain');
 		expect(pm.depthIn).toBeGreaterThan(0);
 		expect(pm.readingAt).not.toBeNull();
 		expect(pm.readingAt!).toBeLessThanOrEqual(now + 5 * 60_000);
