@@ -103,7 +103,16 @@ export function makeGet(fetchImpl: typeof fetch = fetch): HttpGet {
 			headers: { 'User-Agent': USER_AGENT, Accept: init?.text ? 'text/html' : 'application/json' },
 			signal: AbortSignal.timeout(20_000)
 		});
-		if (!res.ok) throw new Error(`HTTP ${res.status}`);
+		if (!res.ok) {
+			// Include who answered (e.g. a CDN firewall) to make blocks diagnosable.
+			const via = res.headers.get('x-cache') ?? res.headers.get('server') ?? '';
+			const body = (await res.text().catch(() => ''))
+				.replace(/<[^>]+>/g, ' ')
+				.replace(/\s+/g, ' ')
+				.trim()
+				.slice(0, 120);
+			throw new Error(`HTTP ${res.status}${via ? ` (${via})` : ''}${body ? `: ${body}` : ''}`);
+		}
 		return init?.text ? res.text() : res.json();
 	};
 }
