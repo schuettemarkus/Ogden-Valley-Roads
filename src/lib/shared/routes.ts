@@ -103,8 +103,14 @@ const STATEWIDE_RESORTS: Record<ResortId, ResortRoutes> = {
 
 export const RESORT_APPROACHES: Record<ResortId, ResortRoutes> = { ...VALLEY_RESORTS, ...STATEWIDE_RESORTS };
 
-const SCORE: Record<Exclude<Status, 'UNKNOWN' | 'CLOSED'>, number> = {
+/**
+ * Route ranking. Unreported roads are treated as passable (they rank with OPEN)
+ * so a missing report never forces a long detour; only CLOSED rules a route out.
+ * The label still says "No report" — we never claim an unreported road is open.
+ */
+const SCORE: Record<Exclude<Status, 'CLOSED'>, number> = {
 	OPEN: 4,
+	UNKNOWN: 4,
 	CAUTION: 3,
 	DELAYS: 2,
 	RESTRICTED: 1
@@ -112,7 +118,7 @@ const SCORE: Record<Exclude<Status, 'UNKNOWN' | 'CLOSED'>, number> = {
 
 export interface ApproachResult {
 	approach: Approach;
-	/** Worst leg status; UNKNOWN if any leg is unreported, CLOSED if any leg is closed. */
+	/** CLOSED if any leg is closed; else the worst reported issue; else UNKNOWN if any leg is unreported; else OPEN. */
 	worst: Status;
 	legs: { id: string; status: Status }[];
 }
@@ -128,11 +134,10 @@ function worstOf(statuses: Status[]): Status {
 	// A route over roads with no UDOT coverage at all is unreported, never open.
 	if (statuses.length === 0) return 'UNKNOWN';
 	if (statuses.includes('CLOSED')) return 'CLOSED';
-	if (statuses.includes('UNKNOWN')) return 'UNKNOWN';
-	return statuses.reduce<Status>(
-		(w, s) => (SCORE[s as keyof typeof SCORE] < SCORE[w as keyof typeof SCORE] ? s : w),
-		'OPEN'
-	);
+	const issues = statuses.filter((s) => s !== 'OPEN' && s !== 'UNKNOWN');
+	if (issues.length)
+		return issues.reduce((w, s) => (SCORE[s as keyof typeof SCORE] < SCORE[w as keyof typeof SCORE] ? s : w));
+	return statuses.includes('UNKNOWN') ? 'UNKNOWN' : 'OPEN';
 }
 
 const WORD: Record<Status, string> = {
@@ -156,23 +161,28 @@ export function routeHint(
 		const legs = a.legs.map((id) => ({ id, status: by.get(id) ?? ('UNKNOWN' as Status) }));
 		return { approach: a, legs, worst: worstOf(legs.map((l) => l.status)) };
 	});
-	const usable = results.filter((r) => r.worst !== 'CLOSED' && r.worst !== 'UNKNOWN');
+	const usable = results.filter((r) => r.worst !== 'CLOSED');
 	if (usable.length === 0) {
 		return {
 			resort: cfg.name,
 			best: [],
 			results,
-			text: `No approach to ${cfg.name} is fully reported open by UDOT right now.`
+			text: `Every approach to ${cfg.name} is reported closed by UDOT right now.`
 		};
 	}
 	const top = Math.max(...usable.map((r) => SCORE[r.worst as keyof typeof SCORE]));
-	const best = usable.filter((r) => SCORE[r.worst as keyof typeof SCORE] === top);
-	const names = best.map((b) => b.approach.name);
-	const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`;
+	// Ties: fully reported routes before ones that include unreported roads.
+	const best = usable
+		.filter((r) => SCORE[r.worst as keyof typeof SCORE] === top)
+		.sort((a, b) => Number(a.worst === 'UNKNOWN') - Number(b.worst === 'UNKNOWN'));
+	const list = best[0].approach.name;
+	const w = best[0].worst;
 	const text =
-		best[0].worst === 'OPEN'
+		w === 'OPEN'
 			? `${list}: every road on the way is reported open.`
-			: `${list}: worst reported condition on the way is ${WORD[best[0].worst]}.`;
+			: w === 'UNKNOWN'
+				? `${list}: no closures or issues reported (some roads have no UDOT report).`
+				: `${list}: worst reported condition on the way is ${WORD[w]}.`;
 	return { resort: cfg.name, best, results, text };
 }
 

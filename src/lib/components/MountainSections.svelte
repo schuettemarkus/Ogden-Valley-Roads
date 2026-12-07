@@ -63,7 +63,7 @@
 	];
 </script>
 
-{#if part !== 'rest'}
+{#if part === 'resorts'}
 	{#if alerts.length}
 		<section class="mt-6 space-y-3" aria-label="Weather alerts">
 			{#each alerts as { a, where } (a.id)}
@@ -310,6 +310,20 @@
 {/if}
 
 {#if part !== 'resorts'}
+	{#if alerts.length}
+		<section class="mt-10 space-y-3" aria-label="Weather alerts">
+			{#each alerts as { a, where } (a.id)}
+				<details class="rounded-3xl p-5" style="background:var(--caution-bg)">
+					<summary class="cursor-pointer text-[17px] font-bold" style="color:var(--caution)">
+						{a.event}{a.ends ? ` until ${clock(Date.parse(a.ends))}` : ''}
+					</summary>
+					{#if a.headline}<p class="mt-2 font-semibold">{a.headline}</p>{/if}
+					<p class="mt-2 text-[14px] whitespace-pre-line">{a.description}</p>
+					<p class="mt-2 text-[12px] text-ink-2">National Weather Service · {where.join(', ')}</p>
+				</details>
+			{/each}
+		</section>
+	{/if}
 	<!-- Backcountry -->
 	<section id="backcountry" class="mt-10 scroll-mt-20" aria-labelledby="bc">
 		<h2 id="bc" class="tight text-[22px] font-bold">Backcountry</h2>

@@ -17,7 +17,7 @@ const cs = (m: Record<string, Status>): CorridorStatus[] =>
 	}));
 
 describe('routeHint', () => {
-	it('picks the approach whose worst leg is best', () => {
+	it('picks the approaches whose worst leg is best (unreported counts as passable)', () => {
 		const h = routeHint(
 			'snowbasin',
 			cs({
@@ -28,10 +28,10 @@ describe('routeHint', () => {
 				'north-ogden-divide': 'UNKNOWN'
 			})
 		);
-		expect(h.best.map((b) => b.approach.id)).toEqual(['trappers']);
+		expect(h.best.map((b) => b.approach.id)).toEqual(['trappers', 'divide']);
 		expect(h.text).toBe('Weber Canyon + Trappers Loop: worst reported condition on the way is caution.');
 	});
-	it('never recommends a route with an unreported or closed leg', () => {
+	it('never recommends a closed route', () => {
 		const h = routeHint(
 			'powder-mountain',
 			cs({
@@ -42,10 +42,24 @@ describe('routeHint', () => {
 				'powder-mountain': 'OPEN'
 			})
 		);
-		expect(h.best).toEqual([]);
-		expect(h.text).toMatch(/No approach/);
+		expect(h.best.map((b) => b.approach.id).sort()).toEqual(['divide', 'trappers']);
+		expect(h.results.find((r) => r.approach.id === 'ogden-canyon')?.worst).toBe('CLOSED');
 	});
-	it('lists ties', () => {
+	it('says so when every approach is closed', () => {
+		const h = routeHint(
+			'powder-mountain',
+			cs({
+				'ogden-canyon': 'CLOSED',
+				'north-ogden-divide': 'CLOSED',
+				'weber-canyon': 'OPEN',
+				'trappers-loop': 'OPEN',
+				'powder-mountain': 'CLOSED'
+			})
+		);
+		expect(h.best).toEqual([]);
+		expect(h.text).toMatch(/reported closed/);
+	});
+	it('prefers fully reported routes on a tie, and never labels unreported roads open', () => {
 		const h = routeHint(
 			'powder-mountain',
 			cs({
@@ -56,14 +70,20 @@ describe('routeHint', () => {
 				'powder-mountain': 'OPEN'
 			})
 		);
-		expect(h.text).toBe(
-			'Ogden Canyon or Weber Canyon + Trappers Loop: every road on the way is reported open.'
-		);
+		expect(h.best.map((b) => b.approach.id)).toEqual(['ogden-canyon', 'trappers', 'divide']);
+		expect(h.results.find((r) => r.approach.id === 'divide')?.worst).toBe('UNKNOWN');
+		expect(h.text).toBe('Ogden Canyon: every road on the way is reported open.');
 	});
 	it('recorded 2026-12-07 data', () => {
 		const s = recordedSnapshot();
-		expect(routeHint('snowbasin', s.corridors).best.map((b) => b.approach.id)).toEqual(['trappers']);
-		expect(routeHint('powder-mountain', s.corridors).best.map((b) => b.approach.id)).toEqual(['trappers']);
+		expect(routeHint('snowbasin', s.corridors).best.map((b) => b.approach.id)).toEqual([
+			'trappers',
+			'divide'
+		]);
+		expect(routeHint('powder-mountain', s.corridors).best.map((b) => b.approach.id)).toEqual([
+			'trappers',
+			'divide'
+		]);
 	});
 });
 
@@ -78,18 +98,23 @@ describe('snowSentence', () => {
 });
 
 describe('nordic valley', () => {
-	it('never recommends the Divide while it has no UDOT report', () => {
+	it('treats the unreported Divide as passable', () => {
 		const s = recordedSnapshot();
 		const h = routeHint('nordic-valley', s.corridors);
-		expect(h.best.map((b) => b.approach.id)).toEqual(['trappers']);
+		expect(h.best.map((b) => b.approach.id)).toEqual(['trappers', 'divide']);
 		expect(h.results.find((r) => r.approach.id === 'divide')?.worst).toBe('UNKNOWN');
 	});
 });
 
 describe('pickTrip', () => {
-	it('status decides; time only breaks ties', async () => {
+	it('status tier first, then the fastest time; closed routes never', async () => {
 		const { pickTrip } = await import('../src/lib/shared/routes');
-		const h = routeHint(
+		const times = {
+			'ogden-canyon': { minutes: 30, miles: 20 },
+			trappers: { minutes: 50, miles: 40 },
+			divide: { minutes: 25, miles: 18 }
+		};
+		const open = routeHint(
 			'powder-mountain',
 			cs({
 				'ogden-canyon': 'OPEN',
@@ -99,23 +124,29 @@ describe('pickTrip', () => {
 				'powder-mountain': 'OPEN'
 			})
 		);
-		const times = {
-			'ogden-canyon': { minutes: 30, miles: 20 },
-			trappers: { minutes: 50, miles: 40 },
-			divide: { minutes: 10, miles: 8 }
-		};
-		expect(pickTrip(h, times)?.approach.id).toBe('ogden-canyon'); // divide is faster but unreported
-		const slow = routeHint(
+		expect(pickTrip(open, times)?.approach.id).toBe('divide'); // unreported but fastest
+		const delays = routeHint(
 			'powder-mountain',
 			cs({
 				'ogden-canyon': 'DELAYS',
-				'north-ogden-divide': 'UNKNOWN',
+				'north-ogden-divide': 'OPEN',
 				'weber-canyon': 'OPEN',
 				'trappers-loop': 'OPEN',
 				'powder-mountain': 'OPEN'
 			})
 		);
-		expect(pickTrip(slow, times)?.approach.id).toBe('trappers'); // slower, but open beats delays
+		expect(pickTrip(delays, { ...times, divide: { minutes: 60, miles: 30 } })?.approach.id).toBe('trappers'); // open beats a faster road with delays
+		const closed = routeHint(
+			'powder-mountain',
+			cs({
+				'ogden-canyon': 'OPEN',
+				'north-ogden-divide': 'CLOSED',
+				'weber-canyon': 'OPEN',
+				'trappers-loop': 'OPEN',
+				'powder-mountain': 'OPEN'
+			})
+		);
+		expect(pickTrip(closed, times)?.approach.id).toBe('ogden-canyon'); // divide is fastest but closed
 	});
 });
 

@@ -37,8 +37,10 @@
 		const above = r.bottom + 260 > innerHeight && r.top > 280;
 		pos = { top: above ? r.top - 8 : r.bottom + 8, left, above };
 	}
+	let openedAtY = 0;
 	function show() {
 		place();
+		openedAtY = scrollY;
 		open = true;
 	}
 	function hide() {
@@ -68,7 +70,7 @@
 </script>
 
 <svelte:window
-	onscroll={() => open && hide()}
+	onscroll={() => open && Math.abs(scrollY - openedAtY) > 40 && hide()}
 	onresize={() => open && hide()}
 	onkeydown={(e) => e.key === 'Escape' && hide()}
 	onpointerdown={(e) => open && !(e.target as Element).closest?.(`#${id}, [aria-controls="${id}"]`) && hide()}

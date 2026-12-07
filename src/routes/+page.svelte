@@ -226,8 +226,6 @@
 
 	<div class="mt-7"><TripPlanner {snap} {stale} /></div>
 
-	<MountainSections {snap} {stale} part="resorts" />
-
 	{#if starred.length}
 		<section class="mt-7" aria-labelledby="my-roads">
 			<h2 id="my-roads" class="tight text-[22px] font-bold">My roads</h2>

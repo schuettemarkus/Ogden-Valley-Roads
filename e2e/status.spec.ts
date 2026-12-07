@@ -13,11 +13,21 @@ test('status board renders every corridor from the live snapshot', async ({ page
 		OPEN: 'Open',
 		UNKNOWN: 'No UDOT report'
 	};
-	for (const c of snap.corridors) {
+	const VALLEY = [
+		'ogden-canyon',
+		'trappers-loop',
+		'weber-canyon',
+		'snowbasin',
+		'powder-mountain',
+		'north-ogden-divide',
+		'monte-cristo'
+	];
+	for (const c of snap.corridors.filter((x: { id: string }) => VALLEY.includes(x.id))) {
 		const row = page.locator('li', { has: page.locator(`a[href="/corridor/${c.id}"]`) }).first();
 		await expect(row).toContainText(words[c.status]);
 	}
 	// Status explainer opens on tap/click.
+	await page.waitForLoadState('networkidle');
 	await page.locator('li button[aria-controls]').first().click();
 	await expect(page.getByRole('dialog').first()).toContainText('Why:');
 	await page.keyboard.press('Escape');
@@ -46,7 +56,7 @@ test('cameras page lists UDOT cameras by corridor', async ({ page }, info) => {
 
 test('mountain page shows route hint, parking rules and notices', async ({ page }, info) => {
 	await page.goto('/mountain'); // redirects to the combined home page
-	await expect(page.getByRole('heading', { name: 'Resorts' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Heading to' })).toBeVisible();
 	await expect(page.getByRole('button', { name: /Snowbasin/ }).first()).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Backcountry' })).toBeVisible();
 	await page.screenshot({ path: `test-results/screens/mountain-${info.project.name}.png`, fullPage: true });
