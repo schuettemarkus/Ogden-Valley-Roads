@@ -3,7 +3,7 @@
 // The origin arrives pre-rounded (~1 km); we re-round, never log it, and cache
 // results for 6 h so the public OSRM server sees little traffic.
 
-import { RESORT_BY_ID, VIA, roundCoord } from '../../src/lib/resorts';
+import { RESORTS, RESORT_BY_ID, VIA, roundCoord } from '../../src/lib/resorts';
 import type { ResortId } from '../../src/lib/shared/routes';
 import { USER_AGENT } from './poll';
 
@@ -72,5 +72,68 @@ export async function handleRoute(req: Request, ctx: ExecutionContext): Promise<
 		headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${TTL}` }
 	});
 	if (Object.values(approaches).some((v) => v)) ctx.waitUntil(cache.put(cacheKey, resp.clone()));
+	return resp;
+}
+
+export interface EtaResult {
+	from: { lat: number; lon: number };
+	/** Typical no-traffic minutes / miles to each resort (direct route), null if unroutable. */
+	resorts: Record<string, { minutes: number; miles: number } | null>;
+	source: 'OSRM (OpenStreetMap)';
+	computedAt: number;
+}
+
+/** GET /api/eta?from=lat,lon — one OSRM table call to every resort, cached 6 h. */
+export async function handleEta(req: Request, ctx: ExecutionContext): Promise<Response> {
+	const url = new URL(req.url);
+	const m = /^(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(url.searchParams.get('from') ?? '');
+	if (!m) return bad('from=lat,lon required');
+	const from = { lat: roundCoord(+m[1]), lon: roundCoord(+m[2]) };
+	if (from.lat < 36.9 || from.lat > 42.1 || from.lon < -114.1 || from.lon > -109.0)
+		return bad('origin outside Utah');
+
+	const cacheKey = new Request(`https://cache.ovroads/eta/${from.lat},${from.lon}`);
+	const hit = await caches.default.match(cacheKey);
+	if (hit) return hit;
+
+	const pts = [from, ...RESORTS.map((r) => r.dest)].map((p) => `${p.lon},${p.lat}`).join(';');
+	const resorts: EtaResult['resorts'] = {};
+	try {
+		const res = await fetch(
+			`https://router.project-osrm.org/table/v1/driving/${pts}?sources=0&annotations=duration,distance`,
+			{ headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) }
+		);
+		const j = (await res.json()) as {
+			code?: string;
+			durations?: (number | null)[][];
+			distances?: (number | null)[][];
+		};
+		if (j.code !== 'Ok' || !j.durations) throw new Error('osrm');
+		RESORTS.forEach((r, i) => {
+			const d = j.durations![0][i + 1];
+			const dist = j.distances?.[0]?.[i + 1];
+			resorts[r.id] =
+				typeof d === 'number' && typeof dist === 'number'
+					? { minutes: Math.round(d / 60), miles: Math.round(dist / 1609.34) }
+					: null;
+		});
+	} catch {
+		return new Response(JSON.stringify({ error: 'routing unavailable' }), {
+			status: 502,
+			headers: { 'Content-Type': 'application/json' }
+		});
+	}
+	const resp = new Response(
+		JSON.stringify({
+			from,
+			resorts,
+			source: 'OSRM (OpenStreetMap)',
+			computedAt: Date.now()
+		} satisfies EtaResult),
+		{
+			headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${TTL}` }
+		}
+	);
+	ctx.waitUntil(caches.default.put(cacheKey, resp.clone()));
 	return resp;
 }

@@ -240,3 +240,17 @@ body {
 		inset 0 0 0 1px var(--card-ring),
 		0 0 0 0.5px var(--card-edge);
 }
+
+/* Pointer cursor on everything clickable (Tailwind's reset leaves buttons on the arrow). */
+a[href],
+button:not(:disabled),
+[role='button'],
+[role='tab'],
+summary,
+label[for],
+select {
+	cursor: pointer;
+}
+button:disabled {
+	cursor: not-allowed;
+}

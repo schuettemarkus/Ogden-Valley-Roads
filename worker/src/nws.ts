@@ -10,11 +10,12 @@ export type Fetch = (url: string) => Promise<unknown>;
 export async function resolvePoint(
 	get: Fetch,
 	p: (typeof NWS_POINTS)[number]
-): Promise<Pick<NwsPoint, 'forecastUrl' | 'zones'>> {
+): Promise<Pick<NwsPoint, 'forecastUrl' | 'zones' | 'gridUrl'>> {
 	const r = (await get(`https://api.weather.gov/points/${p.lat},${p.lon}`)) as Raw;
 	const props = r?.properties ?? {};
 	if (typeof props.forecast !== 'string') throw new Error('NWS points: no forecast URL');
 	return {
+		gridUrl: typeof props.forecastGridData === 'string' ? props.forecastGridData : null,
 		forecastUrl: props.forecast,
 		zones: [props.forecastZone, props.county].filter((z): z is string => typeof z === 'string')
 	};
@@ -62,4 +63,23 @@ export function alertsForZones(raw: unknown, zones: string[]): NwsAlert[] {
 				instruction: p.instruction ?? null
 			};
 		});
+}
+
+/** Sum NWS gridpoint snowfallAmount (mm) whose periods start within the next 7 days → inches. */
+export function snowfall7d(raw: unknown, now: number): { inches: number; updated: number | null } {
+	const props = (raw as Raw)?.properties;
+	const sa = props?.snowfallAmount;
+	if (!sa || !Array.isArray(sa.values)) throw new Error('NWS grid: no snowfallAmount');
+	const toMm = String(sa.uom ?? '').endsWith(':mm') ? 1 : String(sa.uom ?? '').endsWith(':m') ? 1000 : NaN;
+	if (!Number.isFinite(toMm)) throw new Error(`NWS grid: unexpected unit ${sa.uom}`);
+	const horizon = now + 7 * 86_400_000;
+	let mm = 0;
+	for (const v of sa.values) {
+		const start = Date.parse(String(v.validTime ?? '').split('/')[0]);
+		if (!Number.isFinite(start) || typeof v.value !== 'number') continue;
+		if (start + 6 * 3_600_000 < now || start > horizon) continue;
+		mm += v.value * toMm;
+	}
+	const updated = Date.parse(props.updateTime ?? '');
+	return { inches: Math.round((mm / 25.4) * 10) / 10, updated: Number.isFinite(updated) ? updated : null };
 }

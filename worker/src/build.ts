@@ -1,7 +1,7 @@
 // Assemble a snapshot from normalized parts. Pure (no I/O) so CI can build a
 // snapshot from recorded responses and run the integrity check on it.
 
-import { CORRIDORS } from '../../src/lib/corridors';
+import { ALL_CORRIDORS } from '../../src/lib/corridors';
 import { computeCorridorStatus } from '../../src/lib/shared/status';
 import {
 	SNAPSHOT_VERSION,
@@ -38,7 +38,7 @@ export function buildSnapshot(
 ): Snapshot {
 	const eventsAvailable = !!sources['udot-events']?.fetchedAt;
 	const noticesAvailable = !!sources['ov-notices']?.fetchedAt;
-	const corridors = CORRIDORS.map((c) =>
+	const corridors = ALL_CORRIDORS.map((c) =>
 		computeCorridorStatus({
 			corridor: c,
 			now,

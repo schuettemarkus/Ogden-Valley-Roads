@@ -1,4 +1,4 @@
-import { CORRIDORS, VALLEY_BBOX, type BBox, type CorridorConfig } from '../corridors';
+import { ALL_CORRIDORS, VALLEY_BBOX, type BBox, type CorridorConfig } from '../corridors';
 import { decodePolyline, type LatLon } from './polyline';
 
 /**
@@ -58,12 +58,12 @@ export function matchCorridor(
 	points: LatLon[],
 	opts: { useSignBbox?: boolean } = {}
 ): CorridorConfig | null {
-	const inValley = points.filter((p) => inBBox(p, VALLEY_BBOX));
-	if (inValley.length === 0) return null;
-	for (const c of CORRIDORS) {
+	for (const c of ALL_CORRIDORS) {
 		if (!roadwayMatches(c, roadwayTexts)) continue;
+		// Valley roads must also fall inside the valley box; statewide access roads use their own box.
+		const pts = c.region === 'statewide' ? points : points.filter((p) => inBBox(p, VALLEY_BBOX));
 		const box = opts.useSignBbox && c.signBbox ? c.signBbox : c.bbox;
-		if (inValley.some((p) => inBBox(p, box))) return c;
+		if (pts.some((p) => inBBox(p, box))) return c;
 	}
 	return null;
 }

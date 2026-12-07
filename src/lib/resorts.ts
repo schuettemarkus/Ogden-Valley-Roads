@@ -1,5 +1,6 @@
-// Resort destinations and the road points that force each approach.
-// Via points are UDOT camera locations, so they sit on the road itself.
+// Utah ski areas: destinations, data sources and the road points that force
+// each Ogden Valley approach. Coordinates are approximate base areas (OSM);
+// via points are UDOT camera locations, so they sit on the road itself.
 import type { ResortId } from './shared/routes';
 
 export type LatLonPt = { lat: number; lon: number };
@@ -14,22 +15,36 @@ export const VIA: Record<'weber' | 'trappers' | 'ogdenCanyon' | 'divide', LatLon
 export interface Resort {
 	id: ResortId;
 	name: string;
-	/** Drive destination (resort access road). */
+	area: string;
+	/** Ogden Valley resorts get approach-by-approach routing and the full tile. */
+	valley: boolean;
 	dest: LatLonPt;
+	/** Key into NWS_POINTS. */
 	nws: string;
+	/** Nearest SNOTEL station within ~11 km (see UTAH_RESORT_SNOW), if any. */
 	snotel: string | null;
 	snotelNote?: string;
 	parking: 'snowbasin' | 'powder-mountain' | null;
 	cameraIds: number[];
 	site: string;
-	/** Via points per approach id (see RESORT_APPROACHES). */
+	/** Via points per approach id (valley resorts only). */
 	via: Record<string, (keyof typeof VIA)[]>;
 }
 
+const r = (x: Omit<Resort, 'parking' | 'cameraIds' | 'via' | 'valley'> & Partial<Resort>): Resort => ({
+	valley: false,
+	parking: null,
+	cameraIds: [],
+	via: { direct: [] },
+	...x
+});
+
 export const RESORTS: Resort[] = [
-	{
+	r({
 		id: 'snowbasin',
 		name: 'Snowbasin',
+		area: 'Ogden Valley',
+		valley: true,
 		dest: { lat: 41.2161, lon: -111.8569 },
 		nws: 'snowbasin',
 		snotel: null,
@@ -42,43 +57,144 @@ export const RESORTS: Resort[] = [
 			'ogden-canyon': ['ogdenCanyon', 'trappers'],
 			divide: ['divide', 'trappers']
 		}
-	},
-	{
+	}),
+	r({
 		id: 'powder-mountain',
 		name: 'Powder Mountain',
+		area: 'Ogden Valley',
+		valley: true,
 		dest: { lat: 41.37888, lon: -111.78401 },
 		nws: 'powder-mountain',
 		snotel: '1300:UT:SNTL',
 		parking: 'powder-mountain',
 		cameraIds: [179677, 179759],
 		site: 'https://www.powdermountain.com',
-		via: {
-			valley: [],
-			'ogden-canyon': ['ogdenCanyon'],
-			divide: ['divide'],
-			trappers: ['weber', 'trappers']
-		}
-	},
-	{
+		via: { valley: [], 'ogden-canyon': ['ogdenCanyon'], divide: ['divide'], trappers: ['weber', 'trappers'] }
+	}),
+	r({
 		id: 'nordic-valley',
 		name: 'Nordic Valley',
+		area: 'Ogden Valley',
+		valley: true,
 		dest: { lat: 41.3108, lon: -111.8595 },
 		nws: 'nordic-valley',
-		snotel: '332:UT:SNTL',
-		snotelNote: 'nearest station, on Ben Lomond Peak',
-		parking: null,
+		snotel: '333:UT:SNTL',
+		snotelNote: 'nearest station, Ben Lomond Trail',
 		cameraIds: [178351],
 		site: 'https://www.nordicvalley.ski',
-		via: {
-			valley: [],
-			divide: ['divide'],
-			'ogden-canyon': ['ogdenCanyon'],
-			trappers: ['weber', 'trappers']
-		}
-	}
+		via: { valley: [], divide: ['divide'], 'ogden-canyon': ['ogdenCanyon'], trappers: ['weber', 'trappers'] }
+	}),
+	r({
+		id: 'alta',
+		name: 'Alta',
+		area: 'Little Cottonwood',
+		dest: { lat: 40.5884, lon: -111.6386 },
+		nws: 'alta',
+		snotel: '1308:UT:SNTL',
+		site: 'https://www.alta.com'
+	}),
+	r({
+		id: 'snowbird',
+		name: 'Snowbird',
+		area: 'Little Cottonwood',
+		dest: { lat: 40.581, lon: -111.6566 },
+		nws: 'snowbird',
+		snotel: '766:UT:SNTL',
+		site: 'https://www.snowbird.com'
+	}),
+	r({
+		id: 'brighton',
+		name: 'Brighton',
+		area: 'Big Cottonwood',
+		dest: { lat: 40.598, lon: -111.5832 },
+		nws: 'brighton',
+		snotel: '366:UT:SNTL',
+		site: 'https://brightonresort.com'
+	}),
+	r({
+		id: 'solitude',
+		name: 'Solitude',
+		area: 'Big Cottonwood',
+		dest: { lat: 40.6199, lon: -111.5919 },
+		nws: 'solitude',
+		snotel: '366:UT:SNTL',
+		site: 'https://www.solitudemountain.com'
+	}),
+	r({
+		id: 'park-city',
+		name: 'Park City',
+		area: 'Park City',
+		dest: { lat: 40.6514, lon: -111.508 },
+		nws: 'park-city',
+		snotel: '814:UT:SNTL',
+		site: 'https://www.parkcitymountain.com'
+	}),
+	r({
+		id: 'deer-valley',
+		name: 'Deer Valley',
+		area: 'Park City',
+		dest: { lat: 40.6374, lon: -111.4783 },
+		nws: 'deer-valley',
+		snotel: '814:UT:SNTL',
+		site: 'https://www.deervalley.com'
+	}),
+	r({
+		id: 'woodward',
+		name: 'Woodward Park City',
+		area: 'Park City',
+		dest: { lat: 40.7517, lon: -111.5713 },
+		nws: 'woodward',
+		snotel: '684:UT:SNTL',
+		site: 'https://www.woodwardparkcity.com'
+	}),
+	r({
+		id: 'sundance',
+		name: 'Sundance',
+		area: 'Provo Canyon',
+		dest: { lat: 40.392, lon: -111.579 },
+		nws: 'sundance',
+		snotel: '820:UT:SNTL',
+		site: 'https://www.sundanceresort.com'
+	}),
+	r({
+		id: 'beaver-mountain',
+		name: 'Beaver Mountain',
+		area: 'Logan Canyon',
+		dest: { lat: 41.9682, lon: -111.5441 },
+		nws: 'beaver-mountain',
+		snotel: '1115:UT:SNTL',
+		site: 'https://www.skithebeav.com'
+	}),
+	r({
+		id: 'cherry-peak',
+		name: 'Cherry Peak',
+		area: 'Cache Valley',
+		dest: { lat: 41.927, lon: -111.756 },
+		nws: 'cherry-peak',
+		snotel: '823:UT:SNTL',
+		site: 'https://www.skicherrypeak.com'
+	}),
+	r({
+		id: 'brian-head',
+		name: 'Brian Head',
+		area: 'Southern Utah',
+		dest: { lat: 37.702, lon: -112.85 },
+		nws: 'brian-head',
+		snotel: '1154:UT:SNTL',
+		site: 'https://www.brianhead.com'
+	}),
+	r({
+		id: 'eagle-point',
+		name: 'Eagle Point',
+		area: 'Southern Utah',
+		dest: { lat: 38.32, lon: -112.384 },
+		nws: 'eagle-point',
+		snotel: '339:UT:SNTL',
+		site: 'https://www.eaglepointresort.com'
+	})
 ];
 
-export const RESORT_BY_ID = Object.fromEntries(RESORTS.map((r) => [r.id, r])) as Record<ResortId, Resort>;
+export const RESORT_BY_ID = Object.fromEntries(RESORTS.map((x) => [x.id, x])) as Record<ResortId, Resort>;
 
 /** Round to ~1 km before a location leaves the device. */
 export const roundCoord = (v: number) => Math.round(v * 100) / 100;

@@ -10,7 +10,7 @@ export interface Approach {
 	legs: string[];
 }
 
-export type ResortId = 'snowbasin' | 'powder-mountain' | 'nordic-valley';
+export type ResortId = string;
 
 /**
  * Inside the valley (Huntsville / Eden / Liberty / Pineview) none of the canyon
@@ -24,10 +24,9 @@ export const inValley = (p: { lat: number; lon: number } | null) =>
 	p.lon >= VALLEY_FLOOR[1] &&
 	p.lon <= VALLEY_FLOOR[3];
 
-export const RESORT_APPROACHES: Record<
-	ResortId,
-	{ name: string; approaches: Approach[]; valley: Approach; note?: string }
-> = {
+type ResortRoutes = { name: string; approaches: Approach[]; valley: Approach; note?: string };
+
+const VALLEY_RESORTS: Record<ResortId, ResortRoutes> = {
 	snowbasin: {
 		name: 'Snowbasin',
 		valley: { id: 'valley', name: 'Trappers Loop from the valley', legs: ['trappers-loop', 'snowbasin'] },
@@ -73,6 +72,36 @@ export const RESORT_APPROACHES: Record<
 		note: 'The last miles through Eden and Liberty (SR-162 / Nordic Valley Road) have no UDOT report.'
 	}
 };
+
+const direct = (name: string, road: string, legs: string[], note?: string): ResortRoutes => ({
+	name,
+	approaches: [{ id: 'direct', name: road, legs }],
+	valley: { id: 'direct', name: road, legs },
+	note
+});
+
+/** Ski areas outside the valley: one approach, judged on their UDOT access roads. */
+const STATEWIDE_RESORTS: Record<ResortId, ResortRoutes> = {
+	alta: direct('Alta', 'Little Cottonwood Canyon', ['little-cottonwood']),
+	snowbird: direct('Snowbird', 'Little Cottonwood Canyon', ['little-cottonwood']),
+	brighton: direct('Brighton', 'Big Cottonwood Canyon', ['big-cottonwood']),
+	solitude: direct('Solitude', 'Big Cottonwood Canyon', ['big-cottonwood']),
+	'park-city': direct('Park City', 'Parleys + SR-224', ['parleys', 'sr-224']),
+	'deer-valley': direct('Deer Valley', 'Parleys + SR-224', ['parleys', 'sr-224']),
+	woodward: direct('Woodward Park City', 'Parleys Canyon', ['parleys']),
+	sundance: direct('Sundance', 'Provo Canyon & SR-92', ['provo-canyon']),
+	'beaver-mountain': direct('Beaver Mountain', 'Logan Canyon', ['logan-canyon']),
+	'cherry-peak': direct(
+		'Cherry Peak',
+		'Local roads',
+		[],
+		'Cherry Peak is reached on local roads UDOT does not report on.'
+	),
+	'brian-head': direct('Brian Head', 'SR-143 from Parowan', ['sr-143']),
+	'eagle-point': direct('Eagle Point', 'SR-153 from Beaver', ['sr-153'])
+};
+
+export const RESORT_APPROACHES: Record<ResortId, ResortRoutes> = { ...VALLEY_RESORTS, ...STATEWIDE_RESORTS };
 
 const SCORE: Record<Exclude<Status, 'UNKNOWN' | 'CLOSED'>, number> = {
 	OPEN: 4,

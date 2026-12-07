@@ -56,6 +56,15 @@
 		return st.sort((a, b) => (b.depthChange24h ?? 0) - (a.depthChange24h ?? 0))[0] ?? null; // largest gain
 	});
 	const nowWx = $derived(snap?.weather['huntsville']?.forecast?.periods[0] ?? null);
+	// Storm watch: the most snow NWS forecasts over 7 days at an Ogden Valley resort.
+	const storm = $derived.by(() => {
+		const pts = ['powder-mountain', 'snowbasin', 'nordic-valley']
+			.map((k) => snap?.weather[k])
+			.filter((w) => w?.snow7d);
+		if (!pts.length) return null;
+		const top = pts.sort((a, b) => b!.snow7d!.inches - a!.snow7d!.inches)[0]!;
+		return { name: top.name, inches: Math.round(top.snow7d!.inches) };
+	});
 	const avy = $derived(snap?.avalanche?.find((z) => z.name === 'Ogden') ?? null);
 	const alertCount = $derived(
 		new Set(Object.values(snap?.weather ?? {}).flatMap((w) => w.alerts.map((a) => a.id))).size
@@ -191,20 +200,33 @@
 					<p class="mt-2 line-clamp-1 text-[12px] text-ink-3">{nowWx.shortForecast}</p>
 				{:else}<p class="mt-2 text-ink-3">Loading</p>{/if}
 			</div>
-			<a href="/mountain" class="card rounded-3xl p-4">
-				<p class="text-[13px] font-semibold text-ink-2">Weather alerts</p>
-				<p
-					class="nums tight mt-2 text-[30px] leading-none font-bold"
-					style={alertCount ? 'color:var(--caution)' : ''}
-				>
-					{alertCount}
-				</p>
-				<p class="mt-2 text-[12px] text-ink-3">{alertCount ? 'Active — tap for details' : 'None from NWS'}</p>
-			</a>
+			<div class="card rounded-3xl p-4">
+				<p class="text-[13px] font-semibold text-ink-2">Storm watch · 7 days</p>
+				{#if storm}
+					{#if storm.inches >= 1}
+						<p class="nums tight mt-2 text-[30px] leading-none font-bold" style="color:var(--brand)">
+							{storm.inches}″
+						</p>
+						<p class="mt-2 text-[12px] leading-[16px] text-ink-3">forecast at {storm.name} · NWS</p>
+					{:else}
+						<p class="tight mt-2 text-[20px] leading-[24px] font-bold">No storm</p>
+						<p class="mt-2 text-[12px] leading-[16px] text-ink-3">&lt; 1″ forecast in the valley · NWS</p>
+					{/if}
+				{:else}<p class="mt-2 text-ink-3">Loading</p>{/if}
+				{#if alertCount}<a
+						href="#resorts"
+						class="mt-2 block text-[12px] font-bold"
+						style="color:var(--caution)"
+					>
+						{alertCount} NWS alert{alertCount === 1 ? '' : 's'} active
+					</a>{/if}
+			</div>
 		</div>
 	</section>
 
 	<div class="mt-7"><TripPlanner {snap} {stale} /></div>
+
+	<MountainSections {snap} {stale} part="resorts" />
 
 	{#if starred.length}
 		<section class="mt-7" aria-labelledby="my-roads">
@@ -259,7 +281,7 @@
 		</section>
 	{/if}
 
-	<MountainSections {snap} {stale} />
+	<MountainSections {snap} {stale} part="rest" />
 
 	{#if myCams.length}
 		<section class="mt-7" aria-labelledby="my-cams">

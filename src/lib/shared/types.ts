@@ -21,7 +21,8 @@ export type SourceName =
 	| 'nws-forecast'
 	| 'nws-alerts'
 	| 'nrcs-snotel'
-	| 'nac-avalanche';
+	| 'nac-avalanche'
+	| 'nws-snowfall';
 
 export const SOURCE_LABELS: Record<SourceName, string> = {
 	'udot-events': 'UDOT Traffic — events',
@@ -38,7 +39,8 @@ export const SOURCE_LABELS: Record<SourceName, string> = {
 	'nws-forecast': 'National Weather Service — forecast',
 	'nws-alerts': 'National Weather Service — alerts',
 	'nrcs-snotel': 'NRCS SNOTEL — snow stations',
-	'nac-avalanche': 'Utah Avalanche Center via avalanche.org'
+	'nac-avalanche': 'Utah Avalanche Center via avalanche.org',
+	'nws-snowfall': 'National Weather Service — snowfall forecast'
 };
 
 export interface SourceHealth {
@@ -227,6 +229,10 @@ export interface NwsPoint {
 	forecast: { updated: number | null; fetchedAt: number; periods: NwsPeriod[] } | null;
 	alerts: NwsAlert[];
 	alertsFetchedAt: number | null;
+	/** Gridpoint data URL (quantitative forecast). */
+	gridUrl?: string | null;
+	/** NWS quantitative snowfall forecast summed over the next 7 days, inches. */
+	snow7d?: { inches: number; updated: number | null; fetchedAt: number } | null;
 }
 
 export interface ParkingLot {

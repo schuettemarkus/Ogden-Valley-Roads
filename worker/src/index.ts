@@ -4,7 +4,7 @@
 import { checkIntegrity } from '../../src/lib/shared/integrity';
 import type { Snapshot } from '../../src/lib/shared/types';
 import { makeGet, poll, SNAPSHOT_KEY, UDOT_BUDGET_PER_RUN } from './poll';
-import { handleRoute } from './route';
+import { handleEta, handleRoute } from './route';
 
 export interface Env {
 	SNAPSHOT: KVNamespace;
@@ -103,6 +103,7 @@ export default {
 		if (url.pathname === '/api/snapshot') return handleSnapshot(req, env);
 		if (url.pathname === '/api/health') return handleHealth(env);
 		if (url.pathname === '/api/route') return handleRoute(req, ctx);
+		if (url.pathname === '/api/eta') return handleEta(req, ctx);
 		if (url.pathname.startsWith('/api/')) return json({ error: 'not found' }, { status: 404 });
 		return env.ASSETS.fetch(req);
 	},

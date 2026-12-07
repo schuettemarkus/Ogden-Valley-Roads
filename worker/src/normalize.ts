@@ -1,7 +1,7 @@
 // Raw UDOT / Ogden Valley / NWS payloads → typed, valley-filtered records.
 // Pure functions: tested against recorded real responses in test/recorded/.
 
-import { CORRIDORS, VALLEY_BBOX } from '../../src/lib/corridors';
+import { ALL_CORRIDORS, CORRIDORS, VALLEY_BBOX } from '../../src/lib/corridors';
 import { inBBox, itemPoints, matchCorridor, normalizeRoadway } from '../../src/lib/shared/roadway';
 import type {
 	Camera,
@@ -94,7 +94,7 @@ export function normalizeRoadConditions(raw: unknown, now: number): RoadConditio
 	for (const r of asArray(raw)) {
 		const id = Number(r.Id);
 		const name = String(r.RoadwayName ?? '').trim();
-		const c = CORRIDORS.find((c) => c.roadConditionSegments.some((s) => s.id === id || s.name === name));
+		const c = ALL_CORRIDORS.find((c) => c.roadConditionSegments.some((s) => s.id === id || s.name === name));
 		if (!c) continue;
 		out.push({
 			id,
@@ -153,7 +153,7 @@ export function normalizeSigns(raw: unknown, now: number): MessageSign[] {
 		const lon = num(s.Longitude);
 		if (lat === null || lon === null) continue;
 		const c = matchCorridor([s.Roadway, s.Name], [[lat, lon]], { useSignBbox: true });
-		if (!c) continue;
+		if (!c || c.region === 'statewide') continue; // overhead signs: valley roads only
 		const messages = (Array.isArray(s.Messages) ? s.Messages : [])
 			.map((m: unknown) => String(m).trim())
 			.filter((m: string) => m && m !== 'NO_MESSAGE');

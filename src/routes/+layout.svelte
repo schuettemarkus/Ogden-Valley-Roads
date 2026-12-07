@@ -44,7 +44,7 @@
 	});
 
 	const tabs = [
-		{ href: '/', label: 'Home', icon: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5' },
+		{ href: '/', label: 'Mountain', icon: 'M2 20 9 8l4 6 3-4 6 10H2ZM9 8l2 3' },
 		{ href: '/map', label: 'Map', icon: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14' },
 		{
 			href: '/cameras',

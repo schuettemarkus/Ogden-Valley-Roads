@@ -179,7 +179,16 @@ describe('recorded 2026-12-07 snapshot', () => {
 			snowbasin: 'OPEN', // segment 336 wet — routine, not a caution
 			'powder-mountain': 'OPEN', // segment 334 Dry
 			'north-ogden-divide': 'UNKNOWN', // no UDOT segment
-			'monte-cristo': 'CLOSED' // WordPress notice 12571
+			'monte-cristo': 'CLOSED', // WordPress notice 12571
+			// Statewide resort access roads
+			'little-cottonwood': 'CAUTION', // segment 295 icy spots
+			'big-cottonwood': 'CAUTION', // segments 396/397 icy spots
+			parleys: 'DELAYS', // event 37264: Jeremy Ranch bridge work, lane closures
+			'sr-224': 'DELAYS', // event 39259: lane closures for transit work
+			'provo-canyon': 'OPEN',
+			'logan-canyon': 'CAUTION', // segment 351 icy spots
+			'sr-143': 'OPEN', // segment 314 wet
+			'sr-153': 'OPEN'
 		});
 		expect(CAPTURED_AT).toBeGreaterThan(0);
 	});

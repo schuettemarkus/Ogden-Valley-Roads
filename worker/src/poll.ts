@@ -6,7 +6,7 @@ import { NWS_POINTS } from '../../src/lib/corridors';
 import type { NwsPoint, Snapshot, SourceHealth, SourceName } from '../../src/lib/shared/types';
 import { buildSnapshot, emptyParts, type Parts } from './build';
 import * as N from './normalize';
-import { alertsForZones, normalizeForecast, resolvePoint } from './nws';
+import { alertsForZones, normalizeForecast, resolvePoint, snowfall7d } from './nws';
 import { parseParking } from './parking';
 import { normalizeSnotel, snotelUrls } from './snotel';
 import { NAC_MAP_LAYER, normalizeAvalanche } from './avalanche';
@@ -260,7 +260,7 @@ export async function poll(
 				let ok = 0;
 				const errors: string[] = [];
 				await Promise.all(
-					NWS_POINTS.map(async (p) => {
+					NWS_POINTS.filter((p) => p.periods !== false).map(async (p) => {
 						try {
 							const w = weather[p.key];
 							if (!w.forecastUrl || w.zones.length === 0) Object.assign(w, await resolvePoint(get, p));
@@ -276,6 +276,39 @@ export async function poll(
 			})
 		);
 	}
+	// NWS quantitative snowfall (storm watch): each resort point every 2 h, at most 6 requests per run.
+	if (isDue(sources['nws-snowfall'], 10 * MIN, now)) {
+		tasks.push(
+			record('nws-snowfall', async () => {
+				let budget = 6;
+				let done = 0;
+				const stale = NWS_POINTS.filter((p) => p.grid)
+					.map((p) => weather[p.key])
+					.filter((w) => !w.snow7d || now - w.snow7d.fetchedAt > 2 * 60 * MIN)
+					.sort((a, b) => (a.snow7d?.fetchedAt ?? 0) - (b.snow7d?.fetchedAt ?? 0));
+				for (const w of stale) {
+					if (budget <= 0) break;
+					const p = NWS_POINTS.find((x) => x.key === w.key)!;
+					try {
+						if (!w.gridUrl) {
+							budget--;
+							Object.assign(w, await resolvePoint(get, p));
+						}
+						if (!w.gridUrl || budget <= 0) continue;
+						budget--;
+						w.snow7d = { ...snowfall7d(await get(w.gridUrl), now), fetchedAt: now };
+						done++;
+					} catch {
+						/* keep the previous value; retried next run */
+					}
+				}
+				const have = Object.values(weather).filter((w) => w.snow7d).length;
+				if (have === 0 && done === 0) throw new Error('no snowfall forecasts yet');
+				return have;
+			})
+		);
+	}
+
 	tasks.push(
 		record('nws-alerts', async () => {
 			const raw = await get('https://api.weather.gov/alerts/active?area=UT');

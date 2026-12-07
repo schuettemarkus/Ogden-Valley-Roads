@@ -45,3 +45,31 @@ class Trips {
 	}
 }
 export const trips = new Trips();
+
+/** Direct drive times to every resort, one request per (rounded) origin. */
+class Etas {
+	byKey = $state<
+		Record<
+			string,
+			{
+				resorts: Record<string, { minutes: number; miles: number } | null> | null;
+				state: 'loading' | 'ok' | 'error';
+			}
+		>
+	>({});
+	#k = (p: { lat: number; lon: number }) => `${roundCoord(p.lat)},${roundCoord(p.lon)}`;
+	get(from: { lat: number; lon: number } | null) {
+		return from ? (this.byKey[this.#k(from)] ?? null) : null;
+	}
+	ensure(from: { lat: number; lon: number } | null) {
+		if (!from) return;
+		const k = this.#k(from);
+		if (this.byKey[k]) return;
+		this.byKey[k] = { resorts: null, state: 'loading' };
+		fetch(`${API_BASE}/api/eta?from=${k}`)
+			.then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+			.then((j) => (this.byKey[k] = { resorts: j.resorts, state: 'ok' }))
+			.catch(() => (this.byKey[k] = { resorts: null, state: 'error' }));
+	}
+}
+export const etas = new Etas();

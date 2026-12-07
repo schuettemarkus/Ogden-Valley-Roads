@@ -9,6 +9,8 @@ export type BBox = [number, number, number, number];
 
 export interface CorridorConfig {
 	id: string;
+	/** 'valley' roads make up the Ogden Valley road list; 'statewide' are resort access roads elsewhere. */
+	region?: 'valley' | 'statewide';
 	name: string;
 	/** Short route label shown on cards. */
 	route: string;
@@ -174,20 +176,173 @@ export const CORRIDORS: CorridorConfig[] = [
 	}
 ];
 
+/**
+ * Resort access roads outside the valley. Statuses come from the same UDOT
+ * feeds and rules; they feed the resort tiles and trip planner only.
+ * Segment IDs confirmed in the 2026-12-07 road-conditions recording.
+ */
+const statewide = (
+	c: Omit<
+		CorridorConfig,
+		'region' | 'forecastSegments' | 'cameraIds' | 'stationIds' | 'passIds' | 'noticePatterns' | 'seasonal'
+	>
+): CorridorConfig => ({
+	region: 'statewide',
+	forecastSegments: [],
+	cameraIds: [],
+	stationIds: [],
+	passIds: [],
+	noticePatterns: [],
+	seasonal: false,
+	...c
+});
+
+export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
+	statewide({
+		id: 'little-cottonwood',
+		name: 'Little Cottonwood Canyon',
+		route: 'SR-210',
+		extent: 'Wasatch Blvd to Alta',
+		routes: ['SR-210'],
+		bbox: [40.55, -111.82, 40.63, -111.6],
+		roadConditionSegments: [
+			{ id: 398, name: 'SR-210 Mouth of Little Cottonwood to SR-190' },
+			{ id: 295, name: 'SR-210 Upper Little Cottonwood Canyon' }
+		],
+		nwsPoint: 'alta'
+	}),
+	statewide({
+		id: 'big-cottonwood',
+		name: 'Big Cottonwood Canyon',
+		route: 'SR-190',
+		extent: 'Canyon mouth to Brighton',
+		routes: ['SR-190'],
+		bbox: [40.6, -111.82, 40.66, -111.55],
+		roadConditionSegments: [
+			{ id: 396, name: 'SR-190 Big Cottonwood Canyon Mouth to Spruces' },
+			{ id: 397, name: 'SR-190 Spruces and above' }
+		],
+		nwsPoint: 'brighton'
+	}),
+	statewide({
+		id: 'parleys',
+		name: 'Parleys Canyon',
+		route: 'I-80',
+		extent: 'Salt Lake City to Kimball Junction',
+		routes: ['I-80'],
+		bbox: [40.68, -111.82, 40.77, -111.5],
+		roadConditionSegments: [
+			{ id: 390, name: 'I-80 Parleys Canyon' },
+			{ id: 391, name: 'I-80 Parleys Summit' }
+		],
+		nwsPoint: 'park-city'
+	}),
+	statewide({
+		id: 'sr-224',
+		name: 'Kimball Junction to Park City',
+		route: 'SR-224',
+		extent: 'Kimball Junction to Park City',
+		routes: ['SR-224'],
+		bbox: [40.62, -111.56, 40.76, -111.48],
+		roadConditionSegments: [{ id: 360, name: 'SR-224 Kimball Jct to Park City' }],
+		nwsPoint: 'park-city'
+	}),
+	statewide({
+		id: 'provo-canyon',
+		name: 'Provo Canyon & SR-92',
+		route: 'US-189 / SR-92',
+		extent: 'Orem to Sundance',
+		routes: ['US-189', 'SR-92'],
+		bbox: [40.3, -111.66, 40.45, -111.55],
+		roadConditionSegments: [
+			{ id: 373, name: 'US-189 Provo Canyon' },
+			{ id: 389, name: 'SR-92 to Sundance' }
+		],
+		nwsPoint: 'sundance'
+	}),
+	statewide({
+		id: 'logan-canyon',
+		name: 'Logan Canyon',
+		route: 'US-89',
+		extent: 'Logan to Beaver Mountain',
+		routes: ['US-89'],
+		bbox: [41.73, -111.82, 41.98, -111.4],
+		roadConditionSegments: [
+			{ id: 347, name: 'US-89 Lower Logan Canyon' },
+			{ id: 351, name: 'US-89 Upper Logan Canyon and Logan Summit' }
+		],
+		nwsPoint: 'beaver-mountain'
+	}),
+	statewide({
+		id: 'sr-143',
+		name: 'Parowan to Brian Head',
+		route: 'SR-143',
+		extent: 'Parowan to Brian Head',
+		routes: ['SR-143'],
+		bbox: [37.65, -112.9, 37.88, -112.78],
+		roadConditionSegments: [{ id: 314, name: 'SR-143 Parowan to Brian Head' }],
+		nwsPoint: 'brian-head'
+	}),
+	statewide({
+		id: 'sr-153',
+		name: 'Beaver to Eagle Point',
+		route: 'SR-153',
+		extent: 'Beaver to Elk Meadows',
+		routes: ['SR-153'],
+		bbox: [38.25, -112.66, 38.36, -112.35],
+		roadConditionSegments: [{ id: 405, name: 'SR-153 Beaver to Elk Meadows' }],
+		nwsPoint: 'eagle-point'
+	})
+];
+
+/** Every corridor the poller resolves: the valley roads plus statewide access roads. */
+export const ALL_CORRIDORS: CorridorConfig[] = [...CORRIDORS, ...STATEWIDE_CORRIDORS];
+
 export const CORRIDOR_BY_ID: Record<string, CorridorConfig> = Object.fromEntries(
-	CORRIDORS.map((c) => [c.id, c])
+	ALL_CORRIDORS.map((c) => [c.id, c])
 );
 
 /** NWS points used by the official Ogden Valley page. */
-export const NWS_POINTS: { key: string; name: string; lat: number; lon: number }[] = [
+/**
+ * NWS points. `periods`: fetch the text forecast (valley points). `grid`: fetch
+ * the quantitative snowfall forecast (resort points, for the 7-day storm watch).
+ */
+export const NWS_POINTS: {
+	key: string;
+	name: string;
+	lat: number;
+	lon: number;
+	periods?: boolean;
+	grid?: boolean;
+}[] = [
 	{ key: 'ogden-canyon', name: 'Ogden Canyon', lat: 41.247, lon: -111.886 },
 	{ key: 'huntsville', name: 'Huntsville', lat: 41.258, lon: -111.762 },
-	{ key: 'powder-mountain', name: 'Powder Mountain', lat: 41.3805, lon: -111.7838 },
-	{ key: 'snowbasin', name: 'Snowbasin', lat: 41.221, lon: -111.85 },
+	{ key: 'powder-mountain', name: 'Powder Mountain', lat: 41.3805, lon: -111.7838, grid: true },
+	{ key: 'snowbasin', name: 'Snowbasin', lat: 41.221, lon: -111.85, grid: true },
 	{ key: 'weber-canyon', name: 'Weber Canyon', lat: 41.141, lon: -111.864 },
 	{ key: 'mountain-green', name: 'Mountain Green', lat: 41.149, lon: -111.796 },
 	// Nordic Valley Road at the resort (OSM / Nominatim, 2026-12-07).
-	{ key: 'nordic-valley', name: 'Nordic Valley', lat: 41.3108, lon: -111.8595 }
+	{ key: 'nordic-valley', name: 'Nordic Valley', lat: 41.3108, lon: -111.8595, grid: true },
+	// Statewide ski areas (approximate base areas): quantitative snowfall only.
+	{ key: 'alta', name: 'Alta', lat: 40.5884, lon: -111.6386, periods: false, grid: true },
+	{ key: 'snowbird', name: 'Snowbird', lat: 40.581, lon: -111.6566, periods: false, grid: true },
+	{ key: 'brighton', name: 'Brighton', lat: 40.598, lon: -111.5832, periods: false, grid: true },
+	{ key: 'solitude', name: 'Solitude', lat: 40.6199, lon: -111.5919, periods: false, grid: true },
+	{ key: 'park-city', name: 'Park City', lat: 40.6514, lon: -111.508, periods: false, grid: true },
+	{ key: 'deer-valley', name: 'Deer Valley', lat: 40.6374, lon: -111.4783, periods: false, grid: true },
+	{ key: 'woodward', name: 'Woodward Park City', lat: 40.7517, lon: -111.5713, periods: false, grid: true },
+	{ key: 'sundance', name: 'Sundance', lat: 40.392, lon: -111.579, periods: false, grid: true },
+	{
+		key: 'beaver-mountain',
+		name: 'Beaver Mountain',
+		lat: 41.9682,
+		lon: -111.5441,
+		periods: false,
+		grid: true
+	},
+	{ key: 'cherry-peak', name: 'Cherry Peak', lat: 41.927, lon: -111.756, periods: false, grid: true },
+	{ key: 'brian-head', name: 'Brian Head', lat: 37.702, lon: -112.85, periods: false, grid: true },
+	{ key: 'eagle-point', name: 'Eagle Point', lat: 38.32, lon: -112.384, periods: false, grid: true }
 ];
 
 /** NRCS SNOTEL stations (confirmed in the AWDB station list 2026-12-07): the valley plus the nearest station to each Utah ski area. */
