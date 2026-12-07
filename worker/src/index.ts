@@ -1,4 +1,4 @@
-// OV Roads Worker: cron poller + read-only API. Static assets (the built
+// UT Roads Worker: cron poller + read-only API. Static assets (the built
 // SvelteKit app) are served by the ASSETS binding for every other path.
 
 import { checkIntegrity } from '../../src/lib/shared/integrity';

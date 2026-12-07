@@ -185,7 +185,14 @@ describe('recorded 2026-12-07 snapshot', () => {
 			'big-cottonwood': 'CAUTION', // segments 396/397 icy spots
 			parleys: 'DELAYS', // event 37264: Jeremy Ranch bridge work, lane closures
 			'sr-224': 'DELAYS', // event 39259: lane closures for transit work
-			'provo-canyon': 'OPEN',
+			'i80-kimball': 'OPEN', // segment 392 Dry
+			'deer-valley-dr': 'OPEN', // segment 361 Dry
+			'us-40-heber': 'OPEN', // segment 359 Dry
+			'sr-248': 'OPEN', // segment 364 Dry
+			'provo-canyon': 'OPEN', // segment 373 Dry
+			'sr-92-sundance': 'OPEN', // segment 389 Dry
+			'american-fork-canyon': 'CAUTION', // segment 371 icy spots
+			'sardine-canyon': 'OPEN', // segments 352/346 Dry
 			'logan-canyon': 'CAUTION', // segment 351 icy spots
 			'sr-143': 'OPEN', // segment 314 wet
 			'sr-153': 'OPEN'

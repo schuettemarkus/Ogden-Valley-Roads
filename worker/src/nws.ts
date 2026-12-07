@@ -25,7 +25,7 @@ export function normalizeForecast(raw: unknown, fetchedAt: number): NonNullable<
 	const props = (raw as Raw)?.properties;
 	if (!props || !Array.isArray(props.periods)) throw new Error('NWS forecast: no periods');
 	const updated = Date.parse(props.updateTime ?? props.generatedAt ?? '');
-	const periods: NwsPeriod[] = props.periods.slice(0, 8).map((p: Raw) => ({
+	const periods: NwsPeriod[] = props.periods.slice(0, 14).map((p: Raw) => ({
 		name: String(p.name ?? ''),
 		startTime: String(p.startTime ?? ''),
 		isDaytime: !!p.isDaytime,

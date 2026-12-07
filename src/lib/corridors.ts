@@ -177,15 +177,17 @@ export const CORRIDORS: CorridorConfig[] = [
 ];
 
 /**
- * Resort access roads outside the valley. Statuses come from the same UDOT
- * feeds and rules; they feed the resort tiles and trip planner only.
- * Segment IDs confirmed in the 2026-12-07 road-conditions recording.
+ * Roads outside Ogden Valley: the other regions' canyon and access roads plus
+ * resort access roads elsewhere. Same UDOT feeds and status rules. Segment,
+ * camera, station and pass IDs confirmed against the live UDOT API on
+ * 2026-12-07 (cameras/stations within 300 m of the segment polyline).
  */
 const statewide = (
 	c: Omit<
 		CorridorConfig,
 		'region' | 'forecastSegments' | 'cameraIds' | 'stationIds' | 'passIds' | 'noticePatterns' | 'seasonal'
-	>
+	> &
+		Partial<Pick<CorridorConfig, 'cameraIds' | 'stationIds' | 'passIds' | 'seasonal'>>
 ): CorridorConfig => ({
 	region: 'statewide',
 	forecastSegments: [],
@@ -198,6 +200,7 @@ const statewide = (
 });
 
 export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
+	// — Salt Lake: Cottonwood canyons and Parleys
 	statewide({
 		id: 'little-cottonwood',
 		name: 'Little Cottonwood Canyon',
@@ -209,6 +212,8 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 			{ id: 398, name: 'SR-210 Mouth of Little Cottonwood to SR-190' },
 			{ id: 295, name: 'SR-210 Upper Little Cottonwood Canyon' }
 		],
+		cameraIds: [178182, 179317, 178493, 178421],
+		stationIds: [1650226, 1844865],
 		nwsPoint: 'alta'
 	}),
 	statewide({
@@ -217,24 +222,42 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		route: 'SR-190',
 		extent: 'Canyon mouth to Brighton',
 		routes: ['SR-190'],
-		bbox: [40.6, -111.82, 40.66, -111.55],
+		bbox: [40.594, -111.8, 40.662, -111.57],
 		roadConditionSegments: [
 			{ id: 396, name: 'SR-190 Big Cottonwood Canyon Mouth to Spruces' },
 			{ id: 397, name: 'SR-190 Spruces and above' }
 		],
+		cameraIds: [177806, 177824, 179390, 177322],
+		stationIds: [1650085, 1650206],
 		nwsPoint: 'brighton'
 	}),
 	statewide({
 		id: 'parleys',
 		name: 'Parleys Canyon',
 		route: 'I-80',
-		extent: 'Salt Lake City to Kimball Junction',
+		extent: 'Salt Lake City to Jeremy Ranch',
 		routes: ['I-80'],
-		bbox: [40.68, -111.82, 40.77, -111.5],
+		bbox: [40.7, -111.818, 40.766, -111.572],
 		roadConditionSegments: [
 			{ id: 390, name: 'I-80 Parleys Canyon' },
 			{ id: 391, name: 'I-80 Parleys Summit' }
 		],
+		cameraIds: [179920, 179588, 179532, 179189],
+		stationIds: [1650059, 1650136],
+		passIds: [9],
+		nwsPoint: 'park-city'
+	}),
+	// — Park City
+	statewide({
+		id: 'i80-kimball',
+		name: 'I-80 Kimball Junction',
+		route: 'I-80',
+		extent: 'Jeremy Ranch to Silver Creek Junction',
+		routes: ['I-80'],
+		bbox: [40.712, -111.572, 40.764, -111.488],
+		roadConditionSegments: [{ id: 392, name: 'I-80 Jeremy Ranch to US 40 at Silver Ck Jct' }],
+		cameraIds: [179988, 179197, 179989],
+		stationIds: [1650060, 1650138],
 		nwsPoint: 'park-city'
 	}),
 	statewide({
@@ -243,36 +266,122 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		route: 'SR-224',
 		extent: 'Kimball Junction to Park City',
 		routes: ['SR-224'],
-		bbox: [40.62, -111.56, 40.76, -111.48],
+		bbox: [40.666, -111.557, 40.738, -111.512],
 		roadConditionSegments: [{ id: 360, name: 'SR-224 Kimball Jct to Park City' }],
+		cameraIds: [177721, 178084, 178479],
+		stationIds: [1650052, 1650236],
 		nwsPoint: 'park-city'
 	}),
 	statewide({
+		id: 'deer-valley-dr',
+		name: 'Deer Valley Dr & Marsac Ave',
+		route: 'SR-224',
+		extent: 'Park City to Empire Pass',
+		routes: ['SR-224'],
+		bbox: [40.596, -111.534, 40.666, -111.484],
+		roadConditionSegments: [{ id: 361, name: 'SR-224 Park City to Empire Pass' }],
+		cameraIds: [179685, 178272, 177340],
+		stationIds: [1650114],
+		passIds: [74],
+		nwsPoint: 'deer-valley'
+	}),
+	statewide({
+		id: 'us-40-heber',
+		name: 'US-40 to Heber',
+		route: 'US-40',
+		extent: 'Silver Creek Junction to Mayflower Summit',
+		routes: ['US-40'],
+		bbox: [40.615, -111.509, 40.743, -111.431],
+		roadConditionSegments: [{ id: 359, name: 'US-40 Silver Ck Jct to Mayflower Summit' }],
+		cameraIds: [179612, 179815, 178964],
+		stationIds: [1650066],
+		passIds: [11],
+		nwsPoint: 'park-city'
+	}),
+	statewide({
+		id: 'sr-248',
+		name: 'SR-248 to Kamas',
+		route: 'SR-248',
+		extent: 'Quinns Junction to Kamas',
+		routes: ['SR-248'],
+		bbox: [40.624, -111.472, 40.694, -111.271],
+		roadConditionSegments: [{ id: 364, name: 'SR-248 Quinns Jct to Kamas' }],
+		cameraIds: [178042, 178744],
+		stationIds: [1650145],
+		passIds: [75],
+		nwsPoint: 'park-city'
+	}),
+	// — Provo / Sundance
+	statewide({
 		id: 'provo-canyon',
-		name: 'Provo Canyon & SR-92',
-		route: 'US-189 / SR-92',
-		extent: 'Orem to Sundance',
-		routes: ['US-189', 'SR-92'],
-		bbox: [40.3, -111.66, 40.45, -111.55],
-		roadConditionSegments: [
-			{ id: 373, name: 'US-189 Provo Canyon' },
-			{ id: 389, name: 'SR-92 to Sundance' }
-		],
+		name: 'Provo Canyon',
+		route: 'US-189',
+		extent: 'Orem to Deer Creek Dam',
+		routes: ['US-189'],
+		bbox: [40.303, -111.666, 40.466, -111.462],
+		roadConditionSegments: [{ id: 373, name: 'US-189 Provo Canyon' }],
+		cameraIds: [178579, 177938, 177604, 177619],
+		stationIds: [1650162, 1650069, 1650163],
+		passIds: [17],
 		nwsPoint: 'sundance'
+	}),
+	statewide({
+		id: 'sr-92-sundance',
+		name: 'SR-92 to Sundance',
+		route: 'SR-92',
+		extent: 'Provo Canyon to Sundance',
+		routes: ['SR-92'],
+		bbox: [40.355, -111.592, 40.403, -111.546],
+		roadConditionSegments: [{ id: 389, name: 'SR-92 to Sundance' }],
+		cameraIds: [178717],
+		nwsPoint: 'sundance'
+	}),
+	statewide({
+		id: 'american-fork-canyon',
+		name: 'American Fork Canyon',
+		route: 'SR-92',
+		extent: 'Highland to Tibble Fork (Alpine Loop)',
+		routes: ['SR-92'],
+		bbox: [40.422, -111.762, 40.464, -111.631],
+		roadConditionSegments: [{ id: 371, name: 'SR-92 American Fork Canyon' }],
+		cameraIds: [179928, 178254, 178770],
+		stationIds: [1650253],
+		passIds: [15],
+		nwsPoint: 'sundance'
+	}),
+	// — Logan / Cache Valley
+	statewide({
+		id: 'sardine-canyon',
+		name: 'Sardine Canyon',
+		route: 'US-89/91',
+		extent: 'Brigham City to Logan',
+		routes: ['US-89', 'US-91'],
+		bbox: [41.476, -112.064, 41.735, -111.825],
+		roadConditionSegments: [
+			{ id: 352, name: 'US-89/91 I-15 to Wellsville via Sardine Summit' },
+			{ id: 346, name: 'US-89/91 Wellsville to Logan' }
+		],
+		cameraIds: [177522, 178697, 178715],
+		stationIds: [1650064, 1650100],
+		passIds: [3],
+		nwsPoint: 'beaver-mountain'
 	}),
 	statewide({
 		id: 'logan-canyon',
 		name: 'Logan Canyon',
 		route: 'US-89',
-		extent: 'Logan to Beaver Mountain',
+		extent: 'Logan to Beaver Mountain & Bear Lake',
 		routes: ['US-89'],
-		bbox: [41.73, -111.82, 41.98, -111.4],
+		bbox: [41.735, -111.82, 41.98, -111.4],
 		roadConditionSegments: [
 			{ id: 347, name: 'US-89 Lower Logan Canyon' },
 			{ id: 351, name: 'US-89 Upper Logan Canyon and Logan Summit' }
 		],
+		cameraIds: [178219, 177497],
+		passIds: [4],
 		nwsPoint: 'beaver-mountain'
 	}),
+	// — Southern Utah resort access
 	statewide({
 		id: 'sr-143',
 		name: 'Parowan to Brian Head',
@@ -324,25 +433,24 @@ export const NWS_POINTS: {
 	// Nordic Valley Road at the resort (OSM / Nominatim, 2026-12-07).
 	{ key: 'nordic-valley', name: 'Nordic Valley', lat: 41.3108, lon: -111.8595, grid: true },
 	// Statewide ski areas (approximate base areas): quantitative snowfall only.
-	{ key: 'alta', name: 'Alta', lat: 40.5884, lon: -111.6386, periods: false, grid: true },
-	{ key: 'snowbird', name: 'Snowbird', lat: 40.581, lon: -111.6566, periods: false, grid: true },
-	{ key: 'brighton', name: 'Brighton', lat: 40.598, lon: -111.5832, periods: false, grid: true },
-	{ key: 'solitude', name: 'Solitude', lat: 40.6199, lon: -111.5919, periods: false, grid: true },
-	{ key: 'park-city', name: 'Park City', lat: 40.6514, lon: -111.508, periods: false, grid: true },
-	{ key: 'deer-valley', name: 'Deer Valley', lat: 40.6374, lon: -111.4783, periods: false, grid: true },
-	{ key: 'woodward', name: 'Woodward Park City', lat: 40.7517, lon: -111.5713, periods: false, grid: true },
-	{ key: 'sundance', name: 'Sundance', lat: 40.392, lon: -111.579, periods: false, grid: true },
+	{ key: 'alta', name: 'Alta', lat: 40.5884, lon: -111.6386, grid: true },
+	{ key: 'snowbird', name: 'Snowbird', lat: 40.581, lon: -111.6566, grid: true },
+	{ key: 'brighton', name: 'Brighton', lat: 40.598, lon: -111.5832, grid: true },
+	{ key: 'solitude', name: 'Solitude', lat: 40.6199, lon: -111.5919, grid: true },
+	{ key: 'park-city', name: 'Park City', lat: 40.6514, lon: -111.508, grid: true },
+	{ key: 'deer-valley', name: 'Deer Valley', lat: 40.6374, lon: -111.4783, grid: true },
+	{ key: 'woodward', name: 'Woodward Park City', lat: 40.7517, lon: -111.5713, grid: true },
+	{ key: 'sundance', name: 'Sundance', lat: 40.392, lon: -111.579, grid: true },
 	{
 		key: 'beaver-mountain',
 		name: 'Beaver Mountain',
 		lat: 41.9682,
 		lon: -111.5441,
-		periods: false,
 		grid: true
 	},
-	{ key: 'cherry-peak', name: 'Cherry Peak', lat: 41.927, lon: -111.756, periods: false, grid: true },
-	{ key: 'brian-head', name: 'Brian Head', lat: 37.702, lon: -112.85, periods: false, grid: true },
-	{ key: 'eagle-point', name: 'Eagle Point', lat: 38.32, lon: -112.384, periods: false, grid: true }
+	{ key: 'cherry-peak', name: 'Cherry Peak', lat: 41.927, lon: -111.756, grid: true },
+	{ key: 'brian-head', name: 'Brian Head', lat: 37.702, lon: -112.85, grid: true },
+	{ key: 'eagle-point', name: 'Eagle Point', lat: 38.32, lon: -112.384, grid: true }
 ];
 
 /** NRCS SNOTEL stations (confirmed in the AWDB station list 2026-12-07): the valley plus the nearest station to each Utah ski area. */

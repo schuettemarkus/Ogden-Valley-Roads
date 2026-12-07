@@ -1,7 +1,7 @@
 // Raw UDOT / Ogden Valley / NWS payloads → typed, valley-filtered records.
 // Pure functions: tested against recorded real responses in test/recorded/.
 
-import { ALL_CORRIDORS, CORRIDORS, VALLEY_BBOX } from '../../src/lib/corridors';
+import { ALL_CORRIDORS, CORRIDORS, VALLEY_BBOX, type BBox } from '../../src/lib/corridors';
 import { inBBox, itemPoints, matchCorridor, normalizeRoadway } from '../../src/lib/shared/roadway';
 import type {
 	Camera,
@@ -118,7 +118,7 @@ export function normalizeCameras(raw: unknown): Camera[] {
 	const out: Camera[] = [];
 	for (const cam of asArray(raw)) {
 		const id = Number(cam.Id);
-		const c = CORRIDORS.find((c) => c.cameraIds.includes(id));
+		const c = ALL_CORRIDORS.find((c) => c.cameraIds.includes(id));
 		if (!c) continue;
 		const lat = num(cam.Latitude);
 		const lon = num(cam.Longitude);
@@ -142,7 +142,7 @@ export function normalizeCameras(raw: unknown): Camera[] {
 		});
 	}
 	// Keep the configured order within each corridor.
-	const order = new Map(CORRIDORS.flatMap((c) => c.cameraIds.map((id, i) => [id, i] as const)));
+	const order = new Map(ALL_CORRIDORS.flatMap((c) => c.cameraIds.map((id, i) => [id, i] as const)));
 	return out.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
 }
 
@@ -153,7 +153,7 @@ export function normalizeSigns(raw: unknown, now: number): MessageSign[] {
 		const lon = num(s.Longitude);
 		if (lat === null || lon === null) continue;
 		const c = matchCorridor([s.Roadway, s.Name], [[lat, lon]], { useSignBbox: true });
-		if (!c || c.region === 'statewide') continue; // overhead signs: valley roads only
+		if (!c) continue;
 		const messages = (Array.isArray(s.Messages) ? s.Messages : [])
 			.map((m: unknown) => String(m).trim())
 			.filter((m: string) => m && m !== 'NO_MESSAGE');
@@ -176,7 +176,7 @@ export function normalizeStations(raw: unknown, now: number): WeatherStation[] {
 	const out: WeatherStation[] = [];
 	for (const s of asArray(raw)) {
 		const id = Number(s.Id);
-		const c = CORRIDORS.find((c) => c.stationIds.includes(id));
+		const c = ALL_CORRIDORS.find((c) => c.stationIds.includes(id));
 		if (!c) continue;
 		out.push({
 			id,
@@ -200,7 +200,7 @@ export function normalizePasses(raw: unknown): MountainPass[] {
 	const out: MountainPass[] = [];
 	for (const p of asArray(raw)) {
 		const id = Number(p.Id);
-		const c = CORRIDORS.find((c) => c.passIds.includes(id));
+		const c = ALL_CORRIDORS.find((c) => c.passIds.includes(id));
 		if (!c) continue;
 		out.push({
 			id,
@@ -225,7 +225,7 @@ export function normalizeDrivingForecasts(raw: unknown, now: number): DrivingFor
 	const out: DrivingForecast[] = [];
 	for (const f of asArray(raw)) {
 		const roadway = String(f.Roadway ?? '').trim();
-		const c = CORRIDORS.find((c) => c.forecastSegments.includes(roadway));
+		const c = ALL_CORRIDORS.find((c) => c.forecastSegments.includes(roadway));
 		if (!c) continue;
 		out.push({
 			id: Number(f.Id),
@@ -242,13 +242,19 @@ export function normalizeDrivingForecasts(raw: unknown, now: number): DrivingFor
 	return out;
 }
 
+/** Plows are kept near any covered road: the valley box plus each road's box, padded ~5 km. */
+const PLOW_BOXES: BBox[] = [
+	VALLEY_BBOX,
+	...ALL_CORRIDORS.map(({ bbox: [a, b, c, d] }): BBox => [a - 0.05, b - 0.05, c + 0.05, d + 0.05])
+];
+
 /** Snow plows (fields confirmed 2026-12-07: Id, Name, Owner, Bearing, Latitude, Longitude, LastUpdated, EncodedPolyline). */
 export function normalizePlows(raw: unknown, now: number): Plow[] {
 	const out: Plow[] = [];
 	for (const p of asArray(raw)) {
 		const lat = num(p.Latitude);
 		const lon = num(p.Longitude);
-		if (lat === null || lon === null || !inBBox([lat, lon], VALLEY_BBOX)) continue;
+		if (lat === null || lon === null || !PLOW_BOXES.some((b) => inBBox([lat, lon], b))) continue;
 		out.push({
 			// Name is a vehicle VIN — not needed, not shipped.
 			id: String(p.Id ?? p.ID ?? `${lat},${lon}`),
@@ -262,9 +268,9 @@ export function normalizePlows(raw: unknown, now: number): Plow[] {
 	return out;
 }
 
-/** UDOT statewide alerts that mention a valley corridor. The feed was empty on 2026-12-07. */
+/** UDOT statewide alerts that mention a covered corridor. The feed was empty on 2026-12-07. */
 export function normalizeUdotAlerts(raw: unknown, now: number) {
-	const words = CORRIDORS.flatMap((c) => [c.name.toLowerCase(), ...c.noticePatterns]);
+	const words = ALL_CORRIDORS.flatMap((c) => [c.name.toLowerCase(), ...c.noticePatterns]);
 	return asArray(raw)
 		.map((a) => ({
 			id: String(a.Id ?? a.ID ?? ''),

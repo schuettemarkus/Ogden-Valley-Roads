@@ -11,7 +11,7 @@ import { parseParking } from './parking';
 import { normalizeSnotel, snotelUrls } from './snotel';
 import { NAC_MAP_LAYER, normalizeAvalanche } from './avalanche';
 
-export const USER_AGENT = 'OVRoads/1.0 (+https://github.com/schuettemarkus/Ogden-Valley-Roads)';
+export const USER_AGENT = 'UTRoads/1.0 (+https://github.com/schuettemarkus/Ogden-Valley-Roads)';
 export const UDOT_BASE = 'https://www.udottraffic.utah.gov/api/';
 export const SNAPSHOT_KEY = 'snapshot:v1';
 /** UDOT allows 10 calls / 60 s per key; the cron runs every 2 minutes. */

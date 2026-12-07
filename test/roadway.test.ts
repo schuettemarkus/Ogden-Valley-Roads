@@ -45,6 +45,8 @@ describe('valley filter', () => {
 		const signs = normalizeSigns(rec('messagesigns').data, CAPTURED_AT);
 		const mouth = signs.find((s) => s.id === 'ADX--71668');
 		expect(mouth?.corridorId).toBe('ogden-canyon');
-		expect(signs.find((s) => s.name.startsWith('US-89'))).toBeUndefined();
+		// US-89 signs in Ogden belong to no road we cover; Cache Valley ones belong to Sardine / Logan Canyon.
+		const us89 = signs.filter((s) => s.name.startsWith('US-89'));
+		expect(us89.every((s) => ['sardine-canyon', 'logan-canyon'].includes(s.corridorId))).toBe(true);
 	});
 });

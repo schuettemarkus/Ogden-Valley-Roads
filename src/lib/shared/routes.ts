@@ -86,10 +86,15 @@ const STATEWIDE_RESORTS: Record<ResortId, ResortRoutes> = {
 	snowbird: direct('Snowbird', 'Little Cottonwood Canyon', ['little-cottonwood']),
 	brighton: direct('Brighton', 'Big Cottonwood Canyon', ['big-cottonwood']),
 	solitude: direct('Solitude', 'Big Cottonwood Canyon', ['big-cottonwood']),
-	'park-city': direct('Park City', 'Parleys + SR-224', ['parleys', 'sr-224']),
-	'deer-valley': direct('Deer Valley', 'Parleys + SR-224', ['parleys', 'sr-224']),
+	'park-city': direct('Park City', 'Parleys + SR-224', ['parleys', 'i80-kimball', 'sr-224']),
+	'deer-valley': direct('Deer Valley', 'Parleys + SR-224 + Deer Valley Dr', [
+		'parleys',
+		'i80-kimball',
+		'sr-224',
+		'deer-valley-dr'
+	]),
 	woodward: direct('Woodward Park City', 'Parleys Canyon', ['parleys']),
-	sundance: direct('Sundance', 'Provo Canyon & SR-92', ['provo-canyon']),
+	sundance: direct('Sundance', 'Provo Canyon + SR-92', ['provo-canyon', 'sr-92-sundance']),
 	'beaver-mountain': direct('Beaver Mountain', 'Logan Canyon', ['logan-canyon']),
 	'cherry-peak': direct(
 		'Cherry Peak',
