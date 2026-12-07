@@ -94,7 +94,7 @@
 		role="dialog"
 		tabindex="-1"
 		aria-label="{m.label} — details"
-		class="fixed z-[60] w-[min(340px,calc(100vw-24px))] rounded-3xl bg-surface p-5 text-ink shadow-[var(--shadow-lg)] ring-1 ring-line"
+		class="fixed z-[60] w-[min(340px,calc(100vw-24px))] glass rounded-3xl p-5 text-ink shadow-[var(--shadow-lg)]"
 		style="left:{pos.left}px;top:{pos.top}px;{pos.above ? 'transform:translateY(-100%)' : ''}"
 		onpointerenter={(e) => e.pointerType === 'mouse' && hoverTimer && clearTimeout(hoverTimer)}
 		onpointerleave={onLeave}
@@ -124,6 +124,11 @@
 		<p class="mt-3 text-[15px] leading-[21px] font-semibold">
 			Why: <span class="font-normal">{c.reason}</span>
 		</p>
+		{#if c.status === 'DELAYS'}
+			<p class="mt-1 text-[15px] font-bold" style="color:var(--delays)">
+				{c.delayNote ? `Delay: ${c.delayNote} (UDOT)` : 'No delay estimate published by UDOT'}
+			</p>
+		{/if}
 		{#if c.condition}
 			<p class="mt-1 text-[14px] text-ink-2">
 				Road {c.condition.road || '—'} · Weather {c.condition.weather || '—'} · Restriction {c.condition

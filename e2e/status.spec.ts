@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 test('status board renders every corridor from the live snapshot', async ({ page }, info) => {
 	const snap = await (await page.request.get('/api/snapshot')).json();
 	await page.goto('/');
-	await expect(page.getByRole('heading', { level: 1, name: 'Ogden Valley roads' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Ogden Valley', exact: true })).toBeVisible();
 	const words: Record<string, string> = {
 		CLOSED: 'Closed',
 		RESTRICTED: 'Restricted',
@@ -45,9 +45,9 @@ test('cameras page lists UDOT cameras by corridor', async ({ page }, info) => {
 });
 
 test('mountain page shows route hint, parking rules and notices', async ({ page }, info) => {
-	await page.goto('/mountain');
-	await expect(page.getByRole('heading', { name: 'Snowbasin' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'Nordic Valley' })).toBeVisible();
+	await page.goto('/mountain'); // redirects to the combined home page
+	await expect(page.getByRole('heading', { name: 'Resorts' })).toBeVisible();
+	await expect(page.getByRole('button', { name: /Snowbasin/ }).first()).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Backcountry' })).toBeVisible();
 	await page.screenshot({ path: `test-results/screens/mountain-${info.project.name}.png`, fullPage: true });
 });

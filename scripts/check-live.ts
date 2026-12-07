@@ -55,9 +55,10 @@ const rows = CORRIDORS.map((cfg) => {
 		});
 	// Consistency rules the table must satisfy.
 	const problems: string[] = [];
-	if (c.status === 'OPEN' && !raw.some((r) => /^#\d+ dry\//i.test(r))) problems.push('OPEN without raw Dry');
-	if (c.status === 'CAUTION' && !raw.some((r) => !/^#\d+ dry\//i.test(r) || !/\/fair\//i.test(r)))
-		problems.push('CAUTION but raw is Dry/Fair');
+	if (c.status === 'OPEN' && !raw.some((r) => /^#\d+ (dry|wet)\//i.test(r)))
+		problems.push('OPEN without raw Dry/Wet');
+	if (c.status === 'CAUTION' && !raw.some((r) => !/^#\d+ (dry|wet)\//i.test(r) || !/\/fair\//i.test(r)))
+		problems.push('CAUTION but raw is Dry or Wet / Fair');
 	if (raw.length === 0 && ['OPEN', 'CAUTION'].includes(c.status))
 		problems.push('condition status without segment');
 	if ([...evRaw, ...ntRaw].some((x) => x.includes('GONE')))

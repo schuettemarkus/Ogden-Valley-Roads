@@ -40,7 +40,7 @@
 
 	{#if picking}
 		<div
-			class="absolute top-12 left-0 z-50 w-[min(320px,calc(100vw-32px))] rounded-3xl bg-surface p-3 text-ink shadow-[var(--shadow-lg)] ring-1 ring-line"
+			class="absolute top-12 left-0 z-50 w-[min(320px,calc(100vw-32px))] glass rounded-3xl p-3 text-ink shadow-[var(--shadow-lg)]"
 			role="dialog"
 			aria-label="Choose your location"
 		>
@@ -86,7 +86,10 @@
 					</li>
 				{/each}
 			</ul>
-			<p class="px-3 pt-2 text-[12px] leading-[16px] text-ink-3">Your location stays on this device.</p>
+			<p class="px-3 pt-2 text-[12px] leading-[16px] text-ink-3">
+				Rounded to about 1 km and used only to estimate drive times (via our server and OpenStreetMap
+				routing). Never stored.
+			</p>
 		</div>
 	{/if}
 </div>

@@ -7,9 +7,36 @@
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import Wordmark from '#lib/components/Wordmark.svelte';
 	import Freshness from '#lib/components/Freshness.svelte';
+	import { freshness } from '#lib/shared/freshness.ts';
+	import { isSeasonallyClosed, summarize } from '#lib/shared/status.ts';
+	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	// Home top bar: date, title and the road summary (seasonal closures excluded).
+	const today = $derived(
+		new Date(clockStore.now).toLocaleDateString('en-US', {
+			weekday: 'long',
+			month: 'long',
+			day: 'numeric',
+			timeZone: 'America/Denver'
+		})
+	);
+	const headline = $derived.by(() => {
+		const s = snapshot.data;
+		if (!s) return '';
+		if (freshness(s, clockStore.now) === 'unavailable')
+			return 'Data is out of date — check udottraffic.utah.gov';
+		const live = s.corridors.filter(
+			(c) => !isSeasonallyClosed(c, CORRIDOR_BY_ID[c.id] ?? { seasonal: false })
+		);
+		const issues = live.filter((c) =>
+			['CLOSED', 'RESTRICTED', 'DELAYS', 'CAUTION'].includes(c.status)
+		).length;
+		const text = summarize(live.map((c) => c.status));
+		return issues === 0 ? `Roads look good · ${text}` : text;
+	});
 
 	onMount(() => {
 		snapshot.start();
@@ -17,14 +44,13 @@
 	});
 
 	const tabs = [
-		{ href: '/', label: 'Status', icon: 'M4 6h16M4 12h16M4 18h10' },
+		{ href: '/', label: 'Home', icon: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5' },
 		{ href: '/map', label: 'Map', icon: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14' },
 		{
 			href: '/cameras',
 			label: 'Cameras',
 			icon: 'M3 7h3l2-3h8l2 3h3v12H3V7ZM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z'
 		},
-		{ href: '/mountain', label: 'Mountain', icon: 'M2 20 9 8l4 6 3-4 6 10H2ZM9 8l2 3' },
 		{ href: '/about', label: 'About', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 11v6M12 7.5v.5' }
 	];
 	const active = (href: string) =>
@@ -100,10 +126,21 @@
 
 	<div class="min-w-0 flex-1">
 		<header class="glass sticky top-0 z-30 !border-x-0 !border-t-0 pt-[env(safe-area-inset-top)] text-ink">
-			<div class="flex h-14 items-center justify-between gap-4 px-4 lg:px-8">
-				<a href="/" class="lg:invisible" aria-label="OV Roads home"><Wordmark /></a>
-				<Freshness snap={snapshot.data} offline={snapshot.offline} />
-			</div>
+			{#if page.url.pathname === '/'}
+				<div class="flex items-start justify-between gap-3 px-4 py-2.5 lg:px-8">
+					<div class="min-w-0">
+						<p class="text-[12px] font-semibold tracking-wide text-ink-3 uppercase">{today}</p>
+						<h1 class="tight text-[24px] leading-[28px] font-bold">Ogden Valley</h1>
+						{#if headline}<p class="line-clamp-2 text-[14px] leading-[19px] text-ink-2">{headline}</p>{/if}
+					</div>
+					<div class="shrink-0 pt-0.5"><Freshness snap={snapshot.data} offline={snapshot.offline} /></div>
+				</div>
+			{:else}
+				<div class="flex h-14 items-center justify-between gap-4 px-4 lg:px-8">
+					<a href="/" class="lg:invisible" aria-label="OV Roads home"><Wordmark /></a>
+					<Freshness snap={snapshot.data} offline={snapshot.offline} />
+				</div>
+			{/if}
 		</header>
 
 		{#if pull > 0}

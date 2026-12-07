@@ -42,7 +42,7 @@
 		</section>
 	{/if}
 	{#if cams.length === 0}
-		<div class="mt-6 rounded-3xl bg-surface p-6 shadow-[var(--shadow)]">
+		<div class="mt-6 rounded-3xl card p-6">
 			<p class="text-[17px] font-semibold">Camera list not loaded yet</p>
 			<p class="mt-1 text-ink-2">
 				{snapshot.data.sources['udot-cameras']?.error

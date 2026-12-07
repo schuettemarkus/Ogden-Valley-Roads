@@ -1,16 +1,19 @@
 <script lang="ts">
-	import { CORRIDORS } from '#lib/corridors.ts';
+	import { CORRIDORS, CORRIDOR_BY_ID } from '#lib/corridors.ts';
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import { clockStore } from '#lib/app/now.svelte.ts';
+	import { timeAgo } from '#lib/app/format.ts';
 	import { freshness } from '#lib/shared/freshness.ts';
-	import { isSeasonallyClosed, summarize } from '#lib/shared/status.ts';
+	import { isSeasonallyClosed } from '#lib/shared/status.ts';
 	import { favorites, favRoads } from '#lib/app/favorites.svelte.ts';
 	import { location } from '#lib/app/location.svelte.ts';
+	import { STATUS_META } from '#lib/app/status-meta.ts';
 	import RoadHero from '#lib/components/RoadHero.svelte';
 	import RoadRow from '#lib/components/RoadRow.svelte';
 	import CameraTile from '#lib/components/CameraTile.svelte';
-	import LocationChip from '#lib/components/LocationChip.svelte';
-	import Topo from '#lib/components/Topo.svelte';
+	import TripPlanner from '#lib/components/TripPlanner.svelte';
+	import MountainSections from '#lib/components/MountainSections.svelte';
+	import StatusInfo from '#lib/components/StatusInfo.svelte';
 	import { onMount } from 'svelte';
 	import type { Camera, Status } from '#lib/shared/types.ts';
 
@@ -27,7 +30,6 @@
 				})).filter((r) => r.c)
 			: []
 	);
-	// Roads closed for the season don't belong in today's headline.
 	const seasonal = $derived(all.filter((r) => isSeasonallyClosed(r.c, r.cfg)));
 	const rows = $derived(all.filter((r) => !isSeasonallyClosed(r.c, r.cfg)));
 	const starred = $derived(
@@ -42,9 +44,21 @@
 					) ?? null
 			}))
 	);
-	const banner = $derived(summarize(rows.map((r) => r.c.status)));
 	const myCams = $derived(
 		favorites.ids.map((id) => snap?.cameras.find((c) => c.id === id)).filter((c): c is Camera => !!c)
+	);
+
+	// Today tiles — all from fetched data.
+	const snowToday = $derived.by(() => {
+		const st = (snap?.snow ?? []).filter(
+			(s) => ['1300:UT:SNTL', '332:UT:SNTL'].includes(s.triplet) && s.depthChange24h !== null
+		);
+		return st.sort((a, b) => (b.depthChange24h ?? 0) - (a.depthChange24h ?? 0))[0] ?? null; // largest gain
+	});
+	const nowWx = $derived(snap?.weather['huntsville']?.forecast?.periods[0] ?? null);
+	const avy = $derived(snap?.avalanche?.find((z) => z.name === 'Ogden') ?? null);
+	const alertCount = $derived(
+		new Set(Object.values(snap?.weather ?? {}).flatMap((w) => w.alerts.map((a) => a.id))).size
 	);
 
 	type Filter = 'all' | 'issues' | 'open' | 'unknown';
@@ -65,14 +79,6 @@
 			.filter((c) => c.f === 'all' || c.n > 0)
 	);
 	const shown = $derived(rows.filter((r) => match(filter, r.c.status)));
-	const today = $derived(
-		new Date(clockStore.now).toLocaleDateString('en-US', {
-			weekday: 'long',
-			month: 'long',
-			day: 'numeric',
-			timeZone: 'America/Denver'
-		})
-	);
 </script>
 
 <svelte:head>
@@ -83,44 +89,12 @@
 	/>
 </svelte:head>
 
-<!-- Alpine header band -->
-<section
-	class="relative -mx-4 -mt-4 overflow-hidden px-5 pt-6 pb-7 text-white lg:mx-0 lg:mt-0 lg:rounded-[32px] lg:px-8"
-	style="background:var(--band)"
->
-	<div class="text-white" style="--topo-o:.16"><Topo /></div>
-	<div class="relative">
-		<p class="text-[14px] font-semibold text-white/75">{today}</p>
-		<h1 class="tight mt-1 text-[34px] leading-[38px] font-extrabold">Ogden Valley roads</h1>
-		{#if snap}
-			<p class="tight mt-3 max-w-xl text-[21px] leading-[27px] font-semibold text-white/95">
-				{stale ? 'Data unavailable — statuses are out of date.' : banner}
-			</p>
-		{/if}
-		<div class="mt-5"><LocationChip /></div>
-	</div>
-</section>
-
-{#if stale && snap}
-	<div
-		class="mt-4 rounded-3xl p-4 text-[15px]"
-		style="background:var(--closed-bg);color:var(--text)"
-		role="alert"
-	>
-		Our data feed is behind. Check
-		<a class="font-semibold underline" href="https://udottraffic.utah.gov" rel="noopener" target="_blank">
-			udottraffic.utah.gov
-		</a>
-		before you go.
-	</div>
-{/if}
-
 {#if !snap && snapshot.loading}
 	<div class="mt-6 space-y-2" aria-busy="true" aria-label="Loading road status">
 		{#each CORRIDORS as c (c.id)}<div class="skeleton h-24 w-full rounded-3xl"></div>{/each}
 	</div>
 {:else if !snap}
-	<div class="mt-6 rounded-3xl bg-surface p-6 shadow-[var(--shadow)]" role="alert">
+	<div class="mt-6 rounded-3xl card p-6" role="alert">
 		<h2 class="tight text-[22px] font-bold">Can't load road status</h2>
 		<p class="mt-2 text-ink-2">
 			{snapshot.error ?? 'No data yet.'} Check
@@ -136,6 +110,102 @@
 		</button>
 	</div>
 {:else}
+	{#if stale}
+		<div class="mt-4 rounded-3xl p-4 text-[15px]" style="background:var(--closed-bg)" role="alert">
+			Our data feed is behind. Check <a
+				class="font-semibold underline"
+				href="https://udottraffic.utah.gov"
+				rel="noopener"
+				target="_blank"
+			>
+				udottraffic.utah.gov
+			</a> before you go.
+		</div>
+	{/if}
+
+	<!-- Your roads at a glance -->
+	{#if starred.length}
+		<div class="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4" aria-label="Your roads">
+			{#each starred as r (r.cfg.id)}
+				<a
+					href="/corridor/{r.cfg.id}"
+					class="chip flex h-10 shrink-0 items-center gap-2 rounded-full pr-4 pl-3 text-[14px] font-semibold"
+				>
+					<span
+						class="size-2.5 rounded-full"
+						style="background:{stale ? 'var(--unknown)' : STATUS_META[r.c.status].color}"
+					></span>
+					{r.cfg.name}
+					<span style="color:{stale ? 'var(--unknown)' : STATUS_META[r.c.status].color}">
+						{STATUS_META[r.c.status].word}
+					</span>
+				</a>
+			{/each}
+		</div>
+	{/if}
+
+	<!-- Today -->
+	<section class="mt-5" aria-labelledby="today">
+		<h2 id="today" class="sr-only">Today</h2>
+		<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+			<a
+				href={avy?.link ?? 'https://utahavalanchecenter.org/forecast/ogden'}
+				target="_blank"
+				rel="noopener"
+				class="card rounded-3xl p-4"
+			>
+				<p class="text-[13px] font-semibold text-ink-2">Avalanche · Ogden</p>
+				{#if avy && avy.level >= 0}
+					<p class="mt-2 flex items-center gap-2">
+						<span
+							class="nums flex size-9 items-center justify-center rounded-xl text-[18px] font-extrabold"
+							style="background:{avy.color ?? 'var(--unknown)'};color:{avy.level >= 4 ? '#fff' : '#111'}"
+						>
+							{avy.level}
+						</span>
+						<span class="tight text-[20px] font-bold capitalize">{avy.danger}</span>
+					</p>
+					<p class="mt-2 text-[12px] leading-[16px] text-ink-3">Utah Avalanche Center ↗</p>
+				{:else if avy}
+					<p class="tight mt-2 text-[18px] font-bold">No rating</p>
+					<p class="mt-1 text-[12px] text-ink-3">Utah Avalanche Center ↗</p>
+				{:else}
+					<p class="tight mt-2 text-[18px] font-bold">Today's rating ↗</p>
+				{/if}
+			</a>
+			<div class="card rounded-3xl p-4">
+				<p class="text-[13px] font-semibold text-ink-2">New snow · 24 h</p>
+				{#if snowToday}
+					<p class="nums tight mt-2 text-[30px] leading-none font-bold">
+						{Math.max(0, snowToday.depthChange24h ?? 0)}″
+					</p>
+					<p class="mt-2 text-[12px] leading-[16px] text-ink-3">
+						{snowToday.name} · {snowToday.depthIn}″ base
+					</p>
+				{:else}<p class="mt-2 text-ink-3">Loading</p>{/if}
+			</div>
+			<div class="card rounded-3xl p-4">
+				<p class="text-[13px] font-semibold text-ink-2">{nowWx?.name ?? 'Weather'} · Huntsville</p>
+				{#if nowWx}
+					<p class="nums tight mt-2 text-[30px] leading-none font-bold">{nowWx.temperature}°</p>
+					<p class="mt-2 line-clamp-1 text-[12px] text-ink-3">{nowWx.shortForecast}</p>
+				{:else}<p class="mt-2 text-ink-3">Loading</p>{/if}
+			</div>
+			<a href="/mountain" class="card rounded-3xl p-4">
+				<p class="text-[13px] font-semibold text-ink-2">Weather alerts</p>
+				<p
+					class="nums tight mt-2 text-[30px] leading-none font-bold"
+					style={alertCount ? 'color:var(--caution)' : ''}
+				>
+					{alertCount}
+				</p>
+				<p class="mt-2 text-[12px] text-ink-3">{alertCount ? 'Active — tap for details' : 'None from NWS'}</p>
+			</a>
+		</div>
+	</section>
+
+	<div class="mt-7"><TripPlanner {snap} {stale} /></div>
+
 	{#if starred.length}
 		<section class="mt-7" aria-labelledby="my-roads">
 			<h2 id="my-roads" class="tight text-[22px] font-bold">My roads</h2>
@@ -154,7 +224,7 @@
 	<section class="mt-7" aria-labelledby="all-roads">
 		<div class="flex items-center justify-between gap-3">
 			<h2 id="all-roads" class="tight text-[22px] font-bold">Roads</h2>
-			{#if !starred.length}<p class="text-[13px] text-ink-3">Star a road to pin it on top</p>{/if}
+			{#if !starred.length}<p class="text-[13px] text-ink-3">★ a road to pin it on top</p>{/if}
 		</div>
 		{#if chips.length > 2}
 			<div
@@ -166,7 +236,7 @@
 					<button
 						class="h-9 shrink-0 rounded-full px-4 text-[14px] font-semibold transition-colors {filter === ch.f
 							? 'bg-ink text-bg'
-							: 'bg-surface text-ink-2 ring-1 ring-line'}"
+							: 'chip text-ink-2'}"
 						aria-pressed={filter === ch.f}
 						onclick={() => (filter = ch.f)}
 					>
@@ -175,7 +245,7 @@
 				{/each}
 			</div>
 		{/if}
-		<ul class="mt-3 divide-y divide-line rounded-3xl bg-surface shadow-[var(--shadow)]">
+		<ul class="mt-3 divide-y divide-line rounded-3xl card">
 			{#each shown as r (r.cfg.id)}<RoadRow cfg={r.cfg} c={r.c} station={r.station} {stale} />{/each}
 		</ul>
 	</section>
@@ -183,11 +253,13 @@
 	{#if seasonal.length}
 		<section class="mt-7" aria-labelledby="seasonal">
 			<h2 id="seasonal" class="tight text-[17px] font-bold text-ink-2">Closed for the season</h2>
-			<ul class="mt-2 divide-y divide-line rounded-3xl bg-surface/60 ring-1 ring-line">
+			<ul class="mt-2 divide-y divide-line card rounded-3xl opacity-90">
 				{#each seasonal as r (r.cfg.id)}<RoadRow cfg={r.cfg} c={r.c} {stale} />{/each}
 			</ul>
 		</section>
 	{/if}
+
+	<MountainSections {snap} {stale} />
 
 	{#if myCams.length}
 		<section class="mt-7" aria-labelledby="my-cams">
@@ -202,6 +274,9 @@
 	{/if}
 
 	<p class="mt-8 text-[13px] leading-[19px] text-ink-3">
-		From UDOT Traffic and UDOT Ogden Valley. "No UDOT report" never means open. Tap a status to see why.
+		Roads from UDOT Traffic and UDOT Ogden Valley; snow from NRCS SNOTEL; weather from NWS. Updated {timeAgo(
+			snap.generatedAt,
+			clockStore.now
+		)}. "No UDOT report" never means open.
 	</p>
 {/if}

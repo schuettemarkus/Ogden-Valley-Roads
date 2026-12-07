@@ -287,7 +287,7 @@
 					l.key
 				]
 					? 'border-ink bg-ink text-bg'
-					: 'border-line bg-surface text-ink-2'}"
+					: 'chip border-transparent text-ink-2'}"
 				aria-pressed={visible[l.key]}
 				onclick={() => (visible[l.key] = !visible[l.key])}
 			>
@@ -297,7 +297,7 @@
 	</div>
 
 	<button
-		class="absolute right-3 bottom-[max(1.5rem,env(safe-area-inset-bottom))] flex h-12 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[15px] font-semibold shadow-[var(--shadow)]"
+		class="absolute right-3 bottom-[max(1.5rem,env(safe-area-inset-bottom))] flex h-12 items-center gap-2 glass rounded-full px-4 text-[15px] font-semibold shadow-[var(--shadow-lg)]"
 		onclick={locate}
 	>
 		<svg
@@ -321,7 +321,7 @@
 		</p>{/if}
 
 	<details
-		class="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-3 rounded-2xl border border-line bg-surface px-4 py-2 text-[13px] shadow-[var(--shadow)]"
+		class="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-3 glass rounded-2xl px-4 py-2 text-[13px] shadow-[var(--shadow-lg)]"
 	>
 		<summary class="cursor-pointer py-1 font-semibold">Legend</summary>
 		<ul class="mt-2 space-y-1.5 pb-1">

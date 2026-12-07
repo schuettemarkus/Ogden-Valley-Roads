@@ -190,7 +190,7 @@ export const NWS_POINTS: { key: string; name: string; lat: number; lon: number }
 	{ key: 'nordic-valley', name: 'Nordic Valley', lat: 41.3108, lon: -111.8595 }
 ];
 
-/** NRCS SNOTEL stations around the valley (confirmed in the AWDB station list 2026-12-07). */
+/** NRCS SNOTEL stations (confirmed in the AWDB station list 2026-12-07): the valley plus the nearest station to each Utah ski area. */
 export const SNOTEL_STATIONS: {
 	triplet: string;
 	name: string;
@@ -202,5 +202,41 @@ export const SNOTEL_STATIONS: {
 	{ triplet: '332:UT:SNTL', name: 'Ben Lomond Peak', elevationFt: 7690, lat: 41.37603, lon: -111.94405 },
 	{ triplet: '582:UT:SNTL', name: 'Little Bear', elevationFt: 6540, lat: 41.40562, lon: -111.82607 },
 	{ triplet: '634:UT:SNTL', name: 'Monte Cristo', elevationFt: 8930, lat: 41.46547, lon: -111.49688 },
-	{ triplet: '533:UT:SNTL', name: 'Horse Ridge', elevationFt: 8210, lat: 41.31372, lon: -111.44624 }
+	{ triplet: '533:UT:SNTL', name: 'Horse Ridge', elevationFt: 8210, lat: 41.31372, lon: -111.44624 },
+	{ triplet: '333:UT:SNTL', name: 'Ben Lomond Trail', elevationFt: 5970, lat: 41.38291, lon: -111.92103 },
+	{ triplet: '1308:UT:SNTL', name: 'Atwater', elevationFt: 8750, lat: 40.59124, lon: -111.63775 },
+	{ triplet: '766:UT:SNTL', name: 'Snowbird', elevationFt: 9170, lat: 40.56914, lon: -111.65852 },
+	{ triplet: '366:UT:SNTL', name: 'Brighton', elevationFt: 8790, lat: 40.59936, lon: -111.58167 },
+	{ triplet: '814:UT:SNTL', name: 'Thaynes Canyon', elevationFt: 9260, lat: 40.6235, lon: -111.53322 },
+	{ triplet: '684:UT:SNTL', name: 'Parleys Summit', elevationFt: 7590, lat: 40.76184, lon: -111.62917 },
+	{ triplet: '1115:UT:SNTL', name: 'Klondike Narrows', elevationFt: 7280, lat: 41.96769, lon: -111.59713 },
+	{ triplet: '823:UT:SNTL', name: 'Tony Grove Lake', elevationFt: 8450, lat: 41.89833, lon: -111.62957 },
+	{ triplet: '820:UT:SNTL', name: 'Timpanogos Divide', elevationFt: 8180, lat: 40.42817, lon: -111.61633 },
+	{ triplet: '1154:UT:SNTL', name: 'Brian Head', elevationFt: 10040, lat: 37.67994, lon: -112.85674 },
+	{ triplet: '339:UT:SNTL', name: 'Big Flat', elevationFt: 10320, lat: 38.30183, lon: -112.35672 }
+];
+
+/** Valley / backcountry stations shown in the Ogden-area snowpack list. */
+export const VALLEY_SNOTEL = ['1300:UT:SNTL', '332:UT:SNTL', '582:UT:SNTL', '634:UT:SNTL', '533:UT:SNTL'];
+
+/**
+ * Utah ski areas → nearest SNOTEL station (straight-line distance computed
+ * 2026-12-07 from approximate base-area coordinates). Snowbasin is omitted:
+ * no station within 15 km.
+ */
+export const UTAH_RESORT_SNOW: { resort: string; region: string; triplet: string; km: number }[] = [
+	{ resort: 'Powder Mountain', region: 'Ogden Valley', triplet: '1300:UT:SNTL', km: 1.3 },
+	{ resort: 'Nordic Valley', region: 'Ogden Valley', triplet: '333:UT:SNTL', km: 9.5 },
+	{ resort: 'Alta', region: 'Little Cottonwood', triplet: '1308:UT:SNTL', km: 0.3 },
+	{ resort: 'Snowbird', region: 'Little Cottonwood', triplet: '766:UT:SNTL', km: 1.3 },
+	{ resort: 'Brighton', region: 'Big Cottonwood', triplet: '366:UT:SNTL', km: 0.2 },
+	{ resort: 'Solitude', region: 'Big Cottonwood', triplet: '366:UT:SNTL', km: 2.4 },
+	{ resort: 'Park City', region: 'Park City', triplet: '814:UT:SNTL', km: 3.8 },
+	{ resort: 'Deer Valley', region: 'Park City', triplet: '814:UT:SNTL', km: 4.9 },
+	{ resort: 'Woodward Park City', region: 'Park City', triplet: '684:UT:SNTL', km: 5.0 },
+	{ resort: 'Sundance', region: 'Provo Canyon', triplet: '820:UT:SNTL', km: 5.1 },
+	{ resort: 'Beaver Mountain', region: 'Logan Canyon', triplet: '1115:UT:SNTL', km: 4.4 },
+	{ resort: 'Cherry Peak', region: 'Cache Valley', triplet: '823:UT:SNTL', km: 10.9 },
+	{ resort: 'Brian Head', region: 'Southern Utah', triplet: '1154:UT:SNTL', km: 2.5 },
+	{ resort: 'Eagle Point', region: 'Southern Utah', triplet: '339:UT:SNTL', km: 3.1 }
 ];

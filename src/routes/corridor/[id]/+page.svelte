@@ -99,7 +99,7 @@
 
 	<div class="mt-6 grid gap-4 lg:grid-cols-2">
 		<!-- Conditions -->
-		<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)]">
+		<section class="rounded-3xl card p-5">
 			<h2 class="tight text-[19px] font-bold text-ink">Road conditions</h2>
 			{#if c.condition}
 				<dl class="mt-3 grid grid-cols-3 gap-3">
@@ -147,7 +147,7 @@
 		</section>
 
 		<!-- Events -->
-		<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)]">
+		<section class="rounded-3xl card p-5">
 			<h2 class="tight text-[19px] font-bold text-ink">Active UDOT events</h2>
 			{#if events.length === 0}
 				<p class="mt-3 text-ink-2">No active closures, incidents or roadwork reported by UDOT.</p>
@@ -178,7 +178,7 @@
 		</section>
 
 		{#if notices.length}
-			<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)]">
+			<section class="rounded-3xl card p-5">
 				<h2 class="tight text-[19px] font-bold text-ink">UDOT Ogden Valley notices</h2>
 				<ul class="mt-3 space-y-3">
 					{#each notices as n (n.id)}
@@ -196,7 +196,7 @@
 		{/if}
 
 		{#if signs.length}
-			<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)]">
+			<section class="rounded-3xl card p-5">
 				<h2 class="tight text-[19px] font-bold text-ink">Overhead signs</h2>
 				<ul class="mt-3 space-y-3">
 					{#each signs as s (s.id)}
@@ -217,7 +217,7 @@
 		{/if}
 
 		{#if cams.length}
-			<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)] lg:col-span-2">
+			<section class="rounded-3xl card p-5 lg:col-span-2">
 				<h2 class="tight text-[19px] font-bold text-ink">Cameras</h2>
 				<div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each cams as cam (cam.id)}<CameraTile {cam} />{/each}
@@ -226,7 +226,7 @@
 		{/if}
 
 		{#if outlook.length}
-			<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)]">
+			<section class="rounded-3xl card p-5">
 				<h2 class="tight text-[19px] font-bold text-ink">UDOT driving outlook</h2>
 				{#each outlook as o (o.id)}
 					<ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[14px]">
@@ -248,7 +248,7 @@
 		{/if}
 
 		{#if nws?.forecast}
-			<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)]">
+			<section class="rounded-3xl card p-5">
 				<h2 class="tight text-[19px] font-bold text-ink">Forecast · {nws.name}</h2>
 				{#each nws.alerts as a (a.id)}
 					<p
@@ -275,7 +275,7 @@
 		{/if}
 
 		<!-- Sources -->
-		<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)] lg:col-span-2">
+		<section class="rounded-3xl card p-5 lg:col-span-2">
 			<h2 class="tight text-[19px] font-bold text-ink">Why this status</h2>
 			{#if c.sources.length === 0}
 				<p class="mt-3 text-ink-2">No source reported anything that sets this road's status.</p>

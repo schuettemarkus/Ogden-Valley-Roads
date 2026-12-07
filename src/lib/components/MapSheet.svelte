@@ -28,7 +28,7 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && onclose()} />
 
 <div
-	class="absolute inset-x-0 bottom-0 z-10 max-h-[70%] overflow-y-auto rounded-t-3xl border-t border-line bg-surface p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] shadow-[0_-8px_32px_rgb(0_0_0/0.18)] lg:inset-x-auto lg:right-4 lg:bottom-4 lg:w-96 lg:rounded-3xl lg:border"
+	class="absolute inset-x-0 bottom-0 z-10 max-h-[70%] overflow-y-auto rounded-t-3xl glass p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] shadow-[0_-8px_32px_rgb(0_0_0/0.18)] lg:inset-x-auto lg:right-4 lg:bottom-4 lg:w-96 lg:rounded-3xl lg:border"
 	role="dialog"
 	aria-label="Details"
 >

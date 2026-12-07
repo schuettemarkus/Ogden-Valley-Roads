@@ -59,6 +59,31 @@
 			</StatusInfo>
 		</div>
 		<p class="mt-0.5 line-clamp-2 text-[14px] leading-[20px] text-ink-2">{c.reason}</p>
+		{#if c.status === 'DELAYS'}
+			{#if c.delayNote}
+				<p
+					class="mt-1.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[14px] font-bold"
+					style="background:var(--delays-bg);color:var(--delays)"
+				>
+					<svg
+						viewBox="0 0 24 24"
+						class="size-4"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.4"
+						stroke-linecap="round"
+						aria-hidden="true"
+					>
+						<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2" />
+					</svg>
+					UDOT: {c.delayNote}
+				</p>
+			{:else}
+				<p class="mt-1 text-[13px] font-semibold" style="color:var(--delays)">
+					UDOT hasn't published a delay estimate
+				</p>
+			{/if}
+		{/if}
 		{#if c.status === 'UNKNOWN' && station}
 			<p class="mt-1 text-[13px] leading-[18px] text-ink-2">
 				UDOT weather station: {station.airTemp !== null
