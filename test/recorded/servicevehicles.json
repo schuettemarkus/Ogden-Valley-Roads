@@ -1,0 +1,25 @@
+{
+ "capturedAt": "2026-12-07T19:11:41.486Z",
+ "endpoint": "/api/v2/get/servicevehicles",
+ "data": [
+  {
+   "Id": 267055,
+   "Owner": "UDOT",
+   "Bearing": "341",
+   "Latitude": 40.651944,
+   "Longitude": -109.489787,
+   "LastUpdated": 1796670306,
+   "EncodedPolyline": "kebwFhng{SgSzF"
+  },
+  {
+   "Id": 267056,
+   "Owner": "UDOT",
+   "Bearing": "110",
+   "Latitude": 39.542948,
+   "Longitude": -110.740399,
+   "LastUpdated": 1796670559,
+   "EncodedPolyline": "gsrpFp_gcTxkGa`J"
+  }
+ ],
+ "note": "Name (vehicle VIN) removed"
+}

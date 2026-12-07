@@ -1,0 +1,5726 @@
+{
+ "capturedAt": "2026-12-07T19:11:41.486Z",
+ "endpoint": "/api/v2/get/cameras",
+ "note": "trimmed to records within 0.15° of the valley box",
+ "data": [
+  {
+   "Id": 171464,
+   "Source": "ADX",
+   "SourceId": "3396",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.06744,
+   "Longitude": -111.9503,
+   "Location": "Fairfield Rd / 850 E @ Wasatch Dr / 425 N, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 171464,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/171464",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 172357,
+   "Source": "ADX",
+   "SourceId": "2802",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 40.99875,
+   "Longitude": -111.92023,
+   "Location": "I-15 NB @ Shepard Ln / MP 325.43, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 172357,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/172357",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 172468,
+   "Source": "ADX",
+   "SourceId": "2454",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.18352,
+   "Longitude": -112.01265,
+   "Location": "I-15 NB @ 4400 S / MP 340.1, RDL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 172468,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/172468",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 172471,
+   "Source": "ADX",
+   "SourceId": "2817",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.00663,
+   "Longitude": -111.93194,
+   "Location": "I-15 NB @ 1800 S / MP 326.23, KAY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 172471,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/172471",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 174192,
+   "Source": "ADX",
+   "SourceId": "4750",
+   "Roadway": "SR-126",
+   "Direction": "Northbound",
+   "Latitude": 41.11101,
+   "Longitude": -112.02314,
+   "Location": "SR-126 / State St @ 200 S, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 174192,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/174192",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177132,
+   "Source": "ADX",
+   "SourceId": "3538",
+   "Roadway": "US 89",
+   "Direction": "Eastbound",
+   "Latitude": 41.42231,
+   "Longitude": -112.03603,
+   "Location": "Main St / US-89 @ 750 N / SR-315, WIL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177132,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177132",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177134,
+   "Source": "ADX",
+   "SourceId": "4202",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.63375,
+   "Longitude": -111.83278,
+   "Location": "Main St / SR-101 @ 800 E / SR-165, HYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177134,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177134",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177135,
+   "Source": "ADX",
+   "SourceId": "2450",
+   "Roadway": "SR 204",
+   "Direction": "Unknown",
+   "Latitude": 41.24417,
+   "Longitude": -111.97832,
+   "Location": "Wall Ave / SR-204 @ 12th St / SR-39, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177135,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177135",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177165,
+   "Source": "ADX",
+   "SourceId": "4257",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.60226,
+   "Longitude": -111.97917,
+   "Location": "US-89/91 @ Milepost 13.93, WVL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177165,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177165",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177182,
+   "Source": "ADX",
+   "SourceId": "4749",
+   "Roadway": "SR-204",
+   "Direction": "Southbound",
+   "Latitude": 41.23701,
+   "Longitude": -111.97873,
+   "Location": "SR-204 / Wall Ave @ 17th St, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177182,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177182",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177200,
+   "Source": "ADX",
+   "SourceId": "4737",
+   "Roadway": "SR-97",
+   "Direction": "Northbound",
+   "Latitude": 41.159162,
+   "Longitude": -112.020325,
+   "Location": "5600 S / Wardleigh Rd @ Missile Way, ROY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177200,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177200",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177237,
+   "Source": "ADX",
+   "SourceId": "4751",
+   "Roadway": "SR-13",
+   "Direction": "Northbound",
+   "Latitude": 41.51291,
+   "Longitude": -112.01562,
+   "Location": "Main St / SR-13 @ 100 N, BRC",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177237,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177237",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177269,
+   "Source": "ADX",
+   "SourceId": "2805",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.10798,
+   "Longitude": -111.90922,
+   "Location": "US-89 @ 3000 N / SR-193, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177269,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177269",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177270,
+   "Source": "ADX",
+   "SourceId": "3126",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.38815,
+   "Longitude": -112.04105,
+   "Location": "I-15 NB @ 1200 S / MP 355.15, WIL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177270,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177270",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177279,
+   "Source": "ADX",
+   "SourceId": "4496",
+   "Roadway": "SR 193",
+   "Direction": "Eastbound",
+   "Latitude": 41.10735,
+   "Longitude": -112.11243,
+   "Location": "SR-193 @ 4500 W / SR-110, WPT",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177279,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177279",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177296,
+   "Source": "ADX",
+   "SourceId": "2644",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.40512,
+   "Longitude": -112.04756,
+   "Location": "I-15 NB @ 200 S / MP 356.35, WIL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177296,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177296",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177306,
+   "Source": "ADX",
+   "SourceId": "3157",
+   "Roadway": "SR 193",
+   "Direction": "Unknown",
+   "Latitude": 41.11076,
+   "Longitude": -112.06455,
+   "Location": "205 S / SR-193 @ 2000 W / SR-108, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177306,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177306",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177312,
+   "Source": "ADX",
+   "SourceId": "4762",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.13585,
+   "Longitude": -112.02578,
+   "Location": "I-15 SB @ MP 336.97, SUN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177312,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177312",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177324,
+   "Source": "ADX",
+   "SourceId": "2693",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 40.97687,
+   "Longitude": -111.89707,
+   "Location": "Legacy Pkwy / SR-67 NB @ 200 S / MP 11.4, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177324,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177324",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177334,
+   "Source": "ADX",
+   "SourceId": "3984",
+   "Roadway": "I-80",
+   "Direction": "Eastbound",
+   "Latitude": 41.01025,
+   "Longitude": -111.37445,
+   "Location": "I-80 RWIS EB @ Echo Canyon / MP 171.7, SU",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177334,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177334",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177343,
+   "Source": "ADX",
+   "SourceId": "2698",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.21772,
+   "Longitude": -112.00242,
+   "Location": "I-15 NB @ 2650 S / 24th St Exit / MP 342.9, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177343,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177343",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177349,
+   "Source": "ADX",
+   "SourceId": "2924",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.19522,
+   "Longitude": -111.11397,
+   "Location": "I-80 RWIS @ Wahsatch Hill / MP 191.2, SU",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177349,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177349",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177351,
+   "Source": "ADX",
+   "SourceId": "3128",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.34242,
+   "Longitude": -112.03665,
+   "Location": "I-15 NB @ SR-126 / MP 351.9, BE",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177351,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177351",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177364,
+   "Source": "ADX",
+   "SourceId": "4634",
+   "Roadway": "SR-109",
+   "Direction": "Westbound",
+   "Latitude": 41.0602,
+   "Longitude": -111.95747,
+   "Location": "Gentile St / SR-109 @ Fort Ln, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177364,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177364",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177374,
+   "Source": "ADX",
+   "SourceId": "4758",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.145751,
+   "Longitude": -112.023798,
+   "Location": "I-15 NB @ MP 337.66, SUN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177374,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177374",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177376,
+   "Source": "ADX",
+   "SourceId": "4241",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.10228,
+   "Longitude": -112.09051,
+   "Location": "West Davis Hwy / SR-177 NB @ 800 S / MP 14.84, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177376,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177376",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177379,
+   "Source": "ADX",
+   "SourceId": "4222",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.02915,
+   "Longitude": -111.9834,
+   "Location": "West Davis Hwy / SR-177 NB @ 400 S / MP 7.17, KAY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177379,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177379",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177383,
+   "Source": "ADX",
+   "SourceId": "4581",
+   "Roadway": "I-84",
+   "Direction": "Eastbound",
+   "Latitude": 41.136524,
+   "Longitude": -111.935612,
+   "Location": "I-84 / Weber Canyon EB @ MP 86.68, SWE",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177383,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177383",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177384,
+   "Source": "ADX",
+   "SourceId": "4677",
+   "Roadway": "I-84",
+   "Direction": "Eastbound",
+   "Latitude": 41.046282,
+   "Longitude": -111.675197,
+   "Location": "I-84 Off-ramp EB @ 300 N / SR-66 / MP 103.5, MGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177384,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177384",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177390,
+   "Source": "ADX",
+   "SourceId": "3125",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.36778,
+   "Longitude": -112.04228,
+   "Location": "I-15 NB @ 7850 S / MP 353.73, BE",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177390,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177390",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177392,
+   "Source": "ADX",
+   "SourceId": "4709",
+   "Roadway": "SR-97",
+   "Direction": "Eastbound",
+   "Latitude": 41.161546,
+   "Longitude": -112.054721,
+   "Location": "5600 S / SR-97 @ MP 3.59 / 3100 W, ROY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177392,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177392",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177394,
+   "Source": "ADX",
+   "SourceId": "2872",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.05634,
+   "Longitude": -111.96043,
+   "Location": "I-15 NB @ Layton Pkwy / SR-126 / MP 330.12, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177394,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177394",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177405,
+   "Source": "ADX",
+   "SourceId": "4240",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.09732,
+   "Longitude": -112.08529,
+   "Location": "West Davis Hwy / SR-177 NB @ 1150 S / MP 14.42, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177405,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177405",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177409,
+   "Source": "ADX",
+   "SourceId": "3664",
+   "Roadway": "SR 39",
+   "Direction": "Northbound",
+   "Latitude": 41.2446,
+   "Longitude": -111.9947,
+   "Location": "12th St / SR-39 @ Depot Dr / 700 W, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177409,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177409",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177411,
+   "Source": "ADX",
+   "SourceId": "4247",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 40.94536,
+   "Longitude": -111.89298,
+   "Location": "Legacy Pkwy / SR-67 SB @ 1900 N / MP 9.16, CVL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177411,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177411",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177414,
+   "Source": "ADX",
+   "SourceId": "4448",
+   "Roadway": "Gentile St",
+   "Direction": "Eastbound",
+   "Latitude": 41.06025,
+   "Longitude": -112.01695,
+   "Location": "Gentile St @ 2700 W, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177414,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177414",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177456,
+   "Source": "ADX",
+   "SourceId": "4262",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.71233,
+   "Longitude": -111.83915,
+   "Location": "US-89/91 @ 100 W, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177456,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177456",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177462,
+   "Source": "ADX",
+   "SourceId": "3124",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.35402,
+   "Longitude": -112.0412,
+   "Location": "I-15 NB @ 8650 S / MP 352.8, BE",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177462,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177462",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177474,
+   "Source": "ADX",
+   "SourceId": "3743",
+   "Roadway": "I-84",
+   "Direction": "Westbound",
+   "Latitude": 41.06137,
+   "Longitude": -111.57347,
+   "Location": "I-84 WB @ Milepost 109.39, MN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177474,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177474",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177479,
+   "Source": "ADX",
+   "SourceId": "4234",
+   "Roadway": "Unknown",
+   "Direction": "Westbound",
+   "Latitude": 41.06919,
+   "Longitude": -112.06444,
+   "Location": "West Davis Hwy / SR-177 WB @ 2000 W / MP 12.11, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177479,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177479",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177488,
+   "Source": "ADX",
+   "SourceId": "2474",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.19261,
+   "Longitude": -111.97916,
+   "Location": "Riverdale Rd / SR-26 @ Wall Ave / 40th St / SR-204, RDL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177488,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177488",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177514,
+   "Source": "ADX",
+   "SourceId": "2705",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.22112,
+   "Longitude": -112.00922,
+   "Location": "I-15 SB @ Milepost 343.4, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177514,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177514",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177517,
+   "Source": "ADX",
+   "SourceId": "4558",
+   "Roadway": "I-84",
+   "Direction": "Eastbound",
+   "Latitude": 41.06641,
+   "Longitude": -111.71195,
+   "Location": "I-84 EB @ Stoddard Ln / MP 101.11, MN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177517,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177517",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177522,
+   "Source": "ADX",
+   "SourceId": "4255",
+   "Roadway": "US 89",
+   "Direction": "Westbound",
+   "Latitude": 41.49705,
+   "Longitude": -111.95611,
+   "Location": "US-89/91 @ 100 S / MP 5.61, MTU",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177522,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177522",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177527,
+   "Source": "ADX",
+   "SourceId": "4248",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 40.95478,
+   "Longitude": -111.8925,
+   "Location": "Legacy Pkwy / SR-67 NB @ 1600 S / MP 9.73, FRM (Upper)",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177527,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177527",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177528,
+   "Source": "ADX",
+   "SourceId": "4259",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.60296,
+   "Longitude": -111.95694,
+   "Location": "US-89/91 @ Milepost 15.17, WVL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177528,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177528",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177529,
+   "Source": "ADX",
+   "SourceId": "2806",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.09194,
+   "Longitude": -111.91016,
+   "Location": "US-89 @ Antelope Dr, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177529,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177529",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177537,
+   "Source": "ADX",
+   "SourceId": "4220",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.01813,
+   "Longitude": -111.97065,
+   "Location": "West Davis Hwy / SR-177 NB @ 1000 S / MP 6.18, KAY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177537,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177537",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177548,
+   "Source": "ADX",
+   "SourceId": "2816",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.01998,
+   "Longitude": -111.94211,
+   "Location": "I-15 NB @ 900 S / MP 327.34, KAY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177548,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177548",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177557,
+   "Source": "ADX",
+   "SourceId": "4712",
+   "Roadway": "SR-97",
+   "Direction": "Eastbound",
+   "Latitude": 41.16155,
+   "Longitude": -112.0342,
+   "Location": "5600 S / SR-97 @ MP 4.66 / 2200 W, ROY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177557,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177557",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177560,
+   "Source": "ADX",
+   "SourceId": "2809",
+   "Roadway": "US 89",
+   "Direction": "Eastbound",
+   "Latitude": 41.13566,
+   "Longitude": -111.91329,
+   "Location": "US-89 @ I-84 EB Exit Ramp, SWE",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177560,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177560",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177581,
+   "Source": "ADX",
+   "SourceId": "4505",
+   "Roadway": "US 89",
+   "Direction": "Northbound",
+   "Latitude": 41.04199,
+   "Longitude": -111.90961,
+   "Location": "US-89 @ 400 N, FRU",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177581,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177581",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177583,
+   "Source": "ADX",
+   "SourceId": "2708",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.3072,
+   "Longitude": -112.02553,
+   "Location": "I-15 NB @ 2700 N / SR-134 / MP 349.42, FRW",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177583,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177583",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177584,
+   "Source": "ADX",
+   "SourceId": "2697",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.1965,
+   "Longitude": -111.99995,
+   "Location": "I-15 SB @ River Valley Dr / 3650 S / MP 341.2, RDL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177584,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177584",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177586,
+   "Source": "ADX",
+   "SourceId": "2706",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.23666,
+   "Longitude": -112.0137,
+   "Location": "I-15 NB @ 1700 S / River Canal / MP 344.5, WHV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177586,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177586",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177587,
+   "Source": "ADX",
+   "SourceId": "2851",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.11357,
+   "Longitude": -112.01354,
+   "Location": "I-15 SB @ Center St / MP 334.93, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177587,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177587",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177589,
+   "Source": "ADX",
+   "SourceId": "2894",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.06357,
+   "Longitude": -111.96661,
+   "Location": "I-15 NB @ Church St / MP 330.75, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177589,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177589",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177590,
+   "Source": "ADX",
+   "SourceId": "2695",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.21294,
+   "Longitude": -111.99902,
+   "Location": "I-15 NB @ 29th St / MP 342.5, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177590,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177590",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177618,
+   "Source": "ADX",
+   "SourceId": "2703",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 41.2282,
+   "Longitude": -112.01274,
+   "Location": "I-15 SB @ 21st St / SR-104 / MP 343.86, WHV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177618,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177618",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177630,
+   "Source": "ADX",
+   "SourceId": "4555",
+   "Roadway": "I-84",
+   "Direction": "Eastbound",
+   "Latitude": 41.09251,
+   "Longitude": -111.73802,
+   "Location": "I-84 EB @ Milepost 98.85, MN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177630,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177630",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177641,
+   "Source": "ADX",
+   "SourceId": "4230",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 41.05677,
+   "Longitude": -112.03698,
+   "Location": "West Davis Hwy / SR-177 SB @ 3900 S / MP 10.66, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177641,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177641",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177667,
+   "Source": "ADX",
+   "SourceId": "4235",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.07074,
+   "Longitude": -112.06807,
+   "Location": "West Davis Hwy / SR-177 NB @ 3000 S / MP 12.35, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177667,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177667",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177673,
+   "Source": "ADX",
+   "SourceId": "4264",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.67814,
+   "Longitude": -111.88012,
+   "Location": "US-89/91 @ 3200 S / 2000 W, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177673,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177673",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177676,
+   "Source": "ADX",
+   "SourceId": "4237",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.08311,
+   "Longitude": -112.07597,
+   "Location": "West Davis Hwy / SR-177 NB @ 2150 S / MP 13.31, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177676,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177676",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177677,
+   "Source": "ADX",
+   "SourceId": "4261",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.69749,
+   "Longitude": -111.86002,
+   "Location": "US-89/91 @ 1000 W / SR-252, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177677,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177677",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177694,
+   "Source": "ADX",
+   "SourceId": "4229",
+   "Roadway": "Unknown",
+   "Direction": "Westbound",
+   "Latitude": 41.05447,
+   "Longitude": -112.02791,
+   "Location": "West Davis Hwy / SR-177 WB @ 3300 W / MP 10.15, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177694,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177694",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177698,
+   "Source": "ADX",
+   "SourceId": "3698",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.28159,
+   "Longitude": -111.98566,
+   "Location": "US-89 @ W Harrisville Rd / Independence Blvd, HRV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177698,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177698",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177735,
+   "Source": "ADX",
+   "SourceId": "3475",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.05424,
+   "Longitude": -111.96756,
+   "Location": "Layton Pkwy @ 100 W, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177735,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177735",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177743,
+   "Source": "ADX",
+   "SourceId": "4253",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.622199,
+   "Longitude": -111.928763,
+   "Location": "US-89/91 @ 760 S / MP 17.43, WVL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177743,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177743",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177755,
+   "Source": "ADX",
+   "SourceId": "4250",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 40.98485,
+   "Longitude": -111.90093,
+   "Location": "Legacy Pkwy / SR-67 SB @ 250 N / US-89 / MP 12.1, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177755,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177755",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177793,
+   "Source": "ADX",
+   "SourceId": "4423",
+   "Roadway": "SR 107",
+   "Direction": "Northbound",
+   "Latitude": 41.11821,
+   "Longitude": -112.06438,
+   "Location": "2000 W / Midland Dr / SR-108 @ 300 N / SR-107, WPT",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177793,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177793",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177810,
+   "Source": "ADX",
+   "SourceId": "3351",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.07685,
+   "Longitude": -111.97989,
+   "Location": "I-15 SB @ Hill Field Rd / 1150 N / SR-232 / MP 331.86, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177810,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177810",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177820,
+   "Source": "ADX",
+   "SourceId": "4752",
+   "Roadway": "US-89",
+   "Direction": "Northbound",
+   "Latitude": 41.614062,
+   "Longitude": -111.935384,
+   "Location": "US-89 / 91 @ 950 S / MP 16.8, WVL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177820,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177820",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177821,
+   "Source": "ADX",
+   "SourceId": "2891",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.06022,
+   "Longitude": -111.97552,
+   "Location": "Gentile St @ Flint St, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177821,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177821",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177851,
+   "Source": "ADX",
+   "SourceId": "2764",
+   "Roadway": "SR 37",
+   "Direction": "Northbound",
+   "Latitude": 41.13986,
+   "Longitude": -112.06447,
+   "Location": "1800 N / SR-37 @ 2000 W / Midland Dr / SR-108, CTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177851,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177851",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177859,
+   "Source": "ADX",
+   "SourceId": "2700",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 41.25755,
+   "Longitude": -112.02303,
+   "Location": "I-15 SB @ 400 S / MP 345.93, MSV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177859,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177859",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177888,
+   "Source": "ADX",
+   "SourceId": "3413",
+   "Roadway": "US 89",
+   "Direction": "Eastbound",
+   "Latitude": 41.73977,
+   "Longitude": -111.8112,
+   "Location": "US-89 RWIS EB @ USU / 900 E / MP 460.2, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177888,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177888",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177900,
+   "Source": "ADX",
+   "SourceId": "4224",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 41.0348,
+   "Longitude": -111.99438,
+   "Location": "West Davis Hwy / SR-177 SB @ 200 N / MP 7.89, KAY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177900,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177900",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177937,
+   "Source": "ADX",
+   "SourceId": "2696",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.20506,
+   "Longitude": -111.99365,
+   "Location": "I-15 NB @ 31st St / Hinckley Dr / SR-79 / MP 341.93, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177937,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177937",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177945,
+   "Source": "ADX",
+   "SourceId": "4610",
+   "Roadway": "SR 177",
+   "Direction": "Northbound",
+   "Latitude": 40.95944,
+   "Longitude": -111.89403,
+   "Location": "West Davis Hwy / SR-177 NB @ 1300 S / MP 0.0, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177945,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177945",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177966,
+   "Source": "ADX",
+   "SourceId": "4522",
+   "Roadway": "SR 204",
+   "Direction": "Southbound",
+   "Latitude": 41.25179,
+   "Longitude": -111.97807,
+   "Location": "Wall Ave / SR-204 @ 7th Street, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177966,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177966",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177976,
+   "Source": "ADX",
+   "SourceId": "3206",
+   "Roadway": "SR 165",
+   "Direction": "Unknown",
+   "Latitude": 41.57295,
+   "Longitude": -111.83823,
+   "Location": "SR-165 / 200 W @ 8800 S / MP 0.73, PDS",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177976,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177976",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177984,
+   "Source": "ADX",
+   "SourceId": "2499",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.22276,
+   "Longitude": -111.97038,
+   "Location": "Washington Blvd / US-89 @ 24th St / SR-53, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177984,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177984",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 177989,
+   "Source": "ADX",
+   "SourceId": "2800",
+   "Roadway": "I-80",
+   "Direction": "Westbound",
+   "Latitude": 40.999367,
+   "Longitude": -111.392389,
+   "Location": "I-80 WB @ Echo Canyon / MP 170.44, SU",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 177989,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/177989",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178027,
+   "Source": "ADX",
+   "SourceId": "2929",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 41.207,
+   "Longitude": -111.8163,
+   "Location": "SR-167 / Trappers Loop RWIS SB @ SR-226 / Snow Basin Rd / MP 6.92, WB",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178027,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178027",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178045,
+   "Source": "ADX",
+   "SourceId": "4246",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 40.93268,
+   "Longitude": -111.89304,
+   "Location": "Legacy Pkwy / SR-67 NB @ 1275 N / MP 8.3, CVL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178045,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178045",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178049,
+   "Source": "ADX",
+   "SourceId": "2570",
+   "Roadway": "SR 203",
+   "Direction": "Unknown",
+   "Latitude": 41.20989,
+   "Longitude": -111.94851,
+   "Location": "Harrison Blvd / 1200 E / SR-203 @ 30th St / SR-79, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178049,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178049",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178057,
+   "Source": "ADX",
+   "SourceId": "2976",
+   "Roadway": "I-80",
+   "Direction": "Eastbound",
+   "Latitude": 41.14008,
+   "Longitude": -111.15189,
+   "Location": "I-80 EB @ Milepost 186.78, SU",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178057,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178057",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178061,
+   "Source": "ADX",
+   "SourceId": "4249",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 40.96477,
+   "Longitude": -111.89335,
+   "Location": "Legacy Pkwy / SR-67 SB @ Glover Ln / MP 10.5, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178061,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178061",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178067,
+   "Source": "ADX",
+   "SourceId": "4211",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 40.96959,
+   "Longitude": -111.93189,
+   "Location": "West Davis Hwy / SR-177 SB @ 700 S / MP 2.01, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178067,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178067",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178096,
+   "Source": "ADX",
+   "SourceId": "3366",
+   "Roadway": "SR 65",
+   "Direction": "Northbound",
+   "Latitude": 40.95391,
+   "Longitude": -111.54945,
+   "Location": "East Canyon Rd / SR-65 @ MN/SU County Line / MP 21.76, MN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178096,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178096",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178105,
+   "Source": "ADX",
+   "SourceId": "4711",
+   "Roadway": "SR-97",
+   "Direction": "Eastbound",
+   "Latitude": 41.161521,
+   "Longitude": -112.045388,
+   "Location": "5600 S / SR-97 @ MP 4.08 / 2700 W, ROY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178105,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178105",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178167,
+   "Source": "ADX",
+   "SourceId": "4219",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.01291,
+   "Longitude": -111.96572,
+   "Location": "West Davis Hwy / SR-177 NB @ 1400 S / MP 5.74, KAY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178167,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178167",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178169,
+   "Source": "ADX",
+   "SourceId": "4239",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 41.09276,
+   "Longitude": -112.08281,
+   "Location": "West Davis Hwy / SR-177 SB @ 1450 S / MP 14.07, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178169,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178169",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178171,
+   "Source": "ADX",
+   "SourceId": "2873",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.05276,
+   "Longitude": -111.96133,
+   "Location": "I-15 SB @ 550 S / MP 329.9, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178171,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178171",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178183,
+   "Source": "ADX",
+   "SourceId": "2811",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.17876,
+   "Longitude": -112.01769,
+   "Location": "I-15 NB @ 4600 S / MP 339.68, RDL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178183,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178183",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178202,
+   "Source": "ADX",
+   "SourceId": "2702",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.2442,
+   "Longitude": -112.01543,
+   "Location": "I-15 NB @ 12th St / 1200 S / SR-39 / MP 344.96, MSV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178202,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178202",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178208,
+   "Source": "ADX",
+   "SourceId": "2878",
+   "Roadway": "Unknown",
+   "Direction": "Eastbound",
+   "Latitude": 41.13787,
+   "Longitude": -111.88626,
+   "Location": "I-84 / Weber Canyon @ Power Plant / MP 89.25, WB",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178208,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178208",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178213,
+   "Source": "ADX",
+   "SourceId": "2701",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.26815,
+   "Longitude": -112.02668,
+   "Location": "I-15 SB @ 400 N / Pioneer Rd / MP 346.72, MSV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178213,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178213",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178219,
+   "Source": "ADX",
+   "SourceId": "4589",
+   "Roadway": "US 89",
+   "Direction": "Eastbound",
+   "Latitude": 41.743922,
+   "Longitude": -111.796576,
+   "Location": "US-89 @ 1500 E, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178219,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178219",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178237,
+   "Source": "ADX",
+   "SourceId": "2707",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 41.29015,
+   "Longitude": -112.02631,
+   "Location": "I-15 SB @ 1800 N / Harrisville Rd / MP 348.23, FRW",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178237,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178237",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178243,
+   "Source": "ADX",
+   "SourceId": "3681",
+   "Roadway": "SR 13",
+   "Direction": "Southbound",
+   "Latitude": 41.51027,
+   "Longitude": -112.01563,
+   "Location": "Main St / SR-13 @ Forest St, BRC",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178243,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178243",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178250,
+   "Source": "ADX",
+   "SourceId": "4688",
+   "Roadway": "US-91",
+   "Direction": "Westbound",
+   "Latitude": 41.486383,
+   "Longitude": -112.009221,
+   "Location": "US-89/91 / 1100 S @ Michelle Dr / MP 2.26, BRC",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178250,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178250",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178262,
+   "Source": "ADX",
+   "SourceId": "3671",
+   "Roadway": "SR 39",
+   "Direction": "Westbound",
+   "Latitude": 41.4446,
+   "Longitude": -111.5056,
+   "Location": "SR-39 RWIS WB @ Monte Cristo / MP 46.2, RI",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178262,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178262",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178285,
+   "Source": "ADX",
+   "SourceId": "2807",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.06646,
+   "Longitude": -111.9106,
+   "Location": "US-89 @ Oak Hills Dr / SR-109, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178285,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178285",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178301,
+   "Source": "ADX",
+   "SourceId": "4621",
+   "Roadway": "Unknown",
+   "Direction": "Westbound",
+   "Latitude": 41.074349,
+   "Longitude": -111.935951,
+   "Location": "Gordon Ave @ Emerald Ln, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178301,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178301",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178308,
+   "Source": "ADX",
+   "SourceId": "3684",
+   "Roadway": "SR 165",
+   "Direction": "Unknown",
+   "Latitude": 41.6745,
+   "Longitude": -111.83357,
+   "Location": "Main St / SR-165 @ 3200 S, NIB",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178308,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178308",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178351,
+   "Source": "ADX",
+   "SourceId": "4102",
+   "Roadway": "Unknown",
+   "Direction": "Westbound",
+   "Latitude": 41.32069,
+   "Longitude": -111.89926,
+   "Location": "North Ogden Canyon Rd @ Ben Lomond Trailhead, WB",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178351,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178351",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178367,
+   "Source": "ADX",
+   "SourceId": "3741",
+   "Roadway": "I-84",
+   "Direction": "Eastbound",
+   "Latitude": 41.13918,
+   "Longitude": -111.83475,
+   "Location": "I-84 / Weber Canyon WB  @ Milepost 92.02, MN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178367,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178367",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178378,
+   "Source": "ADX",
+   "SourceId": "3582",
+   "Roadway": "I-84",
+   "Direction": "Westbound",
+   "Latitude": 41.13987,
+   "Longitude": -111.84733,
+   "Location": "I-84 / Weber Canyon WB @ Milepost 91.35, MN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178378,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178378",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178385,
+   "Source": "ADX",
+   "SourceId": "4472",
+   "Roadway": "US 89",
+   "Direction": "Northbound",
+   "Latitude": 41.01846,
+   "Longitude": -111.9087,
+   "Location": "US-89 @ Pedestrian Bridge / MP 398.08, FRU",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178385,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178385",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178389,
+   "Source": "ADX",
+   "SourceId": "3692",
+   "Roadway": "SR 108",
+   "Direction": "Unknown",
+   "Latitude": 41.19765,
+   "Longitude": -112.04045,
+   "Location": "Midland Dr / SR-108 @ Hinckley Dr / 3600 S / SR-79, WHV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178389,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178389",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178466,
+   "Source": "ADX",
+   "SourceId": "3184",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.4861,
+   "Longitude": -112.05331,
+   "Location": "I-15 SB @ 1100 S / US-91 / MP 362, BRC",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178466,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178466",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178491,
+   "Source": "ADX",
+   "SourceId": "4251",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 40.95478,
+   "Longitude": -111.8928,
+   "Location": "Legacy Pkwy / SR-67 NB @ 1600 S / MP 9.73, FRM (Lower)",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178491,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178491",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178507,
+   "Source": "ADX",
+   "SourceId": "3667",
+   "Roadway": "SR 235",
+   "Direction": "Unknown",
+   "Latitude": 41.27497,
+   "Longitude": -111.96959,
+   "Location": "Washington Blvd / SR-235 @ Larsen Ln, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178507,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178507",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178518,
+   "Source": "ADX",
+   "SourceId": "3680",
+   "Roadway": "SR 13",
+   "Direction": "Northbound",
+   "Latitude": 41.50593,
+   "Longitude": -112.01601,
+   "Location": "Main St / SR-13 @ 200 S / SR-90, BRC",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178518,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178518",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178522,
+   "Source": "ADX",
+   "SourceId": "4753",
+   "Roadway": "SR-30",
+   "Direction": "Westbound",
+   "Latitude": 41.74636,
+   "Longitude": -111.95308,
+   "Location": "SR-30 RWIS WB @ Cutler Marsh / MP 103.8, CA",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178522,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178522",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178532,
+   "Source": "ADX",
+   "SourceId": "3581",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.52653,
+   "Longitude": -112.06534,
+   "Location": "I-15 SB @ 800 N / MP 364.92, BRC",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178532,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178532",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178543,
+   "Source": "ADX",
+   "SourceId": "3647",
+   "Roadway": "SR 273",
+   "Direction": "Unknown",
+   "Latitude": 41.02182,
+   "Longitude": -111.92477,
+   "Location": "Main St / SR-273 @ Nicholls Rd / 800 S, FRU",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178543,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178543",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178544,
+   "Source": "ADX",
+   "SourceId": "3217",
+   "Roadway": "I-84",
+   "Direction": "Eastbound",
+   "Latitude": 40.97022,
+   "Longitude": -111.43928,
+   "Location": "I-84 EB @ I-80 / Echo Jct / MP 119.6, SU",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178544,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178544",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178547,
+   "Source": "ADX",
+   "SourceId": "3585",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.58227,
+   "Longitude": -112.07223,
+   "Location": "I-15 RWIS NB @ 4000 N / MP 368.83, BE",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178547,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178547",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178550,
+   "Source": "ADX",
+   "SourceId": "4223",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.03323,
+   "Longitude": -111.99081,
+   "Location": "West Davis Hwy / SR-177 NB @ 200 N / MP 7.69, KAY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178550,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178550",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178551,
+   "Source": "ADX",
+   "SourceId": "4232",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.06428,
+   "Longitude": -112.05296,
+   "Location": "West Davis Hwy / SR-177 NB @ 3400 S / MP 11.42, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178551,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178551",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178559,
+   "Source": "ADX",
+   "SourceId": "3717",
+   "Roadway": "I-84",
+   "Direction": "Eastbound",
+   "Latitude": 40.9717,
+   "Longitude": -111.44275,
+   "Location": "I-84 EB @ I-80 / Echo Jct / MP 119.36, SU (Local)",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178559,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178559",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178564,
+   "Source": "ADX",
+   "SourceId": "3913",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.09551,
+   "Longitude": -111.99617,
+   "Location": "I-15 NB @ 1300 S / MP 333.41, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178564,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178564",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178584,
+   "Source": "ADX",
+   "SourceId": "3954",
+   "Roadway": "I-84",
+   "Direction": "Eastbound",
+   "Latitude": 41.11417,
+   "Longitude": -111.76312,
+   "Location": "I-84 EB @ Milepost 96.63, MN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178584,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178584",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178596,
+   "Source": "ADX",
+   "SourceId": "4488",
+   "Roadway": "US 89",
+   "Direction": "Northbound",
+   "Latitude": 41.0834,
+   "Longitude": -111.91069,
+   "Location": "US-89 @ 1600 N, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178596,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178596",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178600,
+   "Source": "ADX",
+   "SourceId": "4491",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.319124,
+   "Longitude": -112.026269,
+   "Location": "I-15 NB @ Milepost 350.3, PLV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178600,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178600",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178619,
+   "Source": "ADX",
+   "SourceId": "4687",
+   "Roadway": "SR-203",
+   "Direction": "Northbound",
+   "Latitude": 41.205884,
+   "Longitude": -111.948495,
+   "Location": "Harrison Blvd / 1200 E / SR-203 @ 32nd St, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178619,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178619",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178620,
+   "Source": "ADX",
+   "SourceId": "3183",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.48544,
+   "Longitude": -112.05271,
+   "Location": "I-15 NB @ 1100 S / US-91 / MP 362, BRC",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178620,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178620",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178635,
+   "Source": "ADX",
+   "SourceId": "3364",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.53495,
+   "Longitude": -112.06551,
+   "Location": "I-15 NB @ Promontory Rd / 900 N / SR-13 / MP 365.57, BRC",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178635,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178635",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178666,
+   "Source": "ADX",
+   "SourceId": "3695",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.15204,
+   "Longitude": -111.9357,
+   "Location": "US-89 @ Skyline Dr, SOG",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178666,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178666",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178685,
+   "Source": "ADX",
+   "SourceId": "4727",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.000201,
+   "Longitude": -111.92177,
+   "Location": "I-15 NB Ramps @ North Station Ln / MP 325.86, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178685,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178685",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178688,
+   "Source": "ADX",
+   "SourceId": "4227",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.04818,
+   "Longitude": -112.01101,
+   "Location": "West Davis Hwy / SR-177 NB @ 800 S / MP 9.18, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178688,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178688",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178695,
+   "Source": "ADX",
+   "SourceId": "4236",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.07752,
+   "Longitude": -112.07102,
+   "Location": "West Davis Hwy / SR-177 NB @ 2500 S / MP 12.85, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178695,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178695",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178696,
+   "Source": "ADX",
+   "SourceId": "4226",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.04391,
+   "Longitude": -112.00331,
+   "Location": "West Davis Hwy / SR-177 NB @ 1100 S / MP 8.68, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178696,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178696",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178697,
+   "Source": "ADX",
+   "SourceId": "4252",
+   "Roadway": "US 89",
+   "Direction": "Southbound",
+   "Latitude": 41.55015,
+   "Longitude": -111.95338,
+   "Location": "US-89/91 @ Sardine Summit / MP 10.05, BE",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178697,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178697",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178706,
+   "Source": "ADX",
+   "SourceId": "4212",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 40.97563,
+   "Longitude": -111.93661,
+   "Location": "West Davis Hwy / SR-177 SB @ 300 S / MP 2.47, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178706,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178706",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178707,
+   "Source": "ADX",
+   "SourceId": "4231",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.0617,
+   "Longitude": -112.04416,
+   "Location": "West Davis Hwy / SR-177 NB @ 3500 S / MP 11.15, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178707,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178707",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178712,
+   "Source": "ADX",
+   "SourceId": "4228",
+   "Roadway": "Unknown",
+   "Direction": "Westbound",
+   "Latitude": 41.05227,
+   "Longitude": -112.01892,
+   "Location": "West Davis Hwy / SR-177 WB @ 2700 W / MP 9.67, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178712,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178712",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178715,
+   "Source": "ADX",
+   "SourceId": "4263",
+   "Roadway": "US 89",
+   "Direction": "Southbound",
+   "Latitude": 41.65333,
+   "Longitude": -111.9057,
+   "Location": "US-89/91 RWIS SB @ Milepost 19.9, WVL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178715,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178715",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178724,
+   "Source": "ADX",
+   "SourceId": "4225",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.03835,
+   "Longitude": -111.99728,
+   "Location": "West Davis Hwy / SR-177 NB @ 1550 S / MP 8.18, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178724,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178724",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178726,
+   "Source": "ADX",
+   "SourceId": "4477",
+   "Roadway": "SR 252",
+   "Direction": "Northbound",
+   "Latitude": 41.73575,
+   "Longitude": -111.85939,
+   "Location": "1000 W / SR-252 @ 200 N / SR-30, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178726,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178726",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178736,
+   "Source": "ADX",
+   "SourceId": "4473",
+   "Roadway": "SR 177",
+   "Direction": "Northbound",
+   "Latitude": 41.10703,
+   "Longitude": -112.09535,
+   "Location": "West Davis Hwy / SR-177 NB @ 450 S / SR-193 / MP 15.57, WPT",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178736,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178736",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178738,
+   "Source": "ADX",
+   "SourceId": "4718",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.161883,
+   "Longitude": -112.022249,
+   "Location": "I-15 NB @ MP 338.28 / 5600 S, ROY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178738,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178738",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178804,
+   "Source": "ADX",
+   "SourceId": "2932",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 41.421,
+   "Longitude": -111.051,
+   "Location": "SR-16 RWIS SB @ Milepost 0.54, RI",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178804,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178804",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178808,
+   "Source": "ADX",
+   "SourceId": "2568",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.24422,
+   "Longitude": -111.96995,
+   "Location": "Washington Blvd / US-89 @ 12th St / SR-39, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178808,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178808",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178810,
+   "Source": "ADX",
+   "SourceId": "2810",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 41.14718,
+   "Longitude": -112.02578,
+   "Location": "I-15 SB @ 2300 N / MP 337.48, SUN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178810,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178810",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178811,
+   "Source": "ADX",
+   "SourceId": "2814",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 40.934907,
+   "Longitude": -111.89171,
+   "Location": "I-15 SB @ 1400 N / MP 320.77, CVL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178811,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178811",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178817,
+   "Source": "ADX",
+   "SourceId": "3122",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.46494,
+   "Longitude": -112.05598,
+   "Location": "I-15 SB @ 2650 S / MP 360.62, PRY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178817,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178817",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178833,
+   "Source": "ADX",
+   "SourceId": "3100",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.63452,
+   "Longitude": -112.09879,
+   "Location": "I-15 NB @ 6900 N / SR-240 / MP 372.83, HYV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178833,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178833",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178852,
+   "Source": "ADX",
+   "SourceId": "4214",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 40.99506,
+   "Longitude": -111.94091,
+   "Location": "West Davis Hwy / SR-177 NB @ 950 N / MP 3.92, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178852,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178852",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178886,
+   "Source": "ADX",
+   "SourceId": "3202",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.17114,
+   "Longitude": -112.0192,
+   "Location": "I-15 NB @ Riverdale Rd / SR-26 / MP 339.15, RDL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178886,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178886",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178895,
+   "Source": "ADX",
+   "SourceId": "4260",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.64504,
+   "Longitude": -111.91418,
+   "Location": "US-89/91 @ Main St / SR-101 / MP 19.18, WVL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178895,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178895",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178920,
+   "Source": "ADX",
+   "SourceId": "4068",
+   "Roadway": "SR 39",
+   "Direction": "Westbound",
+   "Latitude": 41.2479,
+   "Longitude": -111.77576,
+   "Location": "SR-39 RWIS WB @ SR-167 / Trappers Loop / MP 17.53, WB",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178920,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178920",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178933,
+   "Source": "ADX",
+   "SourceId": "2572",
+   "Roadway": "SR 126",
+   "Direction": "Northbound",
+   "Latitude": 41.11381,
+   "Longitude": -112.02569,
+   "Location": "State St / SR-126 @ Center St, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178933,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178933",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178943,
+   "Source": "ADX",
+   "SourceId": "4256",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.57837,
+   "Longitude": -111.97333,
+   "Location": "US-89/91 @ Milepost 12.26, CA",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178943,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178943",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178945,
+   "Source": "ADX",
+   "SourceId": "4461",
+   "Roadway": "US 89",
+   "Direction": "Eastbound",
+   "Latitude": 41.74262,
+   "Longitude": -111.80443,
+   "Location": "US-89 @ 1200 E, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178945,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178945",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178947,
+   "Source": "ADX",
+   "SourceId": "4221",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.02427,
+   "Longitude": -111.97677,
+   "Location": "West Davis Hwy / SR-177 NB @ 600 S / MP 6.72, KAY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178947,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178947",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178948,
+   "Source": "ADX",
+   "SourceId": "4593",
+   "Roadway": "SR 39",
+   "Direction": "Northbound",
+   "Latitude": 41.246758,
+   "Longitude": -112.092758,
+   "Location": "SR-39 / 1150 S @ SR-134 / 4700 W, WB",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178948,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178948",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178954,
+   "Source": "ADX",
+   "SourceId": "2954",
+   "Roadway": "SR 39",
+   "Direction": "Westbound",
+   "Latitude": 41.25368,
+   "Longitude": -111.84164,
+   "Location": "SR-39 / Ogden Canyon @ SR-158 / MP 13.8, EB",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178954,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178954",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 178980,
+   "Source": "ADX",
+   "SourceId": "4670",
+   "Roadway": "SR-13",
+   "Direction": "Northbound",
+   "Latitude": 41.68307,
+   "Longitude": -112.14146,
+   "Location": "5200 W / SR-13 @ 9600 N, ELW",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 178980,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/178980",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179151,
+   "Source": "ADX",
+   "SourceId": "3742",
+   "Roadway": "I-84",
+   "Direction": "Eastbound",
+   "Latitude": 41.05091,
+   "Longitude": -111.61999,
+   "Location": "I-84 EB @ Milepost 106.44, MN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179151,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179151",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179154,
+   "Source": "ADX",
+   "SourceId": "3817",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.06724,
+   "Longitude": -111.97006,
+   "Location": "I-15 NB @ 500 N / MP 331.04, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179154,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179154",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179157,
+   "Source": "ADX",
+   "SourceId": "4019",
+   "Roadway": "I-80",
+   "Direction": "Eastbound",
+   "Latitude": 41.08467,
+   "Longitude": -111.238,
+   "Location": "I-80 EB @ Echo POE / MP 180.7, SU",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179157,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179157",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179160,
+   "Source": "ADX",
+   "SourceId": "3514",
+   "Roadway": "SR 193",
+   "Direction": "Unknown",
+   "Latitude": 41.11027,
+   "Longitude": -112.03249,
+   "Location": "205 S / SR-193 @ Center St, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179160,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179160",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179163,
+   "Source": "ADX",
+   "SourceId": "3556",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.20804,
+   "Longitude": -111.97096,
+   "Location": "Washington Blvd / US-89 @ 31st ST / SR-79, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179163,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179163",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179180,
+   "Source": "ADX",
+   "SourceId": "2443",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.178,
+   "Longitude": -112.00116,
+   "Location": "Riverdale Rd / SR-26 @ 900 W, RDL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179180,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179180",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179181,
+   "Source": "ADX",
+   "SourceId": "2444",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 41.17434,
+   "Longitude": -112.01027,
+   "Location": "I-84 SB @ Riverdale Rd / SR-26 / MP 81.8, RDL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179181,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179181",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179191,
+   "Source": "ADX",
+   "SourceId": "2398",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 41.03768,
+   "Longitude": -111.94884,
+   "Location": "I-15 SB @ 200 N / SR-273 / MP 328.65, KAY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179191,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179191",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179199,
+   "Source": "ADX",
+   "SourceId": "2431",
+   "Roadway": "US 89",
+   "Direction": "Northbound",
+   "Latitude": 41.00102,
+   "Longitude": -111.90746,
+   "Location": "US-89 NB @ Shepard Ln, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179199,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179199",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179206,
+   "Source": "ADX",
+   "SourceId": "3464",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.259341,
+   "Longitude": -111.969423,
+   "Location": "Washington Blvd / Harrisville Rd / US-89 @ 2nd St / Washington Blvd / SR-235, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179206,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179206",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179210,
+   "Source": "ADX",
+   "SourceId": "3299",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.7302,
+   "Longitude": -111.83526,
+   "Location": "Main St / US-89/91 @ 100 S, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179210,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179210",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179219,
+   "Source": "ADX",
+   "SourceId": "3696",
+   "Roadway": "SR 203",
+   "Direction": "Unknown",
+   "Latitude": 41.23069,
+   "Longitude": -111.94782,
+   "Location": "Harrison Blvd / 1200 E / SR-203 @ 20th St, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179219,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179219",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179229,
+   "Source": "ADX",
+   "SourceId": "4023",
+   "Roadway": "US 89",
+   "Direction": "Southbound",
+   "Latitude": 41.39059,
+   "Longitude": -112.03435,
+   "Location": "Main St / US-89 @ Willard / MP 426.55, WIL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179229,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179229",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179234,
+   "Source": "ADX",
+   "SourceId": "4464",
+   "Roadway": "US 89",
+   "Direction": "Northbound",
+   "Latitude": 41.14823,
+   "Longitude": -111.93079,
+   "Location": "US-89 @ 6300 S / 150 E / MP 407.72, UIN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179234,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179234",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179242,
+   "Source": "ADX",
+   "SourceId": "2447",
+   "Roadway": "SR 126",
+   "Direction": "Southbound",
+   "Latitude": 41.16736,
+   "Longitude": -112.02603,
+   "Location": "1900 W / SR-126 @ Riverdale Rd / 5300 S / SR-26, ROY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179242,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179242",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179248,
+   "Source": "ADX",
+   "SourceId": "4097",
+   "Roadway": "SR 193",
+   "Direction": "Unknown",
+   "Latitude": 41.11091,
+   "Longitude": -112.08388,
+   "Location": "205 S / SR-193 @ 3000 W, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179248,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179248",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179250,
+   "Source": "ADX",
+   "SourceId": "2955",
+   "Roadway": "Unknown",
+   "Direction": "Westbound",
+   "Latitude": 41.21246,
+   "Longitude": -111.85196,
+   "Location": "SR-226 @ Snow Basin / MP 0.7, WB",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179250,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179250",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179252,
+   "Source": "ADX",
+   "SourceId": "3465",
+   "Roadway": "SR 203",
+   "Direction": "Unknown",
+   "Latitude": 41.2417,
+   "Longitude": -111.9452,
+   "Location": "Harrison Blvd / SR-203 @ 12th St / Ogden Canyon Rd / SR-39, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179252,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179252",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179254,
+   "Source": "ADX",
+   "SourceId": "2449",
+   "Roadway": "SR 126",
+   "Direction": "Unknown",
+   "Latitude": 41.08917,
+   "Longitude": -112.00106,
+   "Location": "Main St / SR-126 @ Antelope Dr / SR-108, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179254,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179254",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179260,
+   "Source": "ADX",
+   "SourceId": "3478",
+   "Roadway": "SR 37",
+   "Direction": "Unknown",
+   "Latitude": 41.19056,
+   "Longitude": -112.0645,
+   "Location": "4000 S / SR-37 @ 3500 W, WHV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179260,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179260",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179261,
+   "Source": "ADX",
+   "SourceId": "3555",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.21448,
+   "Longitude": -111.97086,
+   "Location": "Washington Blvd / US-89 @ 28th St, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179261,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179261",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179265,
+   "Source": "ADX",
+   "SourceId": "3487",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.21037,
+   "Longitude": -111.97098,
+   "Location": "Washington Blvd / US-89 @ 30th St / SR-79, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179265,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179265",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179266,
+   "Source": "ADX",
+   "SourceId": "3665",
+   "Roadway": "SR 126",
+   "Direction": "Unknown",
+   "Latitude": 41.20523,
+   "Longitude": -112.0256,
+   "Location": "1900 W / SR-126 @ Midland Dr / SR-108, WHV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179266,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179266",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179282,
+   "Source": "ADX",
+   "SourceId": "4217",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.00397,
+   "Longitude": -111.95421,
+   "Location": "West Davis Hwy / SR-177 NB @ 1900 S / MP 4.87, KAY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179282,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179282",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179292,
+   "Source": "ADX",
+   "SourceId": "3007",
+   "Roadway": "Unknown",
+   "Direction": "Westbound",
+   "Latitude": 41.0568,
+   "Longitude": -111.5322,
+   "Location": "I-84 RWIS WB @ Devils Slide / MP 111.74, MN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179292,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179292",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179304,
+   "Source": "ADX",
+   "SourceId": "3697",
+   "Roadway": "SR 79",
+   "Direction": "Unknown",
+   "Latitude": 41.20493,
+   "Longitude": -112.00675,
+   "Location": "Hinckley Dr / 31st St / SR-79 @ Pennsylvania Ave, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179304,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179304",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179311,
+   "Source": "ADX",
+   "SourceId": "3690",
+   "Roadway": "SR 108",
+   "Direction": "Unknown",
+   "Latitude": 41.08899,
+   "Longitude": -112.04516,
+   "Location": "Antelope Dr / 1700 S / SR-108 @ 1000 W, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179311,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179311",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179313,
+   "Source": "ADX",
+   "SourceId": "3691",
+   "Roadway": "SR 126",
+   "Direction": "Unknown",
+   "Latitude": 41.16185,
+   "Longitude": -112.02625,
+   "Location": "1900 W / SR-126 @ 5600 S / SR-97, ROY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179313,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179313",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179323,
+   "Source": "ADX",
+   "SourceId": "3670",
+   "Roadway": "SR 193",
+   "Direction": "Unknown",
+   "Latitude": 41.10109,
+   "Longitude": -111.93896,
+   "Location": "3000 N / SR-193 @ Church St, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179323,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179323",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179327,
+   "Source": "ADX",
+   "SourceId": "3693",
+   "Roadway": "SR 126",
+   "Direction": "Unknown",
+   "Latitude": 41.24478,
+   "Longitude": -112.02516,
+   "Location": "1900 W / SR-126 @ 12th St / SR-39, MSV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179327,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179327",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179355,
+   "Source": "ADX",
+   "SourceId": "3898",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.10859,
+   "Longitude": -112.00833,
+   "Location": "I-15 NB @ 350 S / MP 334.52, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179355,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179355",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179374,
+   "Source": "ADX",
+   "SourceId": "2432",
+   "Roadway": "US 89",
+   "Direction": "Eastbound",
+   "Latitude": 41.01144,
+   "Longitude": -111.9127,
+   "Location": "US-89 @ Main St / SR-106 / SR-273 / MP 397.58, FRU",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179374,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179374",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179378,
+   "Source": "ADX",
+   "SourceId": "3677",
+   "Roadway": "SR 252",
+   "Direction": "Unknown",
+   "Latitude": 41.72799,
+   "Longitude": -111.85972,
+   "Location": "1000 W / SR-252 @ 200 S, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179378,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179378",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179381,
+   "Source": "ADX",
+   "SourceId": "3920",
+   "Roadway": "I-84",
+   "Direction": "Eastbound",
+   "Latitude": 41.14881,
+   "Longitude": -111.96916,
+   "Location": "I-84 EB @ Adams Ave Pkwy / 475 E / MP 84.6, SWE",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179381,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179381",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179386,
+   "Source": "ADX",
+   "SourceId": "3553",
+   "Roadway": "SR 204",
+   "Direction": "Unknown",
+   "Latitude": 41.22087,
+   "Longitude": -111.97903,
+   "Location": "Wall Ave / SR-204 @ 25th St, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179386,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179386",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179388,
+   "Source": "ADX",
+   "SourceId": "3900",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.08151,
+   "Longitude": -111.98324,
+   "Location": "I-15 NB @ 1500 N / MP 332.22, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179388,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179388",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179397,
+   "Source": "ADX",
+   "SourceId": "3483",
+   "Roadway": "SR 108",
+   "Direction": "Northbound",
+   "Latitude": 41.08939,
+   "Longitude": -112.06436,
+   "Location": "Antelope Dr / 1700 S / SR-108 @ 2000 W / SR-108, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179397,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179397",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179400,
+   "Source": "ADX",
+   "SourceId": "3932",
+   "Roadway": "SR 108",
+   "Direction": "Unknown",
+   "Latitude": 41.08939,
+   "Longitude": -112.03542,
+   "Location": "Antelope Dr / 1700 S / SR-108 @ Sand Ridge Pkwy / 500 W, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179400,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179400",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179414,
+   "Source": "ADX",
+   "SourceId": "4216",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 40.99856,
+   "Longitude": -111.94872,
+   "Location": "West Davis Hwy / SR-177 NB @ 2200 S / MP 4.39, KAY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179414,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179414",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179419,
+   "Source": "ADX",
+   "SourceId": "4238",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.08557,
+   "Longitude": -112.07781,
+   "Location": "West Davis Hwy / SR-177 NB @ 1950 S / MP 13.52, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179419,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179419",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179420,
+   "Source": "ADX",
+   "SourceId": "3300",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.73922,
+   "Longitude": -111.83453,
+   "Location": "Main St / US-89/91 @ 400 N / US-89, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179420,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179420",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179429,
+   "Source": "ADX",
+   "SourceId": "4233",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.06667,
+   "Longitude": -112.05956,
+   "Location": "West Davis Hwy / SR-177 NB @ 3200 S / MP 11.81, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179429,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179429",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179438,
+   "Source": "ADX",
+   "SourceId": "4258",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.60513,
+   "Longitude": -111.97333,
+   "Location": "US-89/91 @ Milepost 14.31, WVL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179438,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179438",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179450,
+   "Source": "ADX",
+   "SourceId": "3873",
+   "Roadway": "US 89",
+   "Direction": "Northbound",
+   "Latitude": 40.99149,
+   "Longitude": -111.90232,
+   "Location": "US-89 NB @ Park Ln / SR-225, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179450,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179450",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179452,
+   "Source": "ADX",
+   "SourceId": "3296",
+   "Roadway": "SR 252",
+   "Direction": "Southbound",
+   "Latitude": 41.72065,
+   "Longitude": -111.86017,
+   "Location": "1000 W / SR-252 @ 600 S / Mendon Rd, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179452,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179452",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179455,
+   "Source": "ADX",
+   "SourceId": "3669",
+   "Roadway": "SR 126",
+   "Direction": "Unknown",
+   "Latitude": 41.06031,
+   "Longitude": -111.96607,
+   "Location": "Main St / SR-126 @ Gentile St / SR-109, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179455,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179455",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179461,
+   "Source": "ADX",
+   "SourceId": "4095",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 40.95706,
+   "Longitude": -111.89156,
+   "Location": "I-15 SB @ 1400 S / MP 321.98, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179461,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179461",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179470,
+   "Source": "ADX",
+   "SourceId": "3914",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.10007,
+   "Longitude": -112.00033,
+   "Location": "I-15 NB @ 900 S / MP 333.79, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179470,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179470",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179475,
+   "Source": "ADX",
+   "SourceId": "4254",
+   "Roadway": "US 89",
+   "Direction": "Eastbound",
+   "Latitude": 41.48626,
+   "Longitude": -112.01742,
+   "Location": "1100 S / US-89/91 @ Main St / US-89 / SR-13, BRC",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179475,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179475",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179477,
+   "Source": "ADX",
+   "SourceId": "3298",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.71005,
+   "Longitude": -111.83439,
+   "Location": "Main St / SR-165 @ 100 N PVD / 1200 S LGN, PVD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179477,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179477",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179479,
+   "Source": "ADX",
+   "SourceId": "3947",
+   "Roadway": "SR 39",
+   "Direction": "Westbound",
+   "Latitude": 41.25391,
+   "Longitude": -111.85203,
+   "Location": "SR-39 / Ogden Canyon @ Milepost 13.24, WB",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179479,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179479",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179484,
+   "Source": "ADX",
+   "SourceId": "4218",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.00845,
+   "Longitude": -111.95923,
+   "Location": "West Davis Hwy / SR-177 NB @ Angel St / 1650 S / MP 5.28, KAY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179484,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179484",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179485,
+   "Source": "ADX",
+   "SourceId": "4210",
+   "Roadway": "Unknown",
+   "Direction": "Westbound",
+   "Latitude": 40.96839,
+   "Longitude": -111.92234,
+   "Location": "West Davis Hwy / SR-177 WB @ 1525 W / MP 1.49, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179485,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179485",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179495,
+   "Source": "ADX",
+   "SourceId": "3519",
+   "Roadway": "SR 126",
+   "Direction": "Unknown",
+   "Latitude": 41.15453,
+   "Longitude": -112.02589,
+   "Location": "1900 W / SR-126 @ 6000 S, ROY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179495,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179495",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179512,
+   "Source": "ADX",
+   "SourceId": "4077",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.08875,
+   "Longitude": -111.95024,
+   "Location": "Antelope Dr / 2000 N @ Fairfield Rd / 850 E, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179512,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179512",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179535,
+   "Source": "ADX",
+   "SourceId": "2397",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.07096,
+   "Longitude": -111.97355,
+   "Location": "I-15 NB @ Hill Field Rd / 750 N / SR-232 / MP 331.36, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179535,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179535",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179551,
+   "Source": "ADX",
+   "SourceId": "2498",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.2005,
+   "Longitude": -111.97105,
+   "Location": "Washington Blvd / US-89 @ Riverdale Rd / SR-26, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179551,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179551",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179553,
+   "Source": "ADX",
+   "SourceId": "2442",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.07505,
+   "Longitude": -111.97415,
+   "Location": "Hill Field Rd / SR-232 @ Gordon Ave / 1000 N, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179553,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179553",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179554,
+   "Source": "ADX",
+   "SourceId": "2445",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.20819,
+   "Longitude": -111.97917,
+   "Location": "Wall Ave / SR-204 @ 31st St / SR-79, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179554,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179554",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179556,
+   "Source": "ADX",
+   "SourceId": "2430",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 41.00099,
+   "Longitude": -111.90848,
+   "Location": "US-89 SB @ Shepard Ln, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179556,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179556",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179595,
+   "Source": "ADX",
+   "SourceId": "2475",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.08944,
+   "Longitude": -111.99012,
+   "Location": "I-15 NB @ Antelope Dr / 2000 N / SR-108 / MP 332.87, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179595,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179595",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179599,
+   "Source": "ADX",
+   "SourceId": "3117",
+   "Roadway": "I-80",
+   "Direction": "Eastbound",
+   "Latitude": 41.04699,
+   "Longitude": -111.30161,
+   "Location": "I-80 EB @ Milepost 176.4, SU",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179599,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179599",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179609,
+   "Source": "ADX",
+   "SourceId": "2434",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.02982,
+   "Longitude": -111.90898,
+   "Location": "US-89 @ Green Rd / MP 398.86, FRU",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179609,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179609",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179615,
+   "Source": "ADX",
+   "SourceId": "2495",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.10352,
+   "Longitude": -111.97344,
+   "Location": "Hill Field Rd / SR-232 @ 3000 N / SR-193, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179615,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179615",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179619,
+   "Source": "ADX",
+   "SourceId": "2491",
+   "Roadway": "SR 126",
+   "Direction": "Unknown",
+   "Latitude": 41.198251,
+   "Longitude": -112.026098,
+   "Location": "1900 W / SR-126 @ Hinckley Dr / SR-79, ROY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179619,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179619",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179620,
+   "Source": "ADX",
+   "SourceId": "2496",
+   "Roadway": "SR 26",
+   "Direction": "Unknown",
+   "Latitude": 41.18869,
+   "Longitude": -111.98313,
+   "Location": "Riverdale Rd / SR-26 @ 300 W, RDL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179620,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179620",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179622,
+   "Source": "ADX",
+   "SourceId": "3216",
+   "Roadway": "I-84",
+   "Direction": "Westbound",
+   "Latitude": 41.13858,
+   "Longitude": -111.82744,
+   "Location": "I-84 WB @ SR-167 / MP 92.42, MN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179622,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179622",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179625,
+   "Source": "ADX",
+   "SourceId": "2770",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.30596,
+   "Longitude": -111.96852,
+   "Location": "Washington Blvd / SR-235 @ 2600 N / SR-134, NOG",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179625,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179625",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179626,
+   "Source": "ADX",
+   "SourceId": "3303",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.71751,
+   "Longitude": -111.83527,
+   "Location": "US-89/91 @ Main St / SR-165, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179626,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179626",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179632,
+   "Source": "ADX",
+   "SourceId": "3489",
+   "Roadway": "SR 203",
+   "Direction": "Unknown",
+   "Latitude": 41.17595,
+   "Longitude": -111.94949,
+   "Location": "Harrison Blvd / 1200 E / SR-203 @ 4800 S / Edgewood Dr, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179632,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179632",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179633,
+   "Source": "ADX",
+   "SourceId": "2571",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.22244,
+   "Longitude": -111.94817,
+   "Location": "Harrison Blvd / 1200 E / SR-203 @ 24th St, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179633,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179633",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179634,
+   "Source": "ADX",
+   "SourceId": "3518",
+   "Roadway": "SR 126",
+   "Direction": "Unknown",
+   "Latitude": 41.17634,
+   "Longitude": -112.02582,
+   "Location": "1900 W / SR-126 @ 4800 S, ROY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179634,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179634",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179636,
+   "Source": "ADX",
+   "SourceId": "2480",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 40.948425,
+   "Longitude": -111.891659,
+   "Location": "I-15 SB @ 2100 N / MP 321.7, CVL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179636,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179636",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179639,
+   "Source": "ADX",
+   "SourceId": "2569",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.19053,
+   "Longitude": -111.97117,
+   "Location": "Washington Blvd / US-89 @ 40th St / Chimes View Dr, SOG",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179639,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179639",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179640,
+   "Source": "ADX",
+   "SourceId": "2699",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.21992,
+   "Longitude": -112.00424,
+   "Location": "I-15 NB @ 24th St / SR-53 / MP 343.1, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179640,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179640",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179646,
+   "Source": "ADX",
+   "SourceId": "4763",
+   "Roadway": "SR-101",
+   "Direction": "Eastbound",
+   "Latitude": 41.603329,
+   "Longitude": -111.560803,
+   "Location": "Blacksmith Fork Canyon Rd / SR-101 @ Hardware Ranch / MP 21.74, CA",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179646,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179646",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179652,
+   "Source": "ADX",
+   "SourceId": "2428",
+   "Roadway": "US 89",
+   "Direction": "Southbound",
+   "Latitude": 40.9907,
+   "Longitude": -111.90318,
+   "Location": "US-89 SB @ Park Ln / SR-225, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179652,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179652",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179661,
+   "Source": "ADX",
+   "SourceId": "3127",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.44924,
+   "Longitude": -112.05529,
+   "Location": "I-15 NB @ 3400 S / MP 359.5, PRY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179661,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179661",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179669,
+   "Source": "ADX",
+   "SourceId": "3136",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 41.4402,
+   "Longitude": -112.0564,
+   "Location": "I-15 RWIS NB @ Willard/Perry POE / MP 358.88, PRY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179669,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179669",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179674,
+   "Source": "ADX",
+   "SourceId": "3153",
+   "Roadway": "SR 13",
+   "Direction": "Southbound",
+   "Latitude": 41.71198,
+   "Longitude": -112.14292,
+   "Location": "1600 E / SR-13 @ Main St / SR-102 / MP 11.17, TRE",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179674,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179674",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179675,
+   "Source": "ADX",
+   "SourceId": "2983",
+   "Roadway": "SR 39",
+   "Direction": "Westbound",
+   "Latitude": 41.41083,
+   "Longitude": -111.58248,
+   "Location": "SR-39 @ Monte Cristo / MP 36.84, WB",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179675,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179675",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179677,
+   "Source": "ADX",
+   "SourceId": "3009",
+   "Roadway": "SR 158",
+   "Direction": "Westbound",
+   "Latitude": 41.37888,
+   "Longitude": -111.78401,
+   "Location": "SR-158 @ Powder Mountain / MP 11.62, WB",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179677,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179677",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179686,
+   "Source": "ADX",
+   "SourceId": "3094",
+   "Roadway": "I-80",
+   "Direction": "Eastbound",
+   "Latitude": 41.01222,
+   "Longitude": -111.36947,
+   "Location": "I-80 EB @ Echo Canyon / MP 172, SU",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179686,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179686",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179692,
+   "Source": "ADX",
+   "SourceId": "2900",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.15535,
+   "Longitude": -111.94056,
+   "Location": "US-89 @ Harrison Blvd / 1550 E / SR-203, SOG",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179692,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179692",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179700,
+   "Source": "ADX",
+   "SourceId": "4644",
+   "Roadway": "US-89",
+   "Direction": "Eastbound",
+   "Latitude": 41.738862,
+   "Longitude": -111.819497,
+   "Location": "400 N / US-89 @ 600 E, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179700,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179700",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179712,
+   "Source": "ADX",
+   "SourceId": "4570",
+   "Roadway": "US 89",
+   "Direction": "Eastbound",
+   "Latitude": 41.181491,
+   "Longitude": -111.971551,
+   "Location": "Washington Blvd / US-89 @ 4400 S, SOG",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179712,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179712",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179716,
+   "Source": "ADX",
+   "SourceId": "4215",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 40.98922,
+   "Longitude": -111.93548,
+   "Location": "West Davis Hwy / SR-177 NB @ 500 N / MP 3.44, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179716,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179716",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179730,
+   "Source": "ADX",
+   "SourceId": "4743",
+   "Roadway": "SR-30",
+   "Direction": "Westbound",
+   "Latitude": 41.73586,
+   "Longitude": -111.86724,
+   "Location": "200 N / SR-30 @ 1400 W / Cache Valley Pkwy, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179730,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179730",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179732,
+   "Source": "ADX",
+   "SourceId": "3666",
+   "Roadway": "SR 126",
+   "Direction": "Unknown",
+   "Latitude": 41.10371,
+   "Longitude": -112.01576,
+   "Location": "State St / SR-126 @ 700 S / SR-193, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179732,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179732",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179734,
+   "Source": "ADX",
+   "SourceId": "3685",
+   "Roadway": "SR 126",
+   "Direction": "Unknown",
+   "Latitude": 41.21954,
+   "Longitude": -112.02547,
+   "Location": "1900 W / SR-126 @ 2550 S, WHV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179734,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179734",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179746,
+   "Source": "ADX",
+   "SourceId": "3554",
+   "Roadway": "SR 204",
+   "Direction": "Unknown",
+   "Latitude": 41.21048,
+   "Longitude": -111.97951,
+   "Location": "Wall Ave / SR-204 @ 30th St / SR-79, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179746,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179746",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179753,
+   "Source": "ADX",
+   "SourceId": "3488",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.17036,
+   "Longitude": -111.96869,
+   "Location": "Washington Blvd / US-89 @ Adams Ave Pkwy, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179753,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179753",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179759,
+   "Source": "ADX",
+   "SourceId": "4669",
+   "Roadway": "SR-158",
+   "Direction": "Southbound",
+   "Latitude": 41.350798,
+   "Longitude": -111.809233,
+   "Location": "SR-158 @ Milepost 8.33, WB",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179759,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179759",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179765,
+   "Source": "ADX",
+   "SourceId": "2483",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 40.96529,
+   "Longitude": -111.8915,
+   "Location": "I-15 SB @ Glover Ln / MP 322.54, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179765,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179765",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179774,
+   "Source": "ADX",
+   "SourceId": "2490",
+   "Roadway": "SR 203",
+   "Direction": "Unknown",
+   "Latitude": 41.19762,
+   "Longitude": -111.9487,
+   "Location": "Harrison Blvd / Wildcat Way / SR-203 @ 36th St, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179774,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179774",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179778,
+   "Source": "ADX",
+   "SourceId": "2484",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 40.98089,
+   "Longitude": -111.89672,
+   "Location": "I-15 NB @ State St / MP 323.66, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179778,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179778",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179784,
+   "Source": "ADX",
+   "SourceId": "2497",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.07265,
+   "Longitude": -111.97889,
+   "Location": "Hill Field Rd / SR-232 @ Main St / SR-126, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179784,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179784",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179794,
+   "Source": "ADX",
+   "SourceId": "2429",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 40.98905,
+   "Longitude": -111.90565,
+   "Location": "I-15 SB @ Park Ln / 1100 W / SR-225 / MP 324.44, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179794,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179794",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179795,
+   "Source": "ADX",
+   "SourceId": "2446",
+   "Roadway": "SR 203",
+   "Direction": "Unknown",
+   "Latitude": 41.18636,
+   "Longitude": -111.94903,
+   "Location": "Harrison Blvd / Wildcat Way / SR-203 @ 42nd St / Country Hills Dr, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179795,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179795",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179809,
+   "Source": "ADX",
+   "SourceId": "2456",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.12438,
+   "Longitude": -112.02473,
+   "Location": "I-15 SB @ 650 N / SR-103 / MP 335.89, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179809,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179809",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179826,
+   "Source": "ADX",
+   "SourceId": "2455",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.10325,
+   "Longitude": -112.00428,
+   "Location": "I-15 SB @ 700 S / SR-193 / MP 334.08, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179826,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179826",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179829,
+   "Source": "ADX",
+   "SourceId": "2573",
+   "Roadway": "SR 232",
+   "Direction": "Northbound",
+   "Latitude": 41.08918,
+   "Longitude": -111.97343,
+   "Location": "Hill Field Rd / SR-232 @ 2000 N / Antelope Dr, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179829,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179829",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179842,
+   "Source": "ADX",
+   "SourceId": "3158",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.10359,
+   "Longitude": -112.022,
+   "Location": "700 S / SR-193 @ Industrial Pkwy, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179842,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179842",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179844,
+   "Source": "ADX",
+   "SourceId": "3451",
+   "Roadway": "SR 37",
+   "Direction": "Unknown",
+   "Latitude": 41.19062,
+   "Longitude": -112.09286,
+   "Location": "4000 S / SR-37 @ 4700 W / SR-134, WHV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179844,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179844",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179847,
+   "Source": "ADX",
+   "SourceId": "3267",
+   "Roadway": "SR 126",
+   "Direction": "Unknown",
+   "Latitude": 41.13269,
+   "Longitude": -112.02586,
+   "Location": "Main St / SR-126 @ 1300 N, SUN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179847,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179847",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179852,
+   "Source": "ADX",
+   "SourceId": "3686",
+   "Roadway": "SR 13",
+   "Direction": "Southbound",
+   "Latitude": 41.49609,
+   "Longitude": -112.01623,
+   "Location": "Main St / SR-13 @ 700 S, BRC",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179852,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179852",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179856,
+   "Source": "ADX",
+   "SourceId": "3301",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.70363,
+   "Longitude": -111.85168,
+   "Location": "US-89/91 @ 1700 S / Park Ave / 600 W, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179856,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179856",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179860,
+   "Source": "ADX",
+   "SourceId": "3484",
+   "Roadway": "SR 37",
+   "Direction": "Unknown",
+   "Latitude": 41.19051,
+   "Longitude": -112.04819,
+   "Location": "4000 S / SR-37 @ Midland Dr / SR-108, ROY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179860,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179860",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179865,
+   "Source": "ADX",
+   "SourceId": "3683",
+   "Roadway": "SR 108",
+   "Direction": "Unknown",
+   "Latitude": 41.16141,
+   "Longitude": -112.06425,
+   "Location": "3500 W / SR-108 @ 5600 S / SR-97, ROY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179865,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179865",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179868,
+   "Source": "ADX",
+   "SourceId": "3897",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.11873,
+   "Longitude": -112.01843,
+   "Location": "I-15 SB @ 350 N / MP 335.38, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179868,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179868",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179871,
+   "Source": "ADX",
+   "SourceId": "3482",
+   "Roadway": "SR 108",
+   "Direction": "Unknown",
+   "Latitude": 41.08938,
+   "Longitude": -112.02636,
+   "Location": "Antelope Dr / 1700 S / SR-108 @ Main St, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179871,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179871",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179872,
+   "Source": "ADX",
+   "SourceId": "3485",
+   "Roadway": "SR 204",
+   "Direction": "Unknown",
+   "Latitude": 41.23135,
+   "Longitude": -111.9789,
+   "Location": "Wall Ave / SR-204 @ 20th St / SR-104, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179872,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179872",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179873,
+   "Source": "ADX",
+   "SourceId": "3311",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.73509,
+   "Longitude": -111.83495,
+   "Location": "Main St / US-89/91 @ 200 N / SR-30, LGN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179873,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179873",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179879,
+   "Source": "ADX",
+   "SourceId": "3653",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.30701,
+   "Longitude": -112.0055,
+   "Location": "State St / US-89 @ 2700 N / SR-134, PLV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179879,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179879",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179885,
+   "Source": "ADX",
+   "SourceId": "3819",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.10368,
+   "Longitude": -112.00143,
+   "Location": "I-15 NB @ 700 S / SR-193 / MP 334.1, CFD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179885,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179885",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179889,
+   "Source": "ADX",
+   "SourceId": "3682",
+   "Roadway": "US 91",
+   "Direction": "Eastbound",
+   "Latitude": 41.4867,
+   "Longitude": -112.02835,
+   "Location": "US-91 / 1100 S @ 775 W, BRC",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179889,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179889",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179891,
+   "Source": "ADX",
+   "SourceId": "3481",
+   "Roadway": "SR 273",
+   "Direction": "Unknown",
+   "Latitude": 41.03825,
+   "Longitude": -111.93833,
+   "Location": "200 N / SR-273 @ Main St / SR-273, KAY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179891,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179891",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179892,
+   "Source": "ADX",
+   "SourceId": "3486",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.231242,
+   "Longitude": -111.970015,
+   "Location": "Washington Blvd / US-89 @ 20th St, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179892,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179892",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179894,
+   "Source": "ADX",
+   "SourceId": "3466",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.271627,
+   "Longitude": -111.977749,
+   "Location": "US-89 / Harrisville Rd @ Wall Ave / SR-204 / Larsen Ln, HRV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179894,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179894",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179905,
+   "Source": "ADX",
+   "SourceId": "4209",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 40.96766,
+   "Longitude": -111.91313,
+   "Location": "West Davis Hwy / SR-177 NB @ 800 S / MP 1.01, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179905,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179905",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179906,
+   "Source": "ADX",
+   "SourceId": "3912",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.12812,
+   "Longitude": -112.02481,
+   "Location": "I-15 NB @ 975 N / MP 336.14, SUN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179906,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179906",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179910,
+   "Source": "ADX",
+   "SourceId": "4076",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.07471,
+   "Longitude": -111.95891,
+   "Location": "Gordon Ave / 1000 N @ Fort Ln, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179910,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179910",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179914,
+   "Source": "ADX",
+   "SourceId": "3820",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.15768,
+   "Longitude": -112.0238,
+   "Location": "I-15 NB @ 5800 S / MP 338.50, ROY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179914,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179914",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179915,
+   "Source": "ADX",
+   "SourceId": "3827",
+   "Roadway": "SR 26",
+   "Direction": "Unknown",
+   "Latitude": 41.17986,
+   "Longitude": -111.99544,
+   "Location": "Riverdale Rd / SR-26 @ 700 W, RDL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179915,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179915",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179930,
+   "Source": "ADX",
+   "SourceId": "3752",
+   "Roadway": "US 89",
+   "Direction": "Unknown",
+   "Latitude": 41.0775,
+   "Longitude": -111.91064,
+   "Location": "US-89 @ Gordon Ave / 1200 N, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179930,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179930",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179957,
+   "Source": "ADX",
+   "SourceId": "2704",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.219185,
+   "Longitude": -112.005634,
+   "Location": "I-15 SB @ 24th St / Pennsylvania Ave / SR-53 / MP 343.12, OGD",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179957,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179957",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179960,
+   "Source": "ADX",
+   "SourceId": "4207",
+   "Roadway": "Unknown",
+   "Direction": "Northbound",
+   "Latitude": 40.96166,
+   "Longitude": -111.89752,
+   "Location": "West Davis Hwy / SR-177 NB @ 1100 S / MP 0.05, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179960,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179960",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179961,
+   "Source": "ADX",
+   "SourceId": "4213",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 40.983599,
+   "Longitude": -111.936779,
+   "Location": "West Davis Hwy / SR-177 SB @ 150 N / MP 3.04, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179961,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179961",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 179963,
+   "Source": "ADX",
+   "SourceId": "4208",
+   "Roadway": "Unknown",
+   "Direction": "Southbound",
+   "Latitude": 40.96262,
+   "Longitude": -111.9064,
+   "Location": "West Davis Hwy / SR-177 SB @ 1050 S / MP 0.52, FRM",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 179963,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/179963",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 180006,
+   "Source": "ADX",
+   "SourceId": "3123",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.43054,
+   "Longitude": -112.05834,
+   "Location": "I-15 SB @ 1100 N / MP 358.2, WIL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 180006,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/180006",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 180008,
+   "Source": "ADX",
+   "SourceId": "3129",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.4223,
+   "Longitude": -112.0522,
+   "Location": "I-15 NB @ 750 N / Willard Bay / SR-315 / MP 357.6, WIL",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 180008,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/180008",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 180009,
+   "Source": "ADX",
+   "SourceId": "3740",
+   "Roadway": "I-84",
+   "Direction": "Eastbound",
+   "Latitude": 41.13696,
+   "Longitude": -111.90645,
+   "Location": "I-84 EB @ Mouth of Weber Cyn / MP 88.18, WB",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 180009,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/180009",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 180013,
+   "Source": "ADX",
+   "SourceId": "3013",
+   "Roadway": "Unknown",
+   "Direction": "Unknown",
+   "Latitude": 41.0483,
+   "Longitude": -111.98799,
+   "Location": "Angel St @ Layton Pkwy, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 180013,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/180013",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 180018,
+   "Source": "ADX",
+   "SourceId": "4175",
+   "Roadway": "SR 109",
+   "Direction": "Unknown",
+   "Latitude": 41.061457,
+   "Longitude": -111.945408,
+   "Location": "Gentile St / SR-109 @ Fairfield Rd, LTN",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 180018,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/180018",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 180031,
+   "Source": "ADX",
+   "SourceId": "4764",
+   "Roadway": "I-15",
+   "Direction": "Southbound",
+   "Latitude": 41.165957,
+   "Longitude": -112.021855,
+   "Location": "I-15 SB @ MP 339.05, ROY",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 180031,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/180031",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 180032,
+   "Source": "ADX",
+   "SourceId": "4765",
+   "Roadway": "I-15",
+   "Direction": "Northbound",
+   "Latitude": 41.652657,
+   "Longitude": -112.114503,
+   "Location": "I-15 NB @ Milepost 374.6, BE",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 180032,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/180032",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 180038,
+   "Source": "ADX",
+   "SourceId": "4093",
+   "Roadway": "SR 127",
+   "Direction": "Unknown",
+   "Latitude": 41.08934,
+   "Longitude": -112.08402,
+   "Location": "Antelope Dr / 1700 S / SR-127 @ 3000 W, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 180038,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/180038",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 180048,
+   "Source": "ADX",
+   "SourceId": "3694",
+   "Roadway": "SR 126",
+   "Direction": "Unknown",
+   "Latitude": 41.22888,
+   "Longitude": -112.02537,
+   "Location": "1900 W / SR-126 @ Wilson Ln / 21st St / SR-104, WHV",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 180048,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/180048",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  },
+  {
+   "Id": 180051,
+   "Source": "ADX",
+   "SourceId": "4094",
+   "Roadway": "SR 127",
+   "Direction": "Unknown",
+   "Latitude": 41.08932,
+   "Longitude": -112.07444,
+   "Location": "Antelope Dr / 1700 S / SR-127 @ 2500 W, SYR",
+   "SortOrder": 0,
+   "Views": [
+    {
+     "Id": 180051,
+     "Url": "https://www.udottraffic.utah.gov/map/Cctv/180051",
+     "Status": "Enabled",
+     "Description": ""
+    }
+   ]
+  }
+ ]
+}

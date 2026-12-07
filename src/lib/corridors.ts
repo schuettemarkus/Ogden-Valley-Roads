@@ -1,0 +1,177 @@
+// Corridor configuration. This file is config, not data: it says *where* to
+// look in each live feed. It never states a road status.
+//
+// Every ID and name below was confirmed against the live UDOT API on
+// 2026-12-07 with scripts/inspect-udot.ts (see test/recorded/).
+
+/** [minLat, minLon, maxLat, maxLon] */
+export type BBox = [number, number, number, number];
+
+export interface CorridorConfig {
+	id: string;
+	name: string;
+	/** Short route label shown on cards. */
+	route: string;
+	/** From → to, for the detail header. */
+	extent: string;
+	/** Normalized route numbers (see normalizeRoadway). Empty for non-state roads. */
+	routes: string[];
+	/** Text patterns for roads with no state route number (case-insensitive). */
+	roadwayPatterns?: string[];
+	/** Events/signs must fall inside this box to belong to the corridor. */
+	bbox: BBox;
+	/** Optional wider box for approach signs (e.g. the canyon-mouth sign in Ogden). */
+	signBbox?: BBox;
+	/** UDOT v3 road-condition segments. Matched by id or exact name. */
+	roadConditionSegments: { id: number; name: string }[];
+	/** UDOT forecast driving-condition segments (by Roadway name). */
+	forecastSegments: string[];
+	/** Camera IDs (from the official Ogden Valley page, reconciled with the API). */
+	cameraIds: number[];
+	/** UDOT weather station IDs. */
+	stationIds: number[];
+	/** UDOT mountain-pass IDs. */
+	passIds: number[];
+	/** Patterns that tie an Ogden Valley closure notice to this corridor. */
+	noticePatterns: string[];
+	/** Key into NWS_POINTS. */
+	nwsPoint: string;
+	/** Seasonal corridors can be closed by a notice until a reopening notice. */
+	seasonal: boolean;
+}
+
+/** Valley-wide filter box. Tuned against the 2026-12-07 recordings. */
+export const VALLEY_BBOX: BBox = [41.08, -112.0, 41.6, -111.1];
+
+export const CORRIDORS: CorridorConfig[] = [
+	{
+		id: 'ogden-canyon',
+		name: 'Ogden Canyon',
+		route: 'SR-39',
+		extent: 'Ogden to Pineview & Huntsville',
+		routes: ['SR-39'],
+		// West edge at the canyon mouth: SR-39 events in Ogden city (12th St) fall outside.
+		bbox: [41.22, -111.925, 41.29, -111.774],
+		signBbox: [41.22, -111.945, 41.29, -111.774],
+		roadConditionSegments: [{ id: 333, name: 'SR-39 Ogden to Jct. SR-167 Trappers Loop' }],
+		forecastSegments: [],
+		cameraIds: [179479, 178954, 178920],
+		stationIds: [1650126, 1650186],
+		passIds: [6],
+		noticePatterns: ['ogden canyon'],
+		nwsPoint: 'ogden-canyon',
+		seasonal: false
+	},
+	{
+		id: 'trappers-loop',
+		name: 'Trappers Loop',
+		route: 'SR-167',
+		extent: 'Mountain Green to Huntsville',
+		routes: ['SR-167'],
+		bbox: [41.13, -111.84, 41.27, -111.74],
+		roadConditionSegments: [{ id: 335, name: 'SR-167 Trappers Loop I-84 to Huntsville' }],
+		forecastSegments: [],
+		cameraIds: [178027],
+		stationIds: [1650142],
+		passIds: [71],
+		noticePatterns: ['trappers loop', 'sr-167', 'sr 167'],
+		nwsPoint: 'huntsville',
+		seasonal: false
+	},
+	{
+		id: 'weber-canyon',
+		name: 'Weber Canyon',
+		route: 'I-84',
+		extent: 'Uintah to Mountain Green',
+		routes: ['I-84'],
+		bbox: [41.1, -111.945, 41.17, -111.78],
+		roadConditionSegments: [{ id: 338, name: 'I-84 Uintah Jct to Jct SR-167 at Mountain Green' }],
+		forecastSegments: ['I-84 Uintah Jct to Jct SR-167 at Mountain Green'],
+		cameraIds: [177383, 180009, 178208, 178378, 178367, 179622],
+		stationIds: [1650062, 1650252],
+		passIds: [],
+		noticePatterns: ['weber canyon', 'i-84', 'i 84'],
+		nwsPoint: 'weber-canyon',
+		seasonal: false
+	},
+	{
+		id: 'snowbasin',
+		name: 'Snowbasin Road',
+		route: 'SR-226',
+		extent: 'Trappers Loop to Snowbasin',
+		routes: ['SR-226'],
+		bbox: [41.19, -111.88, 41.235, -111.8],
+		roadConditionSegments: [{ id: 336, name: 'SR-226 to Snowbasin' }],
+		forecastSegments: [],
+		cameraIds: [179250],
+		stationIds: [],
+		passIds: [8],
+		noticePatterns: ['snowbasin road', 'sr-226', 'sr 226'],
+		nwsPoint: 'snowbasin',
+		seasonal: false
+	},
+	{
+		id: 'powder-mountain',
+		name: 'Powder Mountain Road',
+		route: 'SR-158',
+		extent: 'Eden to Powder Mountain',
+		routes: ['SR-158'],
+		bbox: [41.25, -111.87, 41.4, -111.76],
+		roadConditionSegments: [{ id: 334, name: 'SR-158 to Powder Mountain' }],
+		forecastSegments: [],
+		cameraIds: [179759, 179677],
+		stationIds: [1650271],
+		passIds: [7],
+		noticePatterns: ['powder mountain road', 'sr-158', 'sr 158'],
+		nwsPoint: 'powder-mountain',
+		seasonal: false
+	},
+	{
+		id: 'north-ogden-divide',
+		name: 'North Ogden Divide',
+		route: 'County road',
+		extent: 'North Ogden to Liberty',
+		routes: [],
+		roadwayPatterns: ['north ogden canyon', 'north ogden divide'],
+		bbox: [41.3, -111.94, 41.35, -111.85],
+		// UDOT publishes no road-condition segment for this county road (confirmed 2026-12-07).
+		roadConditionSegments: [],
+		forecastSegments: [],
+		cameraIds: [178351],
+		stationIds: [1650192],
+		passIds: [],
+		noticePatterns: ['north ogden divide', 'north ogden canyon'],
+		nwsPoint: 'huntsville',
+		seasonal: false
+	},
+	{
+		id: 'monte-cristo',
+		name: 'Monte Cristo',
+		route: 'SR-39',
+		extent: 'Huntsville to Woodruff',
+		routes: ['SR-39'],
+		bbox: [41.24, -111.774, 41.6, -111.1],
+		roadConditionSegments: [{ id: 331, name: 'SR-39 Jct. SR-167 Trappers Loop to Monte Cristo Gate' }],
+		forecastSegments: [],
+		cameraIds: [179675, 178262],
+		stationIds: [1650260],
+		passIds: [5],
+		noticePatterns: ['monte cristo'],
+		nwsPoint: 'huntsville',
+		seasonal: true
+	}
+];
+
+export const CORRIDOR_BY_ID: Record<string, CorridorConfig> = Object.fromEntries(
+	CORRIDORS.map((c) => [c.id, c])
+);
+
+/** NWS points used by the official Ogden Valley page. */
+export const NWS_POINTS: { key: string; name: string; lat: number; lon: number }[] = [
+	{ key: 'ogden-canyon', name: 'Ogden Canyon', lat: 41.247, lon: -111.886 },
+	{ key: 'huntsville', name: 'Huntsville', lat: 41.258, lon: -111.762 },
+	{ key: 'powder-mountain', name: 'Powder Mountain', lat: 41.3805, lon: -111.7838 },
+	{ key: 'snowbasin', name: 'Snowbasin', lat: 41.221, lon: -111.85 },
+	{ key: 'weber-canyon', name: 'Weber Canyon', lat: 41.141, lon: -111.864 },
+	{ key: 'mountain-green', name: 'Mountain Green', lat: 41.149, lon: -111.796 }
+];

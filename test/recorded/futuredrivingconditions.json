@@ -1,0 +1,891 @@
+{
+ "capturedAt": "2026-12-07T19:11:41.486Z",
+ "endpoint": "/api/v2/get/futuredrivingconditions",
+ "note": "trimmed to records within 0.15° of the valley box",
+ "data": [
+  {
+   "Id": 1847940,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000047",
+   "Latitude": 40.968569,
+   "Longitude": -111.439097,
+   "Roadway": "I-80 Echo Jct to Wyoming Stateline",
+   "EncodedPolyline": "qt`yFjmdgTcA@kAGoCUkAe@MIeAi@iAy@kBaCAE}CwGwCiGm@oAyDgIwBmEaDcHcFmKyByEGK_GsLmBgEoGeNsFmLeByDyE{LeDsJsBgGqAuEcAuCEK{AiEcDqIeFsKu@}A}EwIqAwBcEkGwBsCwDcFiE{E_I_JoEoF{CiEuBuCcCsDeAcB}@_B}AoCwF_KkFiJ{B{DkGoJqHmKeOuSsDaF}AaCaAwBq@oBg@{BoAcJ{A}Ko@cDe@{Ai@wAy@}A_A}AwAkBuAoAyA}@{BeAsBg@eDw@uAc@mBq@aCqAqC_CgBgBqAmByAmCkAoC{AuDmByF}EuOsEiN{AuFsBmHmEgPsF}RgJ}\\yBiIqFqRmByGcAeC_BeDgAsB{BuCsAwAeAgAkCsBcOaJgDmDwEwGwBkDkBcDeCgFiB{DwAoD_BiEeAgDiA_EwAgGyEuTwByIu@gEk@qEu@eIy@sGmAkKq@iEu@_D}@gDeA}Cy@qB{FeLeD_GoByC}AuBsByBqFmFmUgUiEmEyB_CoB{BgBeCoAmBcDaGkG{KmMwTwB{DoAqCgAgCwAqFeBuHg@qC[iC{@_HiBiRc@iE]gCw@gDy@iCe@mAe@mAsGoM{G{M{@eBcDsGqNu\\gFcL}CyG{EmLcIiSyBkFyBoE_DmFqFkJaGeJyByDoAuC{AoF{AmIwBmNgAsEeA_D_AsB}DuHaK_ScCgEcCqDgDuEiC_DuDgEsJiKyCeDyCcDgCmDyCgEkCmEyEkHsDcFsCyCaC_CyFyEuFaFgEgEaEsEiF}G}CmE{E{HoHiLqD{EaF{FiE{EkC{C}DqEyAeBcFiHmCkEcDoG}AaDkCyGqB{FmAcEoAqE{@mECOcAsFM}@c@{C{@yFe@qGa@wG[kGMmHKmGMwFg@oFa@aCk@aCkAsD_AmCuCsH_DwIyFcOgAiDuA_DyAsC_AcBgAgB{AqBq@y@o@u@}B_CmAeAuAgAgBkAcIkEqIqEuM_HcNgHkRyJoH_EwH_EiLeGwE_C_F}BqCgAQGgFeByFaB{@U{Cw@_C}@cEgBmCsAuBoAuA}@iHwFuKiIcBeAyA}@qBaAcBu@kBk@mAYkB]kBQmQ_BeCWeEo@gCe@eFaAaEgAmCw@qIwCsM}DgSoGeCy@aCaAkCwAw@g@mAw@sFwH}EmMkFoQoDoJyCoHaBgCaXgXqCsB{CuC}CsD{GiIsHmJY]}EeGyD}E_AkAoGaIaGsHs\\_b@{AyA_CkBsBuAeDaB}[cMaZiLeG}BqDgBeDqBoBuAkDoCeWaVgZ_Y{UuTk\\{ZkPwOiAuAsBiCyAsBgByCmAkC}AkDeByEkA_EaAwE}@oEeAgIi@yFWgGMeG?qGPmGb@yGp@aGn@yDv@kEpDqN",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1847980,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000002",
+   "Latitude": 41.340952,
+   "Longitude": -112.036962,
+   "Roadway": "I-15 Box Elder/Weber Co Ln to Roy",
+   "EncodedPolyline": "}ki{F~eyjTjAaAlCuBZU~AgAnBgApAk@bBk@JEjDkAfL}DrQiG`MeExMqEzKuDvKsD`L{DvFkBzCu@nCe@fBU~ASdCKtCOpB?hE@jIChIApYCnVArh@CzJ?t\\DnHH`TJzYLzb@R`KFnDB|SFbDOtAM~B_@`GiArFeAlB_@nQkD`EsAxC{AtCeBtCcCdV_TdCyAvBmAfDgAxCm@|Cq@pG{@hJsAlEk@rEk@jDk@lFo@n`@sFhRgCbAMl_@cFrT_DjBWVEvBo@zAs@nBoAvAeA~@iAz@mAbBaDvBoFpDaKv@_BrAmBnAuApCyB~FgEjD_CzB}AfNiK|GyE~C}Bf@]~C}BdBkAvAkAfBqAxAaAlBkAt@]j@UfBs@fCm@~AYvAIPB`BObBBtBPrCb@lCt@nBn@zAv@~AdAvAdA~AzApAvANTtGdJtLpP|CbEpB`CzCfDzDrDtIjIjDxCzCjCxGvFtChCdBdBzBpCzHlL\\^fAvAnHbK|BvCdC|BtB`B|BlA|Bx@~Bn@dCd@fCP|RtApFh@D@tEr@~HpBd@JdQjErG`BNDdRpE",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1847981,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000007",
+   "Latitude": 41.137401,
+   "Longitude": -111.913977,
+   "Roadway": "US-89 I-84 Jct Ogden to Box Elder/Weber Co Ln",
+   "EncodedPolyline": "wsazFjeajTcCpAkBdAkCzAqAr@_BbAsFfDoFzC_ItEkB~@OJgCpCy@dA}@hBm@jAw@tBk@~Bc@|CwD|a@]|C[pBo@tCk@nBq@fBeAdC}@`Bq@dAaHhJwJzMaJnMkGfIcCbDyItLeFdH}BvDsAzBwAtCy@dBe@~@{CpHcAxCmAlDiHhUeDbKsBpGyIpX}BjHQd@_BlFyAlEiApCo@hAw@zAcB|B_BdBuAnAgBhAsAp@i@TwAl@iA\\oAX{ARiGF}BAoCAmB@mTMiOGwCCcRM{ROyDCkCC_GGgKI_MIkIGaDCoA?oHEyDEkFCkHCqGGiCCsECoEC}KCqFCkDIaLIgDCcFC[?}KIcLIaLIaLGaKKc@A{JEa@AqLGsACkFE}CCmECgECgEE{ECaHGuGCgIGwUMcGE_EAoGGU?oHCyGKqDAkC?uKEoCEc@BoHjE}NrHuFtCkM~GwIrEsKxF}@j@i@p@q@bAeAxAEFmEzF}DzDsCdC{F|DqJvFgNdIkBdAeE`CYPkBfAeDfBmTjM}G~DmL~G}J~F_N`IqBpAoJ~HaFtEmFpE_ElDcFlEaFjEwCdCiGpF_OvMaLjJyNfKqi@x^w\\fUmFrDmShNm\\fU{IdGc@ZwQzL",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1847982,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000008",
+   "Latitude": 41.635034,
+   "Longitude": -112.10048,
+   "Roadway": "I-15 Honeyville to Box Elder/Weber Co Ln",
+   "EncodedPolyline": "}yb}F~rekT|DyC|GiFjBwAhBwAzFoElHqFvLmJnFqDnI}EbYwPxRgLnDwBzQ{KzFqCxDwA~XmIjSyFfIaCzKcDdMsD`SeGdV_HjI}BxNoErBc@nDa@hKq@f[wBlPkAhSwA`XmBl\\{BbQiApZwBdSyApYmB`XoBfXoBPApOeAfBMlDUdCQ~cAiHtDYxMeAdC_@bCc@`Cq@nMkDxRaFPGbVeHvTcGnY{HvL}CrF}AdMgDpQ{EdHgBVElEy@vEm@L?hFWvFJ~HVjDPxEPlCHzEVd@BvCJvIXhKZlU|@bHVzNf@jI^nOf@|M`@|GXhQr@bIVpGZxKXpJZjGVjHXfSx@fCJ|Ql@bK\\dMf@|Sp@P?rCJxDJhBJ`FBrCQzCWzB]bDu@lC_ArAe@|BmAz@e@hBiAVQlBqAzBiBzCaCnBuAlDsBnFeCpC_ArBi@zBk@nB]RC~BY~D[rBOhRgAlTsArEa@~Co@vCs@nE}A|RoG`ViIna@yMzMoE`Cu@`Ce@bC[dCI|B@rTb@jl@lA|L\\hd@bA|\\t@lNZbFNnC?tDI|Ec@lHsAxZwG|Cq@zPqDlOgDlBa@zCm@b@MvCu@jD{Ax@e@xAcA~BoB",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1847983,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000009",
+   "Latitude": 41.33735,
+   "Longitude": -112.028736,
+   "Roadway": "US-89 Box Elder/Weber Co Line North Jct SR-91",
+   "EncodedPolyline": "muh{FrrwjT}MfIkGbCkZhJ{KrD}MpEqCz@eCt@kCd@}AP}BFkG?qVQcWUkLOuOUqBK{ASsCq@aKeDuAc@gCc@cSeB{LaAsSgBwLcA_CSkBEwCEoCPaDj@aDz@sBt@}G`CmIrCwDl@uCRgCEaMa@gEKkDHeCZsDh@cMvBmKjByHtAeDZqIAuJGaMEsECuJKaVi@sHIwROaQY{a@a@mFBkEL{Hh@qVpB}WxBwL|@mUhB{ZdCyHd@sBD_CEeBY{X}GqAc@mAi@wAs@kBoAyJ{HcTiPgKgIeQkN}[eWqKoI_KgI_N}KkF{D_CqA{BaAeBc@qB_@",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1847984,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000010",
+   "Latitude": 40.988234,
+   "Longitude": -111.901059,
+   "Roadway": "US-89 From Lagoon to Jct. SR-193",
+   "EncodedPolyline": "modyFrt~iT{Bx@wDlBsBdAaIhDuF~B_EbBmGlCoQnHqMhFiIlDuF~Be`@bPgEvA_BZgBHwBq@Qf@qG_D_OcHyD_BuCeAaImBi@McDi@{De@yGg@}FCyEHiOf@Q@mVbAg]rAqPl@sHVcHVG@eQn@mDHkFRkBLsDNeITiELwMHoG?i[HuDAoLDeXReKRs_@h@gGHyOP_NIqIKcNQyIKcX]gB@mJOoAAqXY_HIqEGeEGkX_@sEUsDQsKw@",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1847985,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000011",
+   "Latitude": 41.107965,
+   "Longitude": -111.909644,
+   "Roadway": "US-89 From Jct. SR-193 to I-84",
+   "EncodedPolyline": "w{{yFfj`jTk`@sBi\\}Aci@{BmBKeFMuB@uAHcALgAT{@RkAXmDtAmPdKyJlFuDtBcAj@oAx@cElCmAx@",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1847988,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000026",
+   "Latitude": 41.644955,
+   "Longitude": -111.913938,
+   "Roadway": "US-89/91 Wellsville to Logan",
+   "EncodedPolyline": "_xd}FbeajTwE_EgE}DyNmO{FmGyIiJiKyKyNgOkJsJaMkMuCwCkLsLc@e@{RgSwDuDsNuNwTsTmEkEGGqEqE{C{CmEkEaE_E{DgEaDeD{KuKqNoNuFoFqCqC}\\{\\sBwBuA}AsEwF{AqB{A{BwAsBoFeI{BoD{T_]_IyLSYuCiEgJoNqB{CwHmL_QeWKQ}CyEkJcNu@iA{AiBgAqAoAgAsA_A}A_AcB{@kBy@eBe@sCm@olBcB",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1847989,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000027",
+   "Latitude": 41.735096,
+   "Longitude": -111.834818,
+   "Roadway": "US-89 Lower Logan Canyon",
+   "EncodedPolyline": "kkv}FrvqiTsWSvAsyBuLum@iOi_@mAib@xDuyAxHgk@s^okDeG{}Ak`@mq@kDsx@so@o{@yN_wA_GcfAdFifAo|@i}Aer@ciAo]HaNt]ce@yH",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1847991,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000032",
+   "Latitude": 41.485632,
+   "Longitude": -112.054135,
+   "Roadway": "US-89/91 I-15 to Wellsville via Sardine Summit",
+   "EncodedPolyline": "ete|Fjq|jTM_FIkEWyOGmB[}Kc@eSg@gYUwKEis@?}CPiZIkh@@sC@kl@OoFUwBQuAa@kBgAgDwAiDwAyCgCwEiDoGaD}FkF{JcBwBkDiDeDiBqE}AkKiCwB_AiB}A_BsBuE}K_@qGA{MAeJHmE`@_Gh@kFb@kDd@{BbAsEh@{Bd@iCn@aDV{DV{F?aDMiESwDAkDPkEh@iHJuCPkEh@iEdBeEv@mCl@kC`@yDLcDH{FI_EWsD[mCs@aEaBuHoCuKy@{DqE{Q}@oCw@aCwAuCaCqDsCaCqCcBsC_AqBe@_BUsEWsL[{CY}Ba@kDy@eDgAyCmAwWwPuAo@sCgA{BUyBFmBXgB`@iB`AuAfAmAxAoHzL{CvEoA`B}C|CyGjFiDfDsCzCqCdDcC`EgChEiF`JkD|F}CpFuB`DmAjAmAx@kAj@kAb@iB\\aEByHWuGSwEe@}Fq@e\\{JqJeE_FgCqBo@cBa@aCQyC@aBHaCl@sDjB_ExCkBtAaLlJkOhOaBnA_Bx@kBx@{BxAyDxCsCnBiCbBeGhDgt@ra@mA`AeEnCcJbFaElBgCtA_DfAeDfAib@hJuIzA{I~A_\\xG_]`I}AZaDj@aBHaB?qAGsBa@cBe@uAw@yByA_BmBsAcCaB}C{@gCg@sBYkCYuDD}LCwJTuJt@sGd@{Fj@qHHoHJgFVsDj@uEvA_GdDyH`CsFpAaFr@iFP}EMuFc@eFeAaF{BwFeGiJuOyQiFkFc@_@aMkKkLiJeJcH{BgB_JsHoOgMmEgD}FgEqHuEgJwE_FiCkHwD_B{@sa@qTeG_D_YkOqM_HkE}BqDqB_EiC_E{CgAw@",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1847997,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000070",
+   "Latitude": 41.161342,
+   "Longitude": -112.023083,
+   "Roadway": "I-15 Roy to Farmington",
+   "EncodedPolyline": "kifzFfovjTzCv@fDv@xB`@xG~@XDpHhAzEx@zB\\jBTxAN~BT~CNvCBbD@zTCjJ?x^?nP?fb@C~QAdB?|BGdCQvB_@nCu@vBaAvBmAdByA~ByBzAsBzAuBfDcFbBsCHA`ByBpBcCbCgCvKyJ~MyLxEgEjNmLvE_EzEiEnHsG~CqCjBaBpMmLtOkNn@k@vAqArMmLx^i\\pBiBnQiPnOeNpEaEzRcQtRcQjMeLn@m@hPaOzJyIfD{CxCmC~JeJtI{HvMyLtDgDdB}AdCqC|CkDpGyI`IaIhBcAhC{@~BYpBGrABrBL~BLhCBrBGzAOhBs@rAg@t@[pEaCzNwHnC{AnFsCtEmCvCoB|BoB`CgC|BeCr@eAhAaBf@{@tBqDnEwGjB{BlBkBrBmApDgB~Ae@tDy@xBOtCEnA?nC@vB?vGUlBWhB]pCm@lCu@lLqEjDkAr^yMfWiJrS_IrB_ApDiChC}BfBqBNOlAeB`B}BnEyFjFeGtGsGr@q@~EqGbDoFbKeRlKiR",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1847998,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000071",
+   "Latitude": 41.000242,
+   "Longitude": -111.923172,
+   "Roadway": "I-15 Farmington South through Salt Lake",
+   "EncodedPolyline": "ozfyFx~bjT~C}F|Xae@lM_WxCkGnFaL|CmHv@iBhBcE~IcTb@cAd@cA|BeC|@_A`AuArFkEdDoBvCsAn@QtDeA~GkBpMuDnMmDbN_E|Ak@|B_A`Bs@x@g@hBiAfDkBn@a@jCiAxAk@zBm@dBYXGbAKpBM|DIrA@d@?~K?t[FtL@tLBtG@b[DzRDpGB`m@Bb]D|MBzQUzGUJA|Qk@tFL|FP~@BbEPZ@dBHfBFhC@jPBfQDpHBvK?bPDrA?xGfAhDzAzHvEnCnA~JtEnC`AjBj@rBh@|FlAxEn@~BVjAHtAJ|BHD?xD@~HL`@?~LLdEB~A@|NHz@?dTHdSNfSl@dLvApFfAvIrCzD~AxFtC|OfLrJzIdCzB`IdHlc@l_@vE~DdK|HpHnDlI~BZDvFd@jLn@xCA|W@hICzKAl_@f@hc@nBlADfJ^hCDpDt@hChBtDnG|@zAvDrG|@rAzA~B~BfCLJvCxBlC|AxAn@fG~AhEZhCA|CUx@O~A[zCeA^MfUuJxMqF|IqDnF_CfGaCtAk@fK}C`NqDlF}ApD{AvFcDhKiFrAw@xCgBvBqAlFuCjBo@`Du@xDq@dFI`D?nGIzB@hH@L?nOE~BH~ARnBVjL~CtE`BtFpB`LnDpCdAb@Jz@VfDz@hNPj@KlB[XEnBu@jHgDrEsB~@e@lCsApEaBhB[|Cc@~Cm@hASpCi@vCyAxC{BjCyCbEcFhDoExDuEdCyA`Ag@XOtBs@fCc@rBa@rCDlDDfMp@`BDnPr@dDBnIClNO`b@_@",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1848015,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000003",
+   "Latitude": 41.185193,
+   "Longitude": -112.011046,
+   "Roadway": "I-84 I-15 Jct at Riverdale to SR-89",
+   "EncodedPolyline": "m~jzF`dtjTtLF~GLhLRdBD`@@fBGbD[zA[hCw@nAm@pB_AhAu@|KaKxCoCrGaGvGiG~AeBjAcBvA_C|AkDfD{JdAcClBqDbDeErCiC`EoCnCuA|BoAxDiCbEmDnBaB`BgBzAiBnCiD|BiEtByDtCmG|BcHbCmJtAcIjBkNhBoPrAkKbCmMVmA~BeK~DcNFUnEgM|CsHdByDv@cBn@sArA{BnBcDvAgChBiDxCgEpEaG~DsEvFeGvHmIbDkE~BsEhAyCfAaDv@kEl@yE^oEJ{E@oF]gSOoTRuLj@_Nn@cPR_LAeIEmJ_Aa\\]iHMoCWkF]yJYeG",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1848016,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000017",
+   "Latitude": 41.138502,
+   "Longitude": -111.832113,
+   "Roadway": "I-84 SR-167 at Mountain Green to Morgan",
+   "EncodedPolyline": "szazFteqiTR_CRaEFsBBkBAkCCoDGuCg@uEw@{Ju@kJe@aIA{BAyBFgDFmADkAPaEp@sQj@aNv@mS`@cLp@mO~Awd@nBaYjA}XTkFpA{GbAoDv@qCvHgRdOw]pI}RlAiDnM{WnAyBhAkBjA_BhAoAnBiBnAcA`As@|Ay@hBq@pBm@hAY~AWjCUdMaAv@IjDU`BItAQfB[zA_@bBy@nAw@|AmA|@cAjAwA|@_Bp@cBPe@x@kCf@_CdAgG`EwUdBaKfAcElA_DvAkCpB}BpA{@fBkAlZoR~BaBxXwQ~~@yl@xGqFrDaDbEgEfF}F|NwPnQeTvQuSfQ_SfEsE~^i_@vB}CpBkDhHaM|Vyc@zFoKjC}FrS_i@fFiNdFwMtEwLvH}SbHiUBKPk@BWbCkGrCwH",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1848017,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000018",
+   "Latitude": 41.137401,
+   "Longitude": -111.913977,
+   "Roadway": "I-84 Uintah Jct to Jct SR-167 at Mountain Green",
+   "EncodedPolyline": "wsazFjeajT_@yIIcDEkCAQ?}BNyDlBaYr@kKn@wKl@qJJkBDkCEcBEkB[aC_BiK}AgJWeBgAsIW}AQgBMkAEcA?{@BeAB]Ag@PcALw@\\kAX{@`@iA`@uA\\{ANiABwBCmBOwCMoBa@{FGoBAkA@cAPyGDuAKkBg@uDgAmGUmBEgAAiAD{@FaAXqEDkB@iBGoF?wAAiB?_BD}ALiBRcBj@qDZ{BJ_BJwABsBBuCAgDI}BKqAe@sCm@oC_AuEi@{COoBQiAOkA_@mAeBsE[cAIe@Im@QqAIeA?SAi@?eAFwBPuBLiBH_B@cBEqAM{BGs@Iy@g@yHaAkNM{BCiA?qABsBTgB\\_CVgBr@{ER_BHo@F_ALoBJcDXkIXgE`@mFb@}E",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1848018,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000019",
+   "Latitude": 41.04675,
+   "Longitude": -111.6745,
+   "Roadway": "I-84 Morgan to Henefer",
+   "EncodedPolyline": "e}oyFrlrhT`Mu[n@cBj@{AbEwKtCuHdBuEb@oBXiBPqBAoAA_@Di@?m@OqCQaBUyAU}@[eAi@qA_CiFiE_J{BaF}@_CgAyC}@sCs@kCo@mCk@sCUmA]wBa@mC[_Ca@aDeC_SwAsL_AsGo@gFu@_Gu@wGaBeLc@qCe@gC{DsS_@gDMkBE_B?MCy@@}CEiK?{J?mEA}W?{A@gBBqAHcBRuCTkBXoB`@wBVkA\\qAfEeN^{A^eBNyAHsB?{AE_BUkCa@{Bc@sAs@}A_AyAaBaBmA_AcAu@cAo@iAy@}@{@w@aAo@mAw@mB[kAMs@UuAI_BCoABwAFoAFkAZ}CR}CByBEkBUoB]wAg@sAaA{Aw@u@s@m@m@[a@Oi@UeCk@iEk@sDe@{@OGA}@WyBqAoAwAk@cAe@kAi@cCCi@KoACaBD{ALcA\\mBVsAdAaDbA_DTcATcBRkCBuBG}BMwB]{Ba@cBcFmWoD}PmC}Mc@eD_@sDS}DEsCI{DAqFIeBMwA]yBm@_DoDwPmGiYq@wDc@yDIiBOaE?_CD{BJ}BLeB\\mCb@yB`AsDx@eCp@gB`AgB~AuChGoKbDoFh@{@xFsJ~BiELWlBaDx@kBf@kB`@_CZoCN_CNgF@e@TwB\\wBj@iBl@}Ar@uAv@gAv@}@x@u@t@i@`Ag@vAc@vBo@zCaAfBm@`FyBzCqAfCeArGiDfD_CrCuBdAaA\\[`BcB|BkCrCsDzA_B",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  },
+  {
+   "Id": 1848021,
+   "Source": "ADX-WeatherForecast",
+   "SourceId": "21000048",
+   "Latitude": 41.04436,
+   "Longitude": -111.523308,
+   "Roadway": "I-84 Henefer to I-80 at Echo Jct",
+   "EncodedPolyline": "gnoyFt{tgTvBsCxAyBpB}C\\k@v@sAhBkDjAaCbDiHvG_OdDgG|B}D`FmIvC{EbUe_@pDgFvCkDzGkIxCiDfCmCfC_C|AqAtAkAhCqBfQyNvL{JdCuBfCeB`Aq@~BwApE}BtEeClAaAbD}CnBgCHKdCsE|C_GdFiJ|MqVfCsExBgD`BcC`CkDhO}TfMyQzEiH|BwCtCyC`KmJ`FoElBiB|@eA|AmB|@}AjAuBvCmFvGgLpHgMzCsEhBgCnBgC|BkCtC}C`FuE`FkEvFsD|CqB|D}B~KgFbGwCzKeFlK}ErHqD@?jBi@hC{@pCcBt@mAr@{AVk@|@wE\\oE",
+   "LastUpdated": 1796666416,
+   "ForecastInfo": [
+    {
+     "Timeframe": "0 to 3 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "3 to 6 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "6 to 9 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "9 to 12 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "12 to 15 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "15 to 18 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "18 to 21 hours",
+     "Condition": "Green",
+     "ConditionReason": "Dry"
+    },
+    {
+     "Timeframe": "21 to 24 hours",
+     "Condition": "Unknown",
+     "ConditionReason": "Unknown"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "capturedAt": "2026-12-07T19:11:41.486Z",
+ "endpoint": "wp-json/wp/v2/posts?categories=6",
+ "data": [
+  {
+   "id": 12571,
+   "date_gmt": "2026-11-25T23:27:26",
+   "modified_gmt": "2026-11-30T22:27:44",
+   "link": "https://ogdenvalley.udot.utah.gov/%f0%9f%9a%a7-road-closure-alert-%f0%9f%9a%a7/",
+   "title": {
+    "rendered": "🚧 Road Closure Alert 🚧"
+   },
+   "content": {
+    "rendered": "\n<p class=\"wp-block-paragraph\">Monte Cristo Highway (SR-39) is <strong>CLOSED</strong> for the winter as of Monday, Nov. 30 at 11 a.m. The closure extends between milepost 37, just east of Huntsville near Ant Flat Road, and milepost 56 near Woodruff in Rich County.&nbsp;</p>\n",
+    "protected": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,333 @@
+{
+ "capturedAt": "2026-12-07T19:11:41.486Z",
+ "endpoint": "/api/v2/get/messagesigns",
+ "note": "trimmed to records within 0.15° of the valley box",
+ "data": [
+  {
+   "Id": "ADX--71802",
+   "Name": "I-15 SB @ 200 N / MP 335.18, CFD",
+   "Roadway": "I-15",
+   "DirectionOfTravel": "Southbound",
+   "Messages": [
+    "TIME TO I-215\nVIA I-15\t19min\nVIA LEGACY\t21min"
+   ],
+   "Latitude": 41.116276,
+   "Longitude": -112.017142,
+   "LastUpdated": 1796665491
+  },
+  {
+   "Id": "ADX--71970",
+   "Name": "Legacy Pkwy SR-67 SB @ 250 S / MP 11.31, FRM",
+   "Roadway": "Legacy",
+   "DirectionOfTravel": "Southbound",
+   "Messages": [
+    "TIME TO\nI-215\t11min\nAIRPORT\t17min"
+   ],
+   "Latitude": 40.980902,
+   "Longitude": -111.899635,
+   "LastUpdated": 1796665491
+  },
+  {
+   "Id": "ADX--72079",
+   "Name": "US-89/91 / 1100 S EB @ Michelle Dr / MP 2.26, BRC",
+   "Roadway": "US-89",
+   "DirectionOfTravel": "Eastbound",
+   "Messages": [
+    "TIME TO\nLOGAN\t25min\nBEAR LAKE\t1hr 30min"
+   ],
+   "Latitude": 41.485917,
+   "Longitude": -112.01232,
+   "LastUpdated": 1796670345
+  },
+  {
+   "Id": "ADX--72081",
+   "Name": "US-89/91 / 1100 S WB @ Michelle Dr / MP 2.26, BRC",
+   "Roadway": "US-89",
+   "DirectionOfTravel": "Westbound",
+   "Messages": [
+    "TIME TO\n12TH ST\t17min\nSLC\t44min"
+   ],
+   "Latitude": 41.487031,
+   "Longitude": -112.012313,
+   "LastUpdated": 1796665491
+  },
+  {
+   "Id": "ADX--72083",
+   "Name": "US-89/91 SB @ 800 S / MP 17.38, WVL",
+   "Roadway": "US-89",
+   "DirectionOfTravel": "Southbound",
+   "Messages": [
+    "TIME TO\nI-15\t16min\n12TH ST\t30min"
+   ],
+   "Latitude": 41.620703,
+   "Longitude": -111.929826,
+   "LastUpdated": 1796668914
+  },
+  {
+   "Id": "ADX--238248",
+   "Name": "US-89 @ 1500 E, LGN",
+   "Roadway": "US-89",
+   "DirectionOfTravel": "Eastbound",
+   "Messages": [
+    "NO_MESSAGE"
+   ],
+   "Latitude": 41.743793,
+   "Longitude": -111.796128,
+   "LastUpdated": 1796651249
+  },
+  {
+   "Id": "ADX--72087",
+   "Name": "US-89 SB @ Green Rd / MP 398.86, FRU",
+   "Roadway": "US-89",
+   "DirectionOfTravel": "Southbound",
+   "Messages": [
+    "NO_MESSAGE"
+   ],
+   "Latitude": 41.028349,
+   "Longitude": -111.910665,
+   "LastUpdated": 1796651245
+  },
+  {
+   "Id": "ADX--72089",
+   "Name": "US-89 SB @ Shephard Ln / MP 396.65, FRM",
+   "Roadway": "US-89",
+   "DirectionOfTravel": "Southbound",
+   "Messages": [
+    "TIME TO I-215\nVIA LEGACY\t12min\nVIA I-15\t11min"
+   ],
+   "Latitude": 41.000288,
+   "Longitude": -111.908222,
+   "LastUpdated": 1796665491
+  },
+  {
+   "Id": "ADX--72091",
+   "Name": "West Davis Hwy / SR-177 SB @ Milepost 3.06.FRM",
+   "Roadway": "SR-177",
+   "DirectionOfTravel": "Southbound",
+   "Messages": [
+    "NO_MESSAGE"
+   ],
+   "Latitude": 40.982198,
+   "Longitude": -111.937808,
+   "LastUpdated": 1796667532
+  },
+  {
+   "Id": "ADX--71744",
+   "Name": "I-15 NB @ 3200 N / MP 350.3, PLV",
+   "Roadway": "I-15",
+   "DirectionOfTravel": "Northbound",
+   "Messages": [
+    "TIME TO\nTREMONTON\t23min\nBRIGHAM CY\t10min"
+   ],
+   "Latitude": 41.320558,
+   "Longitude": -112.026625,
+   "LastUpdated": 1796668292
+  },
+  {
+   "Id": "ADX--71758",
+   "Name": "I-15 NB @ 800 S / MP 327.4, KAY",
+   "Roadway": "I-15",
+   "DirectionOfTravel": "Northbound",
+   "Messages": [
+    "TIME TO\nANTELOPE DR\t5min\nOGDEN 31 ST\t13min"
+   ],
+   "Latitude": 41.021291,
+   "Longitude": -111.941915,
+   "LastUpdated": 1796665491
+  },
+  {
+   "Id": "ADX--71794",
+   "Name": "I-15 SB @ 1800 N / Harrisville Rd,  / MP 348.23, FRW",
+   "Roadway": "I-15",
+   "DirectionOfTravel": "Southbound",
+   "Messages": [
+    "TIME TO\nANTELOPE DR\t13min\nSLC\t30min"
+   ],
+   "Latitude": 41.290673,
+   "Longitude": -112.026791,
+   "LastUpdated": 1796665491
+  },
+  {
+   "Id": "ADX--71804",
+   "Name": "I-15 SB @ 300 S / MP 356.28, WIL",
+   "Roadway": "I-15",
+   "DirectionOfTravel": "Southbound",
+   "Messages": [
+    "TIME TO\n12TH ST\t10min\nANTELOPE DR\t20min"
+   ],
+   "Latitude": 41.403692,
+   "Longitude": -112.048316,
+   "LastUpdated": 1796665491
+  },
+  {
+   "Id": "ADX--4672740",
+   "Name": "I-15 NB @ Milepost 374.6, BE",
+   "Roadway": "I-15",
+   "DirectionOfTravel": "Northbound",
+   "Messages": [
+    "NO_MESSAGE"
+   ],
+   "Latitude": 41.654454,
+   "Longitude": -112.116214,
+   "LastUpdated": 1796651173
+  },
+  {
+   "Id": "ADX--238237",
+   "Name": "I-84 / Weber Canyon EB @ MP 86.68, SWE",
+   "Roadway": "I-84",
+   "DirectionOfTravel": "Eastbound",
+   "Messages": [
+    "NO_MESSAGE"
+   ],
+   "Latitude": 41.136843,
+   "Longitude": -111.936994,
+   "LastUpdated": 1796651173
+  },
+  {
+   "Id": "ADX--248242",
+   "Name": "Legacy Pkwy / SR-67 NB @ 1400 N / MP 8.47, CVL",
+   "Roadway": "Legacy",
+   "DirectionOfTravel": "Northbound",
+   "Messages": [
+    "NO_MESSAGE"
+   ],
+   "Latitude": 40.935692,
+   "Longitude": -111.892535,
+   "LastUpdated": 1796651174
+  },
+  {
+   "Id": "ADX--71816",
+   "Name": "I-15 SB @ 800 N / MP 364.92, BRC",
+   "Roadway": "I-15",
+   "DirectionOfTravel": "Southbound",
+   "Messages": [
+    "TIME TO\nOGDEN 12 ST\t16min\nSLC\t43min"
+   ],
+   "Latitude": 41.520313,
+   "Longitude": -112.065365,
+   "LastUpdated": 1796665491
+  },
+  {
+   "Id": "ADX--71958",
+   "Name": "I-84 / Weber Canyon WB @ Milepost 91.35, MN",
+   "Roadway": "I-84",
+   "DirectionOfTravel": "Westbound",
+   "Messages": [
+    "TRUCKS / SEMIS\nSLOW DOWN",
+    "TRUCKS / SEMIS\nSHARP CURVES AHEAD"
+   ],
+   "Latitude": 41.14015,
+   "Longitude": -111.849431,
+   "LastUpdated": 1796665491
+  },
+  {
+   "Id": "ADX--71834",
+   "Name": "I-15 SB @ River Valley Dr / 3650 S / MP 341.17, RDL",
+   "Roadway": "I-15",
+   "DirectionOfTravel": "Southbound",
+   "Messages": [
+    "ANTELOPE DR\nVIA I-15\t8min\nVIA I84 / US89\t10min"
+   ],
+   "Latitude": 41.196158,
+   "Longitude": -112.000873,
+   "LastUpdated": 1796665491
+  },
+  {
+   "Id": "ADX--71748",
+   "Name": "I-15 NB @ 4000 S / MP 340.76, RDL",
+   "Roadway": "I-15",
+   "DirectionOfTravel": "Northbound",
+   "Messages": [
+    "TIME TO\n12TH ST\t4min\n2700 N\t8min"
+   ],
+   "Latitude": 41.190539,
+   "Longitude": -112.003726,
+   "LastUpdated": 1796665491
+  },
+  {
+   "Id": "ADX--72085",
+   "Name": "US-89 NB @ 1700 N / MP 402.6, LTN",
+   "Roadway": "US-89",
+   "DirectionOfTravel": "Northbound",
+   "Messages": [
+    "RIVERDALE RD\nVIA US89\t12min\nVIA I-84\t9min"
+   ],
+   "Latitude": 41.084688,
+   "Longitude": -111.910042,
+   "LastUpdated": 1796670307
+  },
+  {
+   "Id": "ADX--71730",
+   "Name": "I-15 NB @ 1100 S / MP 333.54, CFD",
+   "Roadway": "I-15",
+   "DirectionOfTravel": "Northbound",
+   "Messages": [
+    "TIME TO\n5600 S\t5min\n31 ST\t8min"
+   ],
+   "Latitude": 41.097949,
+   "Longitude": -111.998105,
+   "LastUpdated": 1796665491
+  },
+  {
+   "Id": "ADX--71796",
+   "Name": "I-15 SB @ 2000 N / MP 321.27, CVL",
+   "Roadway": "I-15",
+   "DirectionOfTravel": "Southbound",
+   "Messages": [
+    "AIRPORT\nVIA I-215\t15min\nVIA I-15\t15min"
+   ],
+   "Latitude": 40.944541,
+   "Longitude": -111.89176,
+   "LastUpdated": 1796665491
+  },
+  {
+   "Id": "ADX--71824",
+   "Name": "I-15 SB @ Burton Ln / MP 326.9, KAY",
+   "Roadway": "I-15",
+   "DirectionOfTravel": "Southbound",
+   "Messages": [
+    "TIME TO I-215\nVIA I-15\t12min\nVIA LEGACY\t14min"
+   ],
+   "Latitude": 41.012474,
+   "Longitude": -111.941823,
+   "LastUpdated": 1796665491
+  },
+  {
+   "Id": "ADX--71928",
+   "Name": "I-80 WB @ Echo Canyon / Rest Stop / MP 170.44, SU",
+   "Roadway": "I-80",
+   "DirectionOfTravel": "Westbound",
+   "Messages": [
+    "TIME TO\nPARK CITY\t24min\nOGDEN\t41min"
+   ],
+   "Latitude": 41.004062,
+   "Longitude": -111.385188,
+   "LastUpdated": 1796666885
+  },
+  {
+   "Id": "ADX--71742",
+   "Name": "I-15 NB @ 200 S / MP 356.43, WIL",
+   "Roadway": "I-15",
+   "DirectionOfTravel": "Northbound",
+   "Messages": [
+    "TIME TO\nLOGAN\t34min\nBEAR LAKE\t1hr 30min"
+   ],
+   "Latitude": 41.405993,
+   "Longitude": -112.048637,
+   "LastUpdated": 1796670350
+  },
+  {
+   "Id": "ADX--71668",
+   "Name": "12th St / Ogden Canyon Rd / SR-39 EB @ Harrison Blvd / MP 8, OGD",
+   "Roadway": "SR-39",
+   "DirectionOfTravel": "Eastbound",
+   "Messages": [
+    "ROADWORK\n5 MILE\nAHEAD",
+    "ROADWORK\nONE WAY\nFLAGGING"
+   ],
+   "Latitude": 41.240073,
+   "Longitude": -111.940137,
+   "LastUpdated": 1796665491
+  }
+ ]
+}
