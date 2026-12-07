@@ -1,0 +1,110 @@
+// OV Roads Worker: cron poller + read-only API. Static assets (the built
+// SvelteKit app) are served by the ASSETS binding for every other path.
+
+import { checkIntegrity } from '../../src/lib/shared/integrity';
+import type { Snapshot } from '../../src/lib/shared/types';
+import { makeGet, poll, SNAPSHOT_KEY, UDOT_BUDGET_PER_RUN } from './poll';
+
+export interface Env {
+	SNAPSHOT: KVNamespace;
+	ASSETS: Fetcher;
+	UDOT_API_KEY: string;
+}
+
+const STALE_MS = 15 * 60_000;
+
+async function readSnapshot(env: Env): Promise<{ text: string; snap: Snapshot } | null> {
+	const text = await env.SNAPSHOT.get(SNAPSHOT_KEY);
+	if (!text) return null;
+	return { text, snap: JSON.parse(text) as Snapshot };
+}
+
+function json(body: unknown, init: ResponseInit = {}): Response {
+	return new Response(typeof body === 'string' ? body : JSON.stringify(body), {
+		...init,
+		headers: { 'Content-Type': 'application/json; charset=utf-8', ...(init.headers ?? {}) }
+	});
+}
+
+async function handleSnapshot(req: Request, env: Env): Promise<Response> {
+	const s = await readSnapshot(env);
+	if (!s)
+		return json(
+			{ error: 'No snapshot yet — the first poll has not completed.' },
+			{ status: 503, headers: { 'Cache-Control': 'no-store' } }
+		);
+	const etag = `"${s.snap.generatedAt}"`;
+	const headers = {
+		ETag: etag,
+		'Cache-Control': 'public, max-age=30, stale-while-revalidate=120',
+		'Access-Control-Allow-Origin': '*'
+	};
+	if (req.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers });
+	return json(s.text, { headers });
+}
+
+async function handleHealth(env: Env): Promise<Response> {
+	const s = await readSnapshot(env);
+	const now = Date.now();
+	if (!s)
+		return json(
+			{ ok: false, error: 'no snapshot' },
+			{ status: 503, headers: { 'Cache-Control': 'no-store' } }
+		);
+	const problems = checkIntegrity(s.snap);
+	const sources = Object.fromEntries(
+		Object.entries(s.snap.sources).map(([k, h]) => [
+			k,
+			{ ...h, ageSeconds: h?.fetchedAt ? Math.round((now - h.fetchedAt) / 1000) : null }
+		])
+	);
+	const core = ['udot-events', 'udot-roadconditions'] as const;
+	const stale = core.filter((k) => {
+		const f = s.snap.sources[k]?.fetchedAt;
+		return !f || now - f > STALE_MS;
+	});
+	const ok = problems.length === 0 && stale.length === 0;
+	return json(
+		{
+			ok,
+			generatedAt: s.snap.generatedAt,
+			snapshotAgeSeconds: Math.round((now - s.snap.generatedAt) / 1000),
+			udotCallsLastRun: s.snap.run?.udotCalls ?? null,
+			udotBudgetPerRun: UDOT_BUDGET_PER_RUN,
+			cronIntervalMinutes: 2,
+			lastRunMs: s.snap.run?.durationMs ?? null,
+			staleCoreSources: stale,
+			integrity: { ok: problems.length === 0, problems },
+			sources
+		},
+		{ status: ok ? 200 : 503, headers: { 'Cache-Control': 'no-store' } }
+	);
+}
+
+export async function runPoll(env: Env, now = Date.now()): Promise<Snapshot> {
+	const start = Date.now();
+	let prev: Snapshot | null = null;
+	try {
+		prev = (await readSnapshot(env))?.snap ?? null;
+		if (prev && prev.version !== 1) prev = null;
+	} catch {
+		prev = null;
+	}
+	const { snapshot, udotCalls } = await poll(env, prev, now, makeGet());
+	snapshot.run = { udotCalls, durationMs: Date.now() - start };
+	await env.SNAPSHOT.put(SNAPSHOT_KEY, JSON.stringify(snapshot));
+	return snapshot;
+}
+
+export default {
+	async fetch(req, env): Promise<Response> {
+		const url = new URL(req.url);
+		if (url.pathname === '/api/snapshot') return handleSnapshot(req, env);
+		if (url.pathname === '/api/health') return handleHealth(env);
+		if (url.pathname.startsWith('/api/')) return json({ error: 'not found' }, { status: 404 });
+		return env.ASSETS.fetch(req);
+	},
+	async scheduled(controller, env, ctx): Promise<void> {
+		ctx.waitUntil(runPoll(env, controller.scheduledTime));
+	}
+} satisfies ExportedHandler<Env>;

@@ -1,0 +1,237 @@
+// One cron run: decide which sources are due, fetch them (≤ 9 UDOT calls),
+// normalize, merge with the previous snapshot's last good data, compute
+// corridor statuses and write one snapshot to KV.
+
+import { NWS_POINTS } from '../../src/lib/corridors';
+import type { NwsPoint, Snapshot, SourceHealth, SourceName } from '../../src/lib/shared/types';
+import { buildSnapshot, emptyParts, type Parts } from './build';
+import * as N from './normalize';
+import { alertsForZones, normalizeForecast, resolvePoint } from './nws';
+import { parseParking } from './parking';
+
+export const USER_AGENT = 'OVRoads/1.0 (+https://ovroads.com)';
+export const UDOT_BASE = 'https://www.udottraffic.utah.gov/api/';
+export const SNAPSHOT_KEY = 'snapshot:v1';
+/** UDOT allows 10 calls / 60 s per key; the cron runs every 2 minutes. */
+export const UDOT_BUDGET_PER_RUN = 9;
+
+const MIN = 60_000;
+
+interface Job {
+	source: SourceName;
+	/** Target refresh interval. */
+	every: number;
+	udot?: string;
+	apply: (raw: unknown, parts: Parts, now: number) => number;
+}
+
+/** UDOT endpoints, confirmed against the live API 2026-12-07. */
+const UDOT_JOBS: Job[] = [
+	{
+		source: 'udot-events',
+		every: 2 * MIN,
+		udot: 'v2/get/event',
+		apply: (r, p, n) => (p.events = N.normalizeEvents(r, n)).length
+	},
+	{
+		source: 'udot-roadconditions',
+		every: 2 * MIN,
+		udot: 'v3/get/roadconditions',
+		apply: (r, p, n) => (p.roadConditions = N.normalizeRoadConditions(r, n)).length
+	},
+	{
+		source: 'udot-messagesigns',
+		every: 2 * MIN,
+		udot: 'v2/get/messagesigns',
+		apply: (r, p, n) => (p.signs = N.normalizeSigns(r, n)).length
+	},
+	{
+		source: 'udot-alerts',
+		every: 2 * MIN,
+		udot: 'v2/get/alerts',
+		apply: (r, p, n) => (p.udotAlerts = N.normalizeUdotAlerts(r, n)).length
+	},
+	{
+		source: 'udot-servicevehicles',
+		every: 2 * MIN,
+		udot: 'v2/get/servicevehicles',
+		apply: (r, p, n) => (p.plows = N.normalizePlows(r, n)).length
+	},
+	{
+		source: 'udot-weatherstations',
+		every: 10 * MIN,
+		udot: 'v2/get/weatherstations',
+		apply: (r, p, n) => (p.stations = N.normalizeStations(r, n)).length
+	},
+	{
+		source: 'udot-mountainpasses',
+		every: 10 * MIN,
+		udot: 'v2/get/mountainpasses',
+		apply: (r, p) => (p.passes = N.normalizePasses(r)).length
+	},
+	// Large statewide payloads that change slowly: every 30 min keeps CPU per run low.
+	{
+		source: 'udot-cameras',
+		every: 30 * MIN,
+		udot: 'v2/get/cameras',
+		apply: (r, p) => (p.cameras = N.normalizeCameras(r)).length
+	},
+	{
+		source: 'udot-futuredrivingconditions',
+		every: 30 * MIN,
+		udot: 'v2/get/futuredrivingconditions',
+		apply: (r, p, n) => (p.drivingForecasts = N.normalizeDrivingForecasts(r, n)).length
+	}
+];
+
+/** Due if never fetched, or the interval has elapsed. Failures back off to ≥ 6 min. */
+export function isDue(h: SourceHealth | undefined, every: number, now: number): boolean {
+	if (!h?.attemptedAt) return true;
+	const wait = h.ok ? every : Math.max(every, 6 * MIN);
+	return now - h.attemptedAt >= wait - 20_000; // slack for cron jitter
+}
+
+export interface PollEnv {
+	UDOT_API_KEY: string;
+}
+
+export type HttpGet = (url: string, init?: { text?: boolean }) => Promise<unknown>;
+
+export function makeGet(fetchImpl: typeof fetch = fetch): HttpGet {
+	return async (url, init) => {
+		const res = await fetchImpl(url, {
+			headers: { 'User-Agent': USER_AGENT, Accept: init?.text ? 'text/html' : 'application/json' },
+			signal: AbortSignal.timeout(20_000)
+		});
+		if (!res.ok) throw new Error(`HTTP ${res.status}`);
+		return init?.text ? res.text() : res.json();
+	};
+}
+
+function partsFrom(prev: Snapshot | null): Parts {
+	if (!prev) return emptyParts();
+	const { version: _v, generatedAt: _g, corridors: _c, sources: _s, ...parts } = prev;
+	return { ...emptyParts(), ...parts };
+}
+
+/** Strip anything that could carry the key from an error message. */
+function cleanError(e: unknown, key: string): string {
+	const msg = e instanceof Error ? e.message : String(e);
+	return (key ? msg.split(key).join('***') : msg).slice(0, 200);
+}
+
+export async function poll(
+	env: PollEnv,
+	prev: Snapshot | null,
+	now: number,
+	get: HttpGet
+): Promise<{ snapshot: Snapshot; udotCalls: number }> {
+	const parts = partsFrom(prev);
+	const sources: Partial<Record<SourceName, SourceHealth>> = { ...(prev?.sources ?? {}) };
+	let udotCalls = 0;
+
+	const record = async (source: SourceName, fn: () => Promise<number>) => {
+		const before = sources[source];
+		try {
+			const count = await fn();
+			sources[source] = { ok: true, fetchedAt: now, attemptedAt: now, count };
+		} catch (e) {
+			// Keep the last good data and its fetchedAt; mark the failure.
+			sources[source] = {
+				ok: false,
+				fetchedAt: before?.fetchedAt ?? null,
+				attemptedAt: now,
+				error: cleanError(e, env.UDOT_API_KEY),
+				count: before?.count
+			};
+		}
+	};
+
+	const tasks: Promise<void>[] = [];
+
+	// UDOT — budgeted.
+	for (const job of UDOT_JOBS) {
+		if (!isDue(sources[job.source], job.every, now)) continue;
+		if (udotCalls >= UDOT_BUDGET_PER_RUN) break;
+		udotCalls++;
+		const url = `${UDOT_BASE}${job.udot}?key=${encodeURIComponent(env.UDOT_API_KEY)}&format=json`;
+		tasks.push(record(job.source, async () => job.apply(await get(url), parts, now)));
+	}
+
+	// Ogden Valley WordPress closure notices (category 6), one request.
+	if (isDue(sources['ov-notices'], 2 * MIN, now)) {
+		tasks.push(
+			record('ov-notices', async () => {
+				const raw = await get(
+					'https://ogdenvalley.udot.utah.gov/wp-json/wp/v2/posts?categories=6&per_page=100&_fields=id,date_gmt,modified_gmt,link,title,content'
+				);
+				return (parts.notices = N.normalizeNotices(raw)).length;
+			})
+		);
+	}
+
+	// Resort parking from the road-information page, one request. A parse
+	// failure is not a fetch failure: it simply yields no parking cards.
+	if (isDue(sources['ov-parking'], 2 * MIN, now)) {
+		tasks.push(
+			record('ov-parking', async () => {
+				const html = (await get('https://ogdenvalley.udot.utah.gov/road-information/', {
+					text: true
+				})) as string;
+				return (parts.parking = parseParking(html, now)).length;
+			})
+		);
+	}
+
+	// NWS: resolve points once, forecasts every 30 min, alerts every run.
+	const weather: Record<string, NwsPoint> = { ...parts.weather };
+	for (const p of NWS_POINTS) {
+		weather[p.key] ??= {
+			...p,
+			forecastUrl: null,
+			zones: [],
+			forecast: null,
+			alerts: [],
+			alertsFetchedAt: null
+		};
+	}
+	if (isDue(sources['nws-forecast'], 30 * MIN, now)) {
+		tasks.push(
+			record('nws-forecast', async () => {
+				let ok = 0;
+				const errors: string[] = [];
+				await Promise.all(
+					NWS_POINTS.map(async (p) => {
+						try {
+							const w = weather[p.key];
+							if (!w.forecastUrl || w.zones.length === 0) Object.assign(w, await resolvePoint(get, p));
+							w.forecast = normalizeForecast(await get(w.forecastUrl!), now);
+							ok++;
+						} catch (e) {
+							errors.push(`${p.key}: ${cleanError(e, '')}`);
+						}
+					})
+				);
+				if (ok === 0) throw new Error(errors.join('; ') || 'no forecasts');
+				return ok;
+			})
+		);
+	}
+	tasks.push(
+		record('nws-alerts', async () => {
+			const raw = await get('https://api.weather.gov/alerts/active?area=UT');
+			let n = 0;
+			for (const w of Object.values(weather)) {
+				if (w.zones.length === 0) continue; // zones resolve with the first forecast fetch
+				w.alerts = alertsForZones(raw, w.zones);
+				w.alertsFetchedAt = now;
+				n += w.alerts.length;
+			}
+			return n;
+		})
+	);
+
+	await Promise.all(tasks);
+	parts.weather = weather;
+	return { snapshot: buildSnapshot(parts, sources, now), udotCalls };
+}

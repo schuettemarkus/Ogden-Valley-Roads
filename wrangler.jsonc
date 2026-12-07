@@ -1,0 +1,21 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "ovroads",
+	"main": "worker/src/index.ts",
+	"compatibility_date": "2026-11-01",
+	"observability": { "enabled": true },
+	// Built SvelteKit app. The Worker only runs first for /api/*.
+	"assets": {
+		"directory": "build",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": ["/api/*"]
+	},
+	// 720 KV writes/day at a 2-minute interval (free tier: 1,000/day).
+	"triggers": { "crons": ["*/2 * * * *"] },
+	"kv_namespaces": [
+		// Replace id with the output of `wrangler kv namespace create SNAPSHOT` before the first deploy.
+		{ "binding": "SNAPSHOT", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }
+	]
+	// Secrets (never in this file): UDOT_API_KEY — `wrangler secret put UDOT_API_KEY`.
+}
