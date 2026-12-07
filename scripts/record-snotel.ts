@@ -12,5 +12,8 @@ const [d, h] = await Promise.all([
 ]);
 const capturedAt = new Date(now).toISOString();
 writeFileSync('test/recorded/snotel-daily.json', JSON.stringify({ capturedAt, endpoint: u.daily, data: d }));
-writeFileSync('test/recorded/snotel-hourly.json', JSON.stringify({ capturedAt, endpoint: u.hourly, data: h }));
+writeFileSync(
+	'test/recorded/snotel-hourly.json',
+	JSON.stringify({ capturedAt, endpoint: u.hourly, data: h })
+);
 console.log('saved', capturedAt);
