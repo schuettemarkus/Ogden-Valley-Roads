@@ -219,6 +219,17 @@
 		applyVisibility();
 	});
 
+	// Re-frame the map whenever the region changes (switcher in the navbar).
+	let framed: string | null = null;
+	$effect(() => {
+		const r = region.current;
+		if (!map || framed === r.id) return;
+		framed = r.id;
+		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		selected = null;
+		map.fitBounds(r.bounds, { padding: 24, duration: reduce ? 0 : 900 });
+	});
+
 	onMount(() => {
 		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		map = new maplibregl.Map({
@@ -230,6 +241,7 @@
 			fadeDuration: reduce ? 0 : 300
 		});
 		map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+		framed = region.current.id; // the initial view already uses this region's bounds
 		map.on('load', () => install(map!));
 		const clickable = [
 			'events-point',
