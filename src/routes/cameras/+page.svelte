@@ -1,0 +1,69 @@
+<script lang="ts">
+	import { CORRIDORS } from '#lib/corridors.ts';
+	import { snapshot } from '#lib/app/snapshot.svelte.ts';
+	import { favorites } from '#lib/app/favorites.svelte.ts';
+	import CameraTile from '#lib/components/CameraTile.svelte';
+	import CameraViewer from '#lib/components/CameraViewer.svelte';
+	import type { Camera } from '#lib/shared/types.ts';
+
+	const cams = $derived(snapshot.data?.cameras ?? []);
+	const mine = $derived(
+		favorites.ids.map((id) => cams.find((c) => c.id === id)).filter((c): c is Camera => !!c)
+	);
+	const groups = $derived(
+		CORRIDORS.map((c) => ({ c, cams: cams.filter((x) => x.corridorId === c.id) })).filter(
+			(g) => g.cams.length
+		)
+	);
+	let viewer = $state<{ list: Camera[]; start: number } | null>(null);
+</script>
+
+<svelte:head><title>Cameras — OV Roads</title></svelte:head>
+
+<h1 class="tight text-[32px] leading-[36px] font-bold">Cameras</h1>
+<p class="mt-1 text-ink-2">
+	UDOT traffic cameras, refreshed every 60 seconds. Tap to enlarge; star to pin to your status screen.
+</p>
+
+{#if !snapshot.data}
+	<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+		{#each Array(6) as _, i (i)}<div class="skeleton aspect-video w-full rounded-xl"></div>{/each}
+	</div>
+{:else}
+	{#if mine.length}
+		<section class="mt-6">
+			<h2 class="tight text-[20px] font-semibold">My cameras</h2>
+			<div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{#each mine as cam, i (cam.id)}<CameraTile
+						{cam}
+						onopen={() => (viewer = { list: mine, start: i })}
+					/>{/each}
+			</div>
+		</section>
+	{/if}
+	{#each groups as g (g.c.id)}
+		<section class="mt-8">
+			<h2 class="tight text-[20px] font-semibold">
+				{g.c.name} <span class="mono text-[13px] font-normal text-ink-3">{g.c.route}</span>
+			</h2>
+			<div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{#each g.cams as cam, i (cam.id)}<CameraTile
+						{cam}
+						onopen={() => (viewer = { list: g.cams, start: i })}
+					/>{/each}
+			</div>
+		</section>
+	{/each}
+	<p class="mt-8 text-[13px] text-ink-3">
+		Camera list and names from UDOT Traffic, fetched {snapshot.data.sources['udot-cameras']?.fetchedAt
+			? new Date(snapshot.data.sources['udot-cameras'].fetchedAt).toLocaleString('en-US', {
+					timeZone: 'America/Denver',
+					hour: 'numeric',
+					minute: '2-digit',
+					timeZoneName: 'short'
+				})
+			: '—'}. Images are served by UDOT.
+	</p>
+{/if}
+
+{#if viewer}<CameraViewer cams={viewer.list} start={viewer.start} onclose={() => (viewer = null)} />{/if}
