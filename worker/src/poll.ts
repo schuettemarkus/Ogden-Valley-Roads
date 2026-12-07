@@ -14,6 +14,8 @@ export const UDOT_BASE = 'https://www.udottraffic.utah.gov/api/';
 export const SNAPSHOT_KEY = 'snapshot:v1';
 /** UDOT allows 10 calls / 60 s per key; the cron runs every 2 minutes. */
 export const UDOT_BUDGET_PER_RUN = 9;
+/** Pause between consecutive UDOT calls within a run. */
+export const UDOT_GAP_MS = 750;
 
 const MIN = 60_000;
 
@@ -158,14 +160,24 @@ export async function poll(
 
 	const tasks: Promise<void>[] = [];
 
-	// UDOT — budgeted.
-	for (const job of UDOT_JOBS) {
-		if (!isDue(sources[job.source], job.every, now)) continue;
-		if (udotCalls >= UDOT_BUDGET_PER_RUN) break;
-		udotCalls++;
-		const url = `${UDOT_BASE}${job.udot}?key=${encodeURIComponent(env.UDOT_API_KEY)}&format=json`;
-		tasks.push(record(job.source, async () => job.apply(await get(url), parts, now)));
-	}
+	// UDOT — budgeted, one call at a time with a short gap so a run never
+	// bursts (the first production run's 9 parallel calls were all refused
+	// with 403 by UDOT's CDN). Stop early if UDOT starts refusing.
+	const dueUdot = UDOT_JOBS.filter((j) => isDue(sources[j.source], j.every, now)).slice(
+		0,
+		UDOT_BUDGET_PER_RUN
+	);
+	tasks.push(
+		(async () => {
+			for (const job of dueUdot) {
+				if (udotCalls > 0) await new Promise((r) => setTimeout(r, UDOT_GAP_MS));
+				udotCalls++;
+				const url = `${UDOT_BASE}${job.udot}?key=${encodeURIComponent(env.UDOT_API_KEY)}&format=json`;
+				await record(job.source, async () => job.apply(await get(url), parts, now));
+				if (/HTTP 4(03|29)/.test(sources[job.source]?.error ?? '') && !sources[job.source]?.ok) break;
+			}
+		})()
+	);
 
 	// Ogden Valley WordPress closure notices (category 6), one request.
 	if (isDue(sources['ov-notices'], 2 * MIN, now)) {
