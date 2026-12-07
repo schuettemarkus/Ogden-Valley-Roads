@@ -14,13 +14,13 @@ Spec: `../OV-Roads-Claude-Code-Prompt.md` (contains the UDOT key — keep it out
 
 ## Data sources
 
-UDOT Traffic API (9 endpoints) · UDOT Ogden Valley WP notices + parking page · NWS forecast/alerts/gridpoint snowfall · NRCS SNOTEL (AWDB) · avalanche.org public map layer (UAC ratings) · Valhalla on valhalla1.openstreetmap.de (drive times; replaced OSRM, whose times ran 15–25% long) · OSM (Divide road shape).
+UDOT Traffic API (9 endpoints) · UDOT Ogden Valley WP notices + parking page · NWS forecast/alerts/gridpoint snowfall · NRCS SNOTEL (AWDB) · avalanche.org public map layer (UAC ratings) · Open-Meteo (16-day model outlook, every 3 h, one request) · Valhalla on valhalla1.openstreetmap.de (drive times; replaced OSRM, whose times ran 15–25% long) · OSM (Divide road shape).
 
 ## Decisions the user made (override the original spec)
 
 - Drive times shown (Valhalla routing; location rounded to ~100 m leaves the device — About page says so). Location refreshes on app focus and every 5 min.
 - Brand is "UT Roads" (domain utroads.com later); regions Ogden Valley, Salt Lake, Park City, Provo & Sundance, Logan.
-- Starred resorts pin to the top of Heading to. Forecast = 7 daily tiles (icon + daytime high).
+- Starred resorts pin to the top of Heading to; sort toggle Fastest / Most snow (NWS 7-day). Forecast = 7 daily tiles (icon, daytime high, NWS snow) + 15-day snow bars: days 1–7 NWS gridpoint, days 8–15 Open-Meteo model outlook (hatched, labelled low confidence). Inspired by OpenSnow-style 15-day forecasts.
 - "No UDOT report" roads are passable for route choice (label unchanged).
 - Wet pavement = OPEN, not Caution.
 - Seasonal closures (Monte Cristo) excluded from the headline summary.

@@ -45,7 +45,7 @@ const regionList = REGIONS.map(
 			.join(', ')}.</p></section>`
 ).join('');
 
-const SOURCES = `<h2>Data sources</h2><ul><li>UDOT Traffic (events, road conditions, cameras, signs, weather stations, plows)</li><li>UDOT Ogden Valley closure notices and resort parking</li><li>National Weather Service forecasts, alerts and snowfall</li><li>Utah Avalanche Center danger ratings (avalanche.org)</li><li>NRCS SNOTEL snow depth</li></ul><p>Not affiliated with or endorsed by UDOT. Always obey posted signs. Machine-readable live data: <a href="/api/snapshot">/api/snapshot</a> (JSON), described in <a href="/llms.txt">/llms.txt</a>.</p>`;
+const SOURCES = `<h2>Data sources</h2><ul><li>UDOT Traffic (events, road conditions, cameras, signs, weather stations, plows)</li><li>UDOT Ogden Valley closure notices and resort parking</li><li>National Weather Service forecasts, alerts and snowfall</li><li>Utah Avalanche Center danger ratings (avalanche.org)</li><li>NRCS SNOTEL snow depth</li><li>Open-Meteo 15-day model outlook (days 8–15, low confidence)</li></ul><p>Not affiliated with or endorsed by UDOT. Always obey posted signs. Machine-readable live data: <a href="/api/snapshot">/api/snapshot</a> (JSON), described in <a href="/llms.txt">/llms.txt</a>.</p>`;
 
 const org = {
 	'@context': 'https://schema.org',
@@ -245,7 +245,7 @@ ${NAME} is an independent web app (not affiliated with UDOT). The server checks 
 - [Snapshot JSON](${SITE}/api/snapshot): everything the app shows, in one document. Key fields:
   - \`generatedAt\` (ms epoch) and \`sources\` (per-source fetch health).
   - \`corridors[]\`: \`id\`, \`name\`, \`status\` (CLOSED | RESTRICTED | DELAYS | CAUTION | OPEN | UNKNOWN), \`reason\`, \`sources\` (each with source, id and timestamp), \`lastUpdated\`, \`delayNote\`.
-  - \`events\`, \`roadConditions\`, \`cameras\`, \`signs\`, \`stations\` (UDOT); \`weather\` (NWS forecast, alerts, 7-day snowfall by point); \`snow\` (NRCS SNOTEL); \`avalanche\` (Utah Avalanche Center danger by zone); \`parking\`, \`notices\` (UDOT Ogden Valley).
+  - \`events\`, \`roadConditions\`, \`cameras\`, \`signs\`, \`stations\` (UDOT); \`weather\` (NWS forecast, alerts, 7-day snowfall by point); \`snow\` (NRCS SNOTEL); \`avalanche\` (Utah Avalanche Center danger by zone); \`parking\`, \`notices\` (UDOT Ogden Valley); \`outlook\` (Open-Meteo 16-day model snowfall and highs per ski area — low confidence beyond day 7).
 - [Health JSON](${SITE}/api/health): source freshness and data-integrity checks.
 - Please cite the original sources (UDOT Traffic, NWS, Utah Avalanche Center, NRCS) and the snapshot time; tell users to check udottraffic.utah.gov and obey posted signs.
 

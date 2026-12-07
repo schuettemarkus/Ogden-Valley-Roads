@@ -20,6 +20,25 @@
 	let { snap, stale }: { snap: Snapshot; stale: boolean } = $props();
 
 	const KEY = 'ovroads:dest:v1';
+	const SORT_KEY = 'ovroads:sort:v1';
+	// Rank by drive time, or by NWS forecast snow over the next 7 days ("powder finder").
+	let sortBy = $state<'time' | 'snow'>('time');
+	$effect(() => {
+		try {
+			if (localStorage.getItem(SORT_KEY) === 'snow') sortBy = 'snow';
+		} catch {
+			/* ignore */
+		}
+	});
+	function setSort(v: 'time' | 'snow') {
+		sortBy = v;
+		try {
+			localStorage.setItem(SORT_KEY, v);
+		} catch {
+			/* ignore */
+		}
+	}
+	const snow7 = (id: ResortId) => snap.weather[RESORT_BY_ID[id].nws]?.snow7d?.inches ?? null;
 	let open = $state<ResortId | null>(null);
 	let showAll = $state(false);
 	$effect(() => {
@@ -59,6 +78,7 @@
 			(a, b) =>
 				// Starred ski areas stay on top.
 				Number(!favResorts.has(a.r.id)) - Number(!favResorts.has(b.r.id)) ||
+				(sortBy === 'snow' ? (snow7(b.r.id) ?? -1) - (snow7(a.r.id) ?? -1) : 0) ||
 				(a.t?.minutes ?? Infinity) - (b.t?.minutes ?? Infinity) ||
 				// No drive times yet: this region's ski areas first.
 				Number(!region.current.resortIds.includes(a.r.id)) -
@@ -137,11 +157,32 @@
 			<h2 id="trip-title" class="tight text-[28px] leading-[32px] font-bold whitespace-nowrap">Heading to</h2>
 			<LocationChip />
 		</div>
-		<p class="mt-1 px-1 text-[13px] text-white/65">
-			{location.point
-				? 'Utah ski areas, fastest recommended route first'
-				: 'Set your location to rank ski areas by drive time'}
-		</p>
+		<div class="mt-3 flex items-center justify-between gap-3 px-1">
+			<p class="min-w-0 text-[13px] text-white/65">
+				{sortBy === 'snow'
+					? 'Most 7-day snow first (NWS)'
+					: location.point
+						? 'Fastest recommended route first'
+						: 'Set your location to rank by drive time'}
+			</p>
+			<div
+				class="flex shrink-0 rounded-full bg-white/10 p-0.5 ring-1 ring-white/15"
+				role="group"
+				aria-label="Sort ski areas"
+			>
+				{#each [['time', 'Fastest'], ['snow', 'Most snow']] as [v, label] (v)}
+					<button
+						class="h-8 rounded-full px-3 text-[13px] font-semibold transition-colors {sortBy === v
+							? 'bg-white text-[#0b1c3d]'
+							: 'text-white/80'}"
+						aria-pressed={sortBy === v}
+						onclick={() => setSort(v as 'time' | 'snow')}
+					>
+						{label}
+					</button>
+				{/each}
+			</div>
+		</div>
 
 		<ul class="mt-4 space-y-2" aria-label="Ski areas">
 			{#each visible as x (x.r.id)}
@@ -184,14 +225,23 @@
 										<path d="M5 17h14M6 17v2M18 17v2M4 13l2-6h12l2 6v4H4v-4ZM4 13h16" />
 									</svg>
 									<span class="truncate">
-										{ROAD[x.pick ? x.pick.worst : 'CLOSED']} · {x.r.area}{s7 != null && s7 >= 1
+										{ROAD[x.pick ? x.pick.worst : 'CLOSED']} · {x.r.area}{sortBy === 'time' &&
+										s7 != null &&
+										s7 >= 1
 											? ` · ❄ ${Math.round(s7)}″ / 7 d`
 											: ''}
 									</span>
 								</span>
 							</span>
 							<span class="shrink-0 text-right">
-								{#if x.t}
+								{#if sortBy === 'snow' && snow7(x.r.id) !== null}
+									<span class="nums block text-[18px] leading-[22px] font-extrabold text-[#9cc4ff]">
+										❄ {Math.round(snow7(x.r.id)!)}″
+									</span>
+									<span class="nums block text-[12px] text-white/60">
+										{x.t ? `${hm(x.t.minutes)} · ${x.t.miles} mi` : 'next 7 d'}
+									</span>
+								{:else if x.t}
 									<span class="nums block text-[18px] leading-[22px] font-extrabold">{hm(x.t.minutes)}</span>
 									<span class="nums block text-[12px] text-white/60">{x.t.miles} mi</span>
 								{:else if location.point}

@@ -22,7 +22,8 @@ export type SourceName =
 	| 'nws-alerts'
 	| 'nrcs-snotel'
 	| 'nac-avalanche'
-	| 'nws-snowfall';
+	| 'nws-snowfall'
+	| 'open-meteo';
 
 export const SOURCE_LABELS: Record<SourceName, string> = {
 	'udot-events': 'UDOT Traffic — events',
@@ -40,7 +41,8 @@ export const SOURCE_LABELS: Record<SourceName, string> = {
 	'nws-alerts': 'National Weather Service — alerts',
 	'nrcs-snotel': 'NRCS SNOTEL — snow stations',
 	'nac-avalanche': 'Utah Avalanche Center via avalanche.org',
-	'nws-snowfall': 'National Weather Service — snowfall forecast'
+	'nws-snowfall': 'National Weather Service — snowfall forecast',
+	'open-meteo': 'Open-Meteo — 16-day model outlook'
 };
 
 export interface SourceHealth {
@@ -232,7 +234,13 @@ export interface NwsPoint {
 	/** Gridpoint data URL (quantitative forecast). */
 	gridUrl?: string | null;
 	/** NWS quantitative snowfall forecast summed over the next 7 days, inches. */
-	snow7d?: { inches: number; updated: number | null; fetchedAt: number } | null;
+	snow7d?: {
+		inches: number;
+		updated: number | null;
+		fetchedAt: number;
+		/** Forecast snowfall per local (America/Denver) day, inches. */
+		days?: { date: string; inches: number }[];
+	} | null;
 }
 
 export interface ParkingLot {
@@ -303,6 +311,13 @@ export interface CorridorStatus {
 	lastUpdated: number | null;
 }
 
+export interface ResortOutlook {
+	resort: string;
+	fetchedAt: number;
+	/** date = YYYY-MM-DD (America/Denver); code = WMO weather code. */
+	days: { date: string; snowIn: number | null; highF: number | null; code: number | null }[];
+}
+
 export interface Snapshot {
 	version: typeof SNAPSHOT_VERSION;
 	generatedAt: number;
@@ -322,6 +337,8 @@ export interface Snapshot {
 	notices: Notice[];
 	snow: SnowStation[];
 	avalanche: AvalancheZone[];
+	/** Days 1–16 model outlook per ski area (Open-Meteo); the app shows days 8–15. */
+	outlook?: ResortOutlook[];
 	/** Diagnostics for /api/health. */
 	run?: { udotCalls: number; durationMs: number };
 }

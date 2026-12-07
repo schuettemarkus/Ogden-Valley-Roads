@@ -52,6 +52,10 @@
 				Utah Avalanche Center
 			</a> (via avalanche.org) — avalanche danger by zone.
 		</li>
+		<li>
+			<a class="underline" href="https://open-meteo.com" rel="noopener" target="_blank">Open-Meteo</a> — weather-model
+			outlook for days 8–15 of the snow chart, clearly marked as low confidence (NWS covers days 1–7).
+		</li>
 	</ul>
 	<p>
 		Resort lift, terrain and operating status are not shown: there is no public feed we can verify. Each ski

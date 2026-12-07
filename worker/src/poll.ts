@@ -10,6 +10,7 @@ import { alertsForZones, normalizeForecast, resolvePoint, snowfall7d } from './n
 import { parseParking } from './parking';
 import { normalizeSnotel, snotelUrls } from './snotel';
 import { NAC_MAP_LAYER, normalizeAvalanche } from './avalanche';
+import { normalizeOutlook, outlookUrl } from './outlook';
 
 export const USER_AGENT = 'UTRoads/1.0 (+https://github.com/schuettemarkus/Ogden-Valley-Roads)';
 export const UDOT_BASE = 'https://www.udottraffic.utah.gov/api/';
@@ -238,6 +239,16 @@ export async function poll(
 			record(
 				'nac-avalanche',
 				async () => (parts.avalanche = normalizeAvalanche(await get(NAC_MAP_LAYER))).length
+			)
+		);
+	}
+
+	// 16-day model outlook (Open-Meteo), every 3 h: one request for all ski areas.
+	if (isDue(sources['open-meteo'], 180 * MIN, now)) {
+		tasks.push(
+			record(
+				'open-meteo',
+				async () => (parts.outlook = normalizeOutlook(await get(outlookUrl()), now)).length
 			)
 		);
 	}
