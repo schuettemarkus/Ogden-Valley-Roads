@@ -7,7 +7,6 @@
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import Wordmark from '#lib/components/Wordmark.svelte';
 	import Freshness from '#lib/components/Freshness.svelte';
-	import Topo from '#lib/components/Topo.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -100,9 +99,8 @@
 	</nav>
 
 	<div class="min-w-0 flex-1">
-		<header class="relative overflow-hidden border-b border-line pt-[env(safe-area-inset-top)] text-ink">
-			<Topo />
-			<div class="relative flex h-16 items-center justify-between gap-4 px-4 lg:px-8">
+		<header class="glass sticky top-0 z-30 !border-x-0 !border-t-0 pt-[env(safe-area-inset-top)] text-ink">
+			<div class="flex h-14 items-center justify-between gap-4 px-4 lg:px-8">
 				<a href="/" class="lg:invisible" aria-label="OV Roads home"><Wordmark /></a>
 				<Freshness snap={snapshot.data} offline={snapshot.offline} />
 			</div>
@@ -117,28 +115,25 @@
 		<main
 			id="main"
 			class={page.url.pathname === '/map'
-				? 'h-[calc(100dvh-64px-64px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] lg:h-[calc(100dvh-64px)]'
-				: 'px-4 pt-5 pb-[calc(96px+env(safe-area-inset-bottom))] lg:px-8 lg:pb-12'}
+				? 'h-[calc(100dvh-56px-env(safe-area-inset-top))] lg:h-[calc(100dvh-56px)]'
+				: 'px-4 pt-4 pb-[calc(112px+env(safe-area-inset-bottom))] lg:px-8 lg:pb-12'}
 		>
 			{@render children()}
 		</main>
 	</div>
 </div>
 
-<!-- Mobile tab bar -->
-<nav
-	class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
-	aria-label="Main"
->
-	<div class="mx-auto flex max-w-xl">
+<!-- Mobile tab bar: floating glass capsule -->
+<nav class="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-40 lg:hidden" aria-label="Main">
+	<div class="glass mx-auto flex max-w-xl rounded-[30px] p-1.5 shadow-[var(--shadow-lg)]">
 		{#each tabs as t (t.href)}
 			<a
 				href={t.href}
-				class="flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold {active(
+				class="flex h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[24px] text-[11px] font-semibold transition-colors duration-150 {active(
 					t.href
 				)
-					? 'text-ink'
-					: 'text-ink-3'}"
+					? 'bg-ink/10 text-ink'
+					: 'text-ink-2'}"
 				aria-current={active(t.href) ? 'page' : undefined}
 			>
 				<svg
@@ -146,8 +141,9 @@
 					class="size-6"
 					fill="none"
 					stroke="currentColor"
-					stroke-width="2"
+					stroke-width={active(t.href) ? 2.4 : 2}
 					stroke-linecap="round"
+					stroke-linejoin="round"
 					aria-hidden="true"
 				>
 					<path d={t.icon} />

@@ -41,10 +41,24 @@
 			</div>
 		</section>
 	{/if}
+	{#if cams.length === 0}
+		<div class="mt-6 rounded-3xl bg-surface p-6 shadow-[var(--shadow)]">
+			<p class="text-[17px] font-semibold">Camera list not loaded yet</p>
+			<p class="mt-1 text-ink-2">
+				{snapshot.data.sources['udot-cameras']?.error
+					? 'UDOT refused our last request for the camera list. We retry every few minutes.'
+					: 'It loads with the next data update.'}
+				You can also see cameras at
+				<a class="font-semibold underline" href="https://udottraffic.utah.gov" rel="noopener" target="_blank">
+					udottraffic.utah.gov
+				</a>.
+			</p>
+		</div>
+	{/if}
 	{#each groups as g (g.c.id)}
 		<section class="mt-8">
 			<h2 class="tight text-[20px] font-semibold">
-				{g.c.name} <span class="mono text-[13px] font-normal text-ink-3">{g.c.route}</span>
+				{g.c.name} <span class="nums text-[13px] font-normal text-ink-3">{g.c.route}</span>
 			</h2>
 			<div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each g.cams as cam, i (cam.id)}<CameraTile

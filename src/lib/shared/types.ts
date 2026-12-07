@@ -19,7 +19,8 @@ export type SourceName =
 	| 'ov-notices'
 	| 'ov-parking'
 	| 'nws-forecast'
-	| 'nws-alerts';
+	| 'nws-alerts'
+	| 'nrcs-snotel';
 
 export const SOURCE_LABELS: Record<SourceName, string> = {
 	'udot-events': 'UDOT Traffic — events',
@@ -34,7 +35,8 @@ export const SOURCE_LABELS: Record<SourceName, string> = {
 	'ov-notices': 'UDOT Ogden Valley — closure notices',
 	'ov-parking': 'UDOT Ogden Valley — resort parking',
 	'nws-forecast': 'National Weather Service — forecast',
-	'nws-alerts': 'National Weather Service — alerts'
+	'nws-alerts': 'National Weather Service — alerts',
+	'nrcs-snotel': 'NRCS SNOTEL — snow stations'
 };
 
 export interface SourceHealth {
@@ -241,6 +243,23 @@ export interface ResortParking {
 	fillLabel: string | null;
 }
 
+export interface SnowStation {
+	triplet: string;
+	name: string;
+	elevationFt: number;
+	lat: number;
+	lon: number;
+	/** Latest hourly reading (station time converted to UTC). */
+	depthIn: number | null;
+	tempF: number | null;
+	readingAt: number | null;
+	/** Change in measured snow depth vs. the daily values 1 and 7 days earlier (not snowfall). */
+	depthChange24h: number | null;
+	depthChange7d: number | null;
+	/** Snow water equivalent, latest daily value. */
+	sweIn: number | null;
+}
+
 export interface CorridorStatus {
 	id: string;
 	status: Status;
@@ -277,6 +296,7 @@ export interface Snapshot {
 	weather: Record<string, NwsPoint>;
 	parking: ResortParking[];
 	notices: Notice[];
+	snow: SnowStation[];
 	/** Diagnostics for /api/health. */
 	run?: { udotCalls: number; durationMs: number };
 }

@@ -4,18 +4,7 @@ import { expect, test } from '@playwright/test';
 test('status board renders every corridor from the live snapshot', async ({ page }, info) => {
 	const snap = await (await page.request.get('/api/snapshot')).json();
 	await page.goto('/');
-	for (const name of [
-		'Ogden Canyon',
-		'Trappers Loop',
-		'Weber Canyon',
-		'Snowbasin Road',
-		'Powder Mountain Road',
-		'North Ogden Divide',
-		'Monte Cristo'
-	]) {
-		await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
-	}
-	// Every card's status word matches the snapshot.
+	await expect(page.getByRole('heading', { level: 1, name: 'Ogden Valley roads' })).toBeVisible();
 	const words: Record<string, string> = {
 		CLOSED: 'Closed',
 		RESTRICTED: 'Restricted',
@@ -25,16 +14,20 @@ test('status board renders every corridor from the live snapshot', async ({ page
 		UNKNOWN: 'No UDOT report'
 	};
 	for (const c of snap.corridors) {
-		await expect(page.locator(`a[href="/corridor/${c.id}"]`)).toContainText(words[c.status]);
+		const row = page.locator('li', { has: page.locator(`a[href="/corridor/${c.id}"]`) }).first();
+		await expect(row).toContainText(words[c.status]);
 	}
-	await expect(page.getByRole('link', { name: 'About' }).last()).toBeVisible();
+	// Status explainer opens on tap/click.
+	await page.locator('li button[aria-controls]').first().click();
+	await expect(page.getByRole('dialog').first()).toContainText('Why:');
+	await page.keyboard.press('Escape');
 	await page.screenshot({ path: `test-results/screens/home-${info.project.name}.png`, fullPage: true });
 });
 
 test('corridor detail shows sources', async ({ page }, info) => {
 	await page.goto('/corridor/ogden-canyon');
 	await expect(page.getByRole('heading', { level: 1, name: 'Ogden Canyon' })).toBeVisible();
-	await expect(page.getByText('Why this status')).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Why this status' })).toBeVisible();
 	await page.screenshot({
 		path: `test-results/screens/ogden-canyon-${info.project.name}.png`,
 		fullPage: true
@@ -46,14 +39,16 @@ test('cameras page lists UDOT cameras by corridor', async ({ page }, info) => {
 	await page.goto('/cameras');
 	await expect(page.getByRole('heading', { level: 1, name: 'Cameras' })).toBeVisible();
 	await expect(page.locator('figure')).toHaveCount(snap.cameras.length);
+	if (snap.cameras.length === 0) await expect(page.getByText('Camera list not loaded yet')).toBeVisible();
 	await page.waitForTimeout(1500);
 	await page.screenshot({ path: `test-results/screens/cameras-${info.project.name}.png`, fullPage: true });
 });
 
 test('mountain page shows route hint, parking rules and notices', async ({ page }, info) => {
 	await page.goto('/mountain');
-	await expect(page.getByText('Best route to the resort')).toBeVisible();
-	await expect(page.getByText('Traction law', { exact: true })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Snowbasin' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Nordic Valley' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Backcountry' })).toBeVisible();
 	await page.screenshot({ path: `test-results/screens/mountain-${info.project.name}.png`, fullPage: true });
 });
 

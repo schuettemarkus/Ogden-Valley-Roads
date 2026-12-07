@@ -25,7 +25,8 @@ export function emptyParts(): Parts {
 		udotAlerts: [],
 		weather: {},
 		parking: [],
-		notices: []
+		notices: [],
+		snow: []
 	};
 }
 

@@ -4,14 +4,19 @@
 
 ## Type
 
-| Role                                          | Family                                  | Why                                                                                                           |
-| --------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| UI, headings, wordmark                        | **Inter Tight** (variable, self-hosted) | Compact geometric grotesk. Tight default spacing lets big status words fit on a phone line without shrinking. |
-| Data (times, mileposts, temps, route numbers) | **Geist Mono** (variable, self-hosted)  | Tabular figures that don't jitter when "3 min ago" becomes "4 min ago"; reads as "measured", not "written".   |
+One family: **Inter Tight** (variable, self-hosted), tabular figures (`.nums`) wherever numbers change. No monospace — it read as "developer tool", not "trail-head sign". Sentence-case section titles; no tiny all-caps eyebrows.
 
-Fonts are bundled (no Google Fonts request) for privacy and offline use.
+Scale (px / line-height): `13/18` caption · `15/21` body · `17/24` body-lg · `19–22` section · `26` resort title · `34/38` page title. Weights: 450 body, 600–700 titles, 800 page titles and big numbers.
 
-Scale (px / line-height): `13/18` caption · `15/22` body · `17/24` body-lg · `20/26` title · `24/30` heading · `32/36` display · `44/48` hero. Weights: 450 body, 600 titles, 700–800 status words and the `OV` of the wordmark. Tracking: −0.02em for ≥ 20 px, 0 below.
+## Direction (Dec 2026 revision)
+
+iPhone-style chrome + an editorial, image-first feel:
+
+- **Alpine band** — a glacier-blue gradient header (`--band`) with white contour lines carries the page title, the plain-language summary and your location. Brand colour only; never a status.
+- **Liquid glass** — sticky header and a floating capsule tab bar (`.glass`: translucent, blurred).
+- **Image-led cards** — starred roads become big cards with the road's live UDOT camera behind the status.
+- **Grouped lists** — one rounded container per list, coloured status rail + tinted icon tile per row.
+- **Explainable statuses** — every status label opens a card: what it means, why this road has it, sources and times.
 
 ## Spacing & shape
 

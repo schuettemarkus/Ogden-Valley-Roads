@@ -8,6 +8,7 @@ import { buildSnapshot, emptyParts, type Parts } from './build';
 import * as N from './normalize';
 import { alertsForZones, normalizeForecast, resolvePoint } from './nws';
 import { parseParking } from './parking';
+import { normalizeSnotel, snotelUrls } from './snotel';
 
 export const USER_AGENT = 'OVRoads/1.0 (+https://github.com/schuettemarkus/Ogden-Valley-Roads)';
 export const UDOT_BASE = 'https://www.udottraffic.utah.gov/api/';
@@ -215,6 +216,17 @@ export async function poll(
 					text: true
 				})) as string;
 				return (parts.parking = parseParking(html, now)).length;
+			})
+		);
+	}
+
+	// NRCS SNOTEL snow stations, every 30 min (2 requests).
+	if (isDue(sources['nrcs-snotel'], 30 * MIN, now)) {
+		tasks.push(
+			record('nrcs-snotel', async () => {
+				const u = snotelUrls(now);
+				const [d, h] = await Promise.all([get(u.daily), get(u.hourly)]);
+				return (parts.snow = normalizeSnotel(d, h, now)).length;
 			})
 		);
 	}

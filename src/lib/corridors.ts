@@ -189,3 +189,18 @@ export const NWS_POINTS: { key: string; name: string; lat: number; lon: number }
 	// Nordic Valley Road at the resort (OSM / Nominatim, 2026-12-07).
 	{ key: 'nordic-valley', name: 'Nordic Valley', lat: 41.3108, lon: -111.8595 }
 ];
+
+/** NRCS SNOTEL stations around the valley (confirmed in the AWDB station list 2026-12-07). */
+export const SNOTEL_STATIONS: {
+	triplet: string;
+	name: string;
+	elevationFt: number;
+	lat: number;
+	lon: number;
+}[] = [
+	{ triplet: '1300:UT:SNTL', name: 'Powder Mountain', elevationFt: 8490, lat: 41.37428, lon: -111.76673 },
+	{ triplet: '332:UT:SNTL', name: 'Ben Lomond Peak', elevationFt: 7690, lat: 41.37603, lon: -111.94405 },
+	{ triplet: '582:UT:SNTL', name: 'Little Bear', elevationFt: 6540, lat: 41.40562, lon: -111.82607 },
+	{ triplet: '634:UT:SNTL', name: 'Monte Cristo', elevationFt: 8930, lat: 41.46547, lon: -111.49688 },
+	{ triplet: '533:UT:SNTL', name: 'Horse Ridge', elevationFt: 8210, lat: 41.31372, lon: -111.44624 }
+];

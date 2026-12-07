@@ -7,7 +7,10 @@
 	import { freshness } from '#lib/shared/freshness.ts';
 	import { isActive } from '#lib/shared/status.ts';
 	import { SOURCE_LABELS } from '#lib/shared/types.ts';
-	import StatusPill from '#lib/components/StatusPill.svelte';
+	import StatusInfo from '#lib/components/StatusInfo.svelte';
+	import StarButton from '#lib/components/StarButton.svelte';
+	import Topo from '#lib/components/Topo.svelte';
+	import { favRoads } from '#lib/app/favorites.svelte.ts';
 	import CameraTile from '#lib/components/CameraTile.svelte';
 
 	const cfg = $derived(CORRIDOR_BY_ID[page.params.id ?? '']);
@@ -63,28 +66,41 @@
 {:else if !snap || !c}
 	<div class="skeleton mt-4 h-40 w-full rounded-2xl" aria-hidden="true"></div>
 {:else}
-	<header class="mt-2">
-		<div class="flex items-baseline gap-3">
-			<h1 class="tight text-[32px] leading-[36px] font-bold">{cfg.name}</h1>
-			<span class="mono text-[15px] text-ink-3">{cfg.route}</span>
+	<header
+		class="relative -mx-4 mt-2 overflow-hidden px-5 pt-6 pb-6 text-white lg:mx-0 lg:rounded-[32px] lg:px-8"
+		style="background:var(--band)"
+	>
+		<div style="--topo-o:.16"><Topo /></div>
+		<div class="relative">
+			<div class="flex items-start justify-between gap-3">
+				<div>
+					<p class="text-[14px] font-semibold text-white/75">{cfg.route} · {cfg.extent}</p>
+					<h1 class="tight mt-1 text-[34px] leading-[38px] font-extrabold">{cfg.name}</h1>
+				</div>
+				<StarButton
+					tone="glass"
+					on={favRoads.has(cfg.id)}
+					label={favRoads.has(cfg.id) ? `Remove ${cfg.name} from my roads` : `Add ${cfg.name} to my roads`}
+					onclick={() => favRoads.toggle(cfg.id)}
+				/>
+			</div>
+			<div class="mt-4 flex flex-wrap items-center gap-2.5">
+				<StatusInfo {c} size="lg" {stale} solid />
+				<button
+					onclick={share}
+					class="h-11 rounded-full bg-white/15 px-4 text-[15px] font-semibold ring-1 ring-white/25"
+				>
+					Share
+				</button>
+			</div>
+			<p class="mt-4 max-w-2xl text-[17px] leading-[24px] text-white/95">{c.reason}</p>
 		</div>
-		<p class="mt-1 text-ink-2">{cfg.extent}</p>
-		<div class="mt-4 flex flex-wrap items-center gap-3">
-			<StatusPill status={c.status} size="lg" {stale} />
-			<button
-				onclick={share}
-				class="h-11 rounded-full border border-line px-4 text-[15px] font-semibold text-ink-2 hover:bg-surface-2"
-			>
-				Share
-			</button>
-		</div>
-		<p class="mt-4 text-[17px] leading-[24px]">{c.reason}</p>
 	</header>
 
 	<div class="mt-6 grid gap-4 lg:grid-cols-2">
 		<!-- Conditions -->
-		<section class="rounded-2xl border border-line bg-surface p-5">
-			<h2 class="text-[13px] font-semibold tracking-wide text-ink-3 uppercase">Road conditions</h2>
+		<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)]">
+			<h2 class="tight text-[19px] font-bold text-ink">Road conditions</h2>
 			{#if c.condition}
 				<dl class="mt-3 grid grid-cols-3 gap-3">
 					<div>
@@ -101,7 +117,7 @@
 					</div>
 				</dl>
 				<p class="mt-3 text-[13px] text-ink-2">
-					{c.condition.segment} · <span class="mono">{clock(c.condition.lastUpdated)}</span>
+					{c.condition.segment} · <span class="nums">{clock(c.condition.lastUpdated)}</span>
 				</p>
 			{:else}
 				<p class="mt-3 text-ink-2">No UDOT road-condition report for this road.</p>
@@ -111,7 +127,7 @@
 					{#each stations as s (s.id)}
 						<li class="flex items-center justify-between gap-3 py-2.5 text-[15px]">
 							<span>{s.name}</span>
-							<span class="mono text-ink-2">
+							<span class="nums text-ink-2">
 								Air {temp(s.airTemp)} · Surface {temp(s.surfaceTemp)}{s.surfaceStatus
 									? ` · ${s.surfaceStatus}`
 									: ''}
@@ -131,8 +147,8 @@
 		</section>
 
 		<!-- Events -->
-		<section class="rounded-2xl border border-line bg-surface p-5">
-			<h2 class="text-[13px] font-semibold tracking-wide text-ink-3 uppercase">Active UDOT events</h2>
+		<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)]">
+			<h2 class="tight text-[19px] font-bold text-ink">Active UDOT events</h2>
 			{#if events.length === 0}
 				<p class="mt-3 text-ink-2">No active closures, incidents or roadwork reported by UDOT.</p>
 			{:else}
@@ -146,7 +162,7 @@
 							</p>
 							<p class="mt-1 whitespace-pre-line">{e.description}</p>
 							{#if e.detourInstructions}<p class="mt-1"><b>Detour:</b> {e.detourInstructions}</p>{/if}
-							<p class="mono mt-1 text-[13px] text-ink-2">
+							<p class="nums mt-1 text-[13px] text-ink-2">
 								{e.location ?? e.roadway}{e.mpStart !== null
 									? ` · MP ${e.mpStart}${e.mpEnd !== null && e.mpEnd !== e.mpStart ? `–${e.mpEnd}` : ''}`
 									: ''}
@@ -162,15 +178,13 @@
 		</section>
 
 		{#if notices.length}
-			<section class="rounded-2xl border border-line bg-surface p-5">
-				<h2 class="text-[13px] font-semibold tracking-wide text-ink-3 uppercase">
-					UDOT Ogden Valley notices
-				</h2>
+			<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)]">
+				<h2 class="tight text-[19px] font-bold text-ink">UDOT Ogden Valley notices</h2>
 				<ul class="mt-3 space-y-3">
 					{#each notices as n (n.id)}
 						<li>
 							<p class="whitespace-pre-line">{n.text}</p>
-							<p class="mono mt-1 text-[13px] text-ink-2">
+							<p class="nums mt-1 text-[13px] text-ink-2">
 								Posted {clock(n.published)}{n.modified && n.modified !== n.published
 									? ` · edited ${clock(n.modified)}`
 									: ''} · <a class="underline" href={n.link} rel="noopener" target="_blank">source</a>
@@ -182,20 +196,20 @@
 		{/if}
 
 		{#if signs.length}
-			<section class="rounded-2xl border border-line bg-surface p-5">
-				<h2 class="text-[13px] font-semibold tracking-wide text-ink-3 uppercase">Overhead signs</h2>
+			<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)]">
+				<h2 class="tight text-[19px] font-bold text-ink">Overhead signs</h2>
 				<ul class="mt-3 space-y-3">
 					{#each signs as s (s.id)}
 						<li>
 							<p class="text-[13px] text-ink-2">{s.name}</p>
 							{#each s.messages as m, i (i)}
 								<p
-									class="mono mt-1 rounded-lg bg-[#111] px-3 py-2 text-[14px] leading-[19px] whitespace-pre-line text-[#ffb547] uppercase"
+									class="nums mt-1 rounded-lg bg-[#111] px-3 py-2 text-[14px] leading-[19px] whitespace-pre-line text-[#ffb547] uppercase"
 								>
 									{m}
 								</p>
 							{/each}
-							<p class="mono mt-1 text-[12px] text-ink-3">{clock(s.lastUpdated)}</p>
+							<p class="nums mt-1 text-[12px] text-ink-3">{clock(s.lastUpdated)}</p>
 						</li>
 					{/each}
 				</ul>
@@ -203,8 +217,8 @@
 		{/if}
 
 		{#if cams.length}
-			<section class="rounded-2xl border border-line bg-surface p-5 lg:col-span-2">
-				<h2 class="text-[13px] font-semibold tracking-wide text-ink-3 uppercase">Cameras</h2>
+			<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)] lg:col-span-2">
+				<h2 class="tight text-[19px] font-bold text-ink">Cameras</h2>
 				<div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each cams as cam (cam.id)}<CameraTile {cam} />{/each}
 				</div>
@@ -212,13 +226,13 @@
 		{/if}
 
 		{#if outlook.length}
-			<section class="rounded-2xl border border-line bg-surface p-5">
-				<h2 class="text-[13px] font-semibold tracking-wide text-ink-3 uppercase">UDOT driving outlook</h2>
+			<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)]">
+				<h2 class="tight text-[19px] font-bold text-ink">UDOT driving outlook</h2>
 				{#each outlook as o (o.id)}
 					<ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[14px]">
 						{#each o.periods as p (p.timeframe)}
 							<li class="flex justify-between gap-2">
-								<span class="mono text-ink-2">{p.timeframe.replace(' hours', ' h')}</span><span
+								<span class="nums text-ink-2">{p.timeframe.replace(' hours', ' h')}</span><span
 									class="font-semibold"
 								>
 									{p.reason}
@@ -227,15 +241,15 @@
 						{/each}
 					</ul>
 					<p class="mt-2 text-[12px] text-ink-3">
-						{o.roadway} · <span class="mono">{clock(o.lastUpdated)}</span>
+						{o.roadway} · <span class="nums">{clock(o.lastUpdated)}</span>
 					</p>
 				{/each}
 			</section>
 		{/if}
 
 		{#if nws?.forecast}
-			<section class="rounded-2xl border border-line bg-surface p-5">
-				<h2 class="text-[13px] font-semibold tracking-wide text-ink-3 uppercase">Forecast · {nws.name}</h2>
+			<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)]">
+				<h2 class="tight text-[19px] font-bold text-ink">Forecast · {nws.name}</h2>
 				{#each nws.alerts as a (a.id)}
 					<p
 						class="mt-3 rounded-xl p-3 font-semibold"
@@ -249,20 +263,20 @@
 						<li class="flex items-center justify-between gap-3 py-2 text-[15px]">
 							<span class="font-semibold">{p.name}</span>
 							<span class="text-right text-ink-2">
-								{p.shortForecast} <span class="mono text-ink">{p.temperature ?? '—'}°</span>
+								{p.shortForecast} <span class="nums text-ink">{p.temperature ?? '—'}°</span>
 							</span>
 						</li>
 					{/each}
 				</ul>
 				<p class="mt-1 text-[12px] text-ink-3">
-					National Weather Service · issued <span class="mono">{clock(nws.forecast.updated)}</span>
+					National Weather Service · issued <span class="nums">{clock(nws.forecast.updated)}</span>
 				</p>
 			</section>
 		{/if}
 
 		<!-- Sources -->
-		<section class="rounded-2xl border border-line bg-surface p-5 lg:col-span-2">
-			<h2 class="text-[13px] font-semibold tracking-wide text-ink-3 uppercase">Why this status</h2>
+		<section class="rounded-3xl bg-surface p-5 shadow-[var(--shadow)] lg:col-span-2">
+			<h2 class="tight text-[19px] font-bold text-ink">Why this status</h2>
 			{#if c.sources.length === 0}
 				<p class="mt-3 text-ink-2">No source reported anything that sets this road's status.</p>
 			{:else}
@@ -270,14 +284,14 @@
 					{#each c.sources as s (s.source + s.id)}
 						<li>
 							<span class="font-semibold">{SOURCE_LABELS[s.source]}</span> · {s.label}
-							<span class="mono text-ink-2"> · #{s.id} · {clock(s.timestamp)}</span>
+							<span class="nums text-ink-2"> · #{s.id} · {clock(s.timestamp)}</span>
 							{#if s.url}· <a class="underline" href={s.url} rel="noopener" target="_blank">open</a>{/if}
 						</li>
 					{/each}
 				</ul>
 			{/if}
 			<p class="mt-3 text-[13px] text-ink-2">
-				Snapshot built <span class="mono">{clock(snap.generatedAt)}</span>. Always obey posted signs.
+				Snapshot built <span class="nums">{clock(snap.generatedAt)}</span>. Always obey posted signs.
 			</p>
 		</section>
 	</div>
