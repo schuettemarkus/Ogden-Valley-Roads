@@ -1,10 +1,20 @@
 <script lang="ts">
-	// Top-bar title that doubles as the region switcher.
+	// The logo ("OV Roads ▾") doubles as the region switcher.
 	import { REGIONS } from '#lib/regions.ts';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import Wordmark from './Wordmark.svelte';
 	import { region } from '#lib/app/region.svelte.ts';
 	import { location } from '#lib/app/location.svelte.ts';
 
-	let { heading = false }: { heading?: boolean } = $props();
+	let { heading = false, size = 20 }: { heading?: boolean; size?: number } = $props();
+	const onOverview = $derived(page.url.pathname === '/utah');
+	/** Picking a region from the overview opens that region's home. */
+	function pick(id: Parameters<typeof region.choose>[0]) {
+		region.choose(id);
+		open = false;
+		if (onOverview) goto('/');
+	}
 	let open = $state(false);
 	let root: HTMLDivElement;
 	function onDoc(e: PointerEvent) {
@@ -15,21 +25,21 @@
 <svelte:document onpointerdown={onDoc} onkeydown={(e) => e.key === 'Escape' && (open = false)} />
 
 <div class="relative min-w-0" bind:this={root}>
-	<svelte:element
-		this={heading ? 'h1' : 'div'}
-		class="tight min-w-0 text-[15px] leading-[20px] font-bold sm:text-[17px] sm:leading-[22px]"
-	>
+	<svelte:element this={heading ? 'h1' : 'div'} class="min-w-0">
 		<button
-			class="flex h-9 max-w-full items-center gap-0.5 rounded-full px-1.5 hover:bg-ink/5 max-[380px]:px-1 sm:gap-1 sm:px-2.5"
+			class="-ml-1.5 flex h-10 max-w-full items-center gap-1 rounded-full px-1.5 hover:bg-ink/5"
 			aria-haspopup="menu"
 			aria-expanded={open}
-			aria-label="{region.known ? region.current.name : 'Utah'} — change region"
+			aria-label="{onOverview || !region.known ? 'UT' : region.current.short} Roads, {region.known
+				? region.current.name
+				: 'Utah'} — change region"
 			onclick={() => (open = !open)}
 		>
-			<span class="truncate">{region.known ? region.current.name : 'Choose region'}</span>
+			<Wordmark {size} ut={onOverview} />
+			<span class="sr-only">{region.known && !onOverview ? region.current.name : 'Choose region'}</span>
 			<svg
 				viewBox="0 0 24 24"
-				class="size-4 shrink-0 text-ink-3 transition-transform max-[380px]:hidden {open ? 'rotate-180' : ''}"
+				class="size-4 shrink-0 text-ink-3 transition-transform {open ? 'rotate-180' : ''}"
 				fill="none"
 				stroke="currentColor"
 				stroke-width="2.6"
@@ -53,9 +63,8 @@
 				class="flex h-12 w-full items-center gap-3 rounded-2xl px-3 text-left text-[15px] font-semibold hover:bg-surface-2"
 				style="color:var(--brand)"
 				onclick={() => {
-					region.choose(null);
 					if (!location.point) location.detect();
-					open = false;
+					pick(null);
 				}}
 			>
 				<svg
@@ -86,10 +95,7 @@
 					r.id
 						? 'font-bold'
 						: ''}"
-					onclick={() => {
-						region.choose(r.id);
-						open = false;
-					}}
+					onclick={() => pick(r.id)}
 				>
 					<span>
 						{r.name}

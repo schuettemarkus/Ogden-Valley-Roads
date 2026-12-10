@@ -51,9 +51,10 @@ test("switching region shows that region's roads", async ({ page }) => {
 	await expect(page.locator('a[href="/corridor/ogden-canyon"]')).toHaveCount(0);
 });
 
-test('logo opens the UT Roads overview with every region', async ({ page }, info) => {
+test('logo menu opens the UT Roads overview with every region', async ({ page }, info) => {
 	await page.goto('/corridor/parleys');
-	await page.getByRole('link', { name: 'UT Roads overview' }).first().click();
+	await page.getByRole('button', { name: /change region/ }).click();
+	await page.getByRole('link', { name: /UT Roads overview/ }).click();
 	await expect(page).toHaveURL(/\/utah$/);
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('UT Roads');
 	for (const name of ['Ogden Valley', 'Salt Lake', 'Park City', 'Provo & Sundance', 'Logan'])

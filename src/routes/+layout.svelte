@@ -6,7 +6,6 @@
 	import { onMount } from 'svelte';
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import { clockStore } from '#lib/app/now.svelte.ts';
-	import Wordmark from '#lib/components/Wordmark.svelte';
 	import Freshness from '#lib/components/Freshness.svelte';
 	import { region } from '#lib/app/region.svelte.ts';
 	import { location } from '#lib/app/location.svelte.ts';
@@ -174,12 +173,12 @@
 <div class="mx-auto flex min-h-dvh max-w-6xl">
 	<!-- Desktop sidebar -->
 	<nav
-		class="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-r border-line px-4 py-6 lg:flex"
+		class="sticky top-0 z-40 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-r border-line px-4 py-6 lg:flex"
 		aria-label="Main"
 	>
-		<a href="/utah" class="mb-6 px-3" aria-label="UT Roads overview">
-			<Wordmark size={26} ut={onOverview} />
-		</a>
+		<div class="mb-6 px-3">
+			<RegionPicker size={26} heading={page.url.pathname === '/'} />
+		</div>
 		{#each tabs as t (t.href)}
 			<a
 				href={t.href}
@@ -210,19 +209,15 @@
 	</nav>
 
 	<div class="min-w-0 flex-1">
-		<!-- One top bar on every page: logo (→ UT Roads overview), region, your
+		<!-- One top bar on every page: logo = region menu (with the UT Roads overview), your
 		     location, avalanche danger, new snow and live status. -->
 		<header class="glass sticky top-0 z-30 !border-x-0 !border-t-0 pt-[env(safe-area-inset-top)] text-ink">
 			<div
 				class="flex h-14 items-center gap-1 px-3 max-[380px]:gap-0.5 max-[380px]:px-2.5 sm:gap-1.5 sm:px-4 lg:px-8"
 			>
-				<a href="/utah" class="shrink-0 lg:hidden" aria-label="UT Roads overview">
-					<img src={favicon} alt="" class="size-7 rounded-[7px] sm:hidden" />
-					<span class="max-sm:hidden"><Wordmark size={20} ut={onOverview} /></span>
-				</a>
-				{#if !onOverview}
+				<div class="shrink-0 lg:hidden">
 					<RegionPicker heading={page.url.pathname === '/'} />
-				{/if}
+				</div>
 				<LocationChip />
 				{#if snapshot.data && !onOverview}
 					<NavConditions snap={snapshot.data} region={region.current} />
