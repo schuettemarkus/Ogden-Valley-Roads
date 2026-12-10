@@ -8,7 +8,6 @@
 	import { STATUS_META } from '#lib/app/status-meta.ts';
 	import { location } from '#lib/app/location.svelte.ts';
 	import { etas, trips } from '#lib/app/trip.svelte.ts';
-	import { camTick, camUrl } from '#lib/app/camtick.svelte.ts';
 	import { region } from '#lib/app/region.svelte.ts';
 	import { favResorts } from '#lib/app/favorites.svelte.ts';
 	import StarButton from './StarButton.svelte';
@@ -67,8 +66,8 @@
 
 	const rows = $derived(
 		RESORTS.map((r, i) => {
-			const hint = routeHint(r.id, snap.corridors, { inValley: valley });
 			const trip = r.valley ? trips.get(location.point, r.id) : null;
+			const hint = routeHint(r.id, snap.corridors, { inValley: valley, fastest: trip?.fastest });
 			const pick = pickTrip(hint, trip?.times ?? null);
 			// Time/miles of the recommended route; statewide resorts have one route = the direct drive.
 			const t = (pick && trip?.times?.[pick.approach.id]) || (eta?.resorts?.[r.id] ?? null);
@@ -95,7 +94,6 @@
 			: rows.slice(0, min)
 	);
 
-	$effect(() => camTick.acquire());
 	const byId = $derived(new Map<string, CorridorStatus>(snap.corridors.map((c) => [c.id, c])));
 	const onImg = (s: Status) => (stale ? 'var(--unknown-on-img)' : `var(--${s.toLowerCase()}-on-img)`);
 	/** Road status, worded so it can't be read as the resort's own status. */
@@ -109,14 +107,6 @@
 	};
 	/** 36m · 1h 22m · 5h */
 	const hm = (m: number) => (m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}`);
-	const heroCam = $derived.by(() => {
-		const r = RESORT_BY_ID[open ?? rows[0].r.id];
-		return (
-			snap.cameras.find(
-				(c) => r.cameraIds.includes(c.id) && c.views.some((v) => /enabled/i.test(v.status))
-			) ?? null
-		);
-	});
 
 	function mapsLinks(row: (typeof rows)[number]) {
 		const from = location.point;
@@ -140,16 +130,7 @@
 	class="relative scroll-mt-24 overflow-hidden rounded-[32px] text-white shadow-[var(--shadow-lg)]"
 	aria-labelledby="trip-title"
 >
-	<div class="absolute inset-0" style="background:var(--band)">
-		{#if heroCam}
-			<img
-				src={camUrl(heroCam.views.find((v) => /enabled/i.test(v.status))!.url, camTick.value)}
-				alt=""
-				class="h-full max-h-[520px] w-full object-cover opacity-40 [mask-image:linear-gradient(black_40%,transparent)]"
-			/>
-		{/if}
-		<div class="absolute inset-0 bg-gradient-to-b from-[#0b1c3d]/60 via-[#0b1c3d]/75 to-[#071226]"></div>
-	</div>
+	<div class="absolute inset-0 bg-gradient-to-b from-[#0b1c3d] to-[#071226]" aria-hidden="true"></div>
 
 	<div class="relative p-4 lg:p-6">
 		<div class="flex items-center justify-between gap-3 px-1">
@@ -159,9 +140,11 @@
 			<p class="min-w-0 text-[13px] text-white/65">
 				{sortBy === 'snow'
 					? 'Most 7-day snow first (NWS)'
-					: location.point
-						? 'Fastest recommended route first'
-						: 'Set your location (top bar) to rank by drive time'}
+					: location.exact
+						? 'Fastest first, from your exact location'
+						: location.point
+							? `Fastest first, from ${location.label}`
+							: 'Set your location (top bar) to rank by drive time'}
 			</p>
 			<div
 				class="flex shrink-0 rounded-full bg-white/10 p-0.5 ring-1 ring-white/15"
@@ -389,9 +372,9 @@
 		{/if}
 
 		<p class="mt-2 px-1 text-[11px] leading-[15px] text-white/50">
-			{#if eta?.state === 'error'}Drive times unavailable right now.{:else}Routes are picked by UDOT road
-				status (only closures rule one out), then by typical no-traffic drive time (OpenStreetMap routing).
-				Times don't reflect closures, weather or chain laws.{/if}
+			{#if eta?.state === 'error'}Drive times unavailable right now.{:else}Times are the fastest no-traffic
+				route from your location (OpenStreetMap routing). A slower canyon is suggested only when UDOT reports
+				a closure or issue on the fast one. Times don't reflect weather or chain laws.{/if}
 		</p>
 	</div>
 </section>

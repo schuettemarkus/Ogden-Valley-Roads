@@ -63,37 +63,58 @@ export function nearestPlace(p: { lat: number; lon: number }): { place: Place; k
 }
 
 const KEY = 'ovroads:location:v1';
+/** A town picked by hand counts for this visit only; each new visit starts from GPS. */
+const SESSION_KEY = 'ovroads:location:session:v1';
 type Stored = { mode: 'auto' } | { mode: 'manual'; placeId: string };
+
+const read = (store: Storage, key: string): Stored | null => {
+	try {
+		return JSON.parse(store.getItem(key) ?? 'null');
+	} catch {
+		return null;
+	}
+};
+const placeOf = (v: Stored | null) =>
+	v?.mode === 'manual' ? (PLACES.find((p) => p.id === v.placeId) ?? null) : null;
 
 class LocationStore {
 	coords = $state<{ lat: number; lon: number; accuracy: number } | null>(null);
+	/** Town picked by hand this visit. */
 	manual = $state<Place | null>(null);
+	/** Last town picked on an earlier visit: used only while GPS gives no fix. */
+	fallback = $state<Place | null>(null);
 	state = $state<'idle' | 'locating' | 'ok' | 'denied' | 'unavailable'>('idle');
 	#started = false;
 
-	/** Where we are, whichever way it was set. */
+	/** Where we are: a town picked this visit, else your exact position, else your last town. */
 	get point(): { lat: number; lon: number } | null {
-		return this.manual ?? this.coords;
+		return this.manual ?? this.coords ?? this.fallback;
+	}
+	/** True when drive times come from your device's position rather than a town centre. */
+	get exact(): boolean {
+		return !this.manual && !!this.coords;
 	}
 	get label(): string | null {
 		if (this.manual) return this.manual.name;
-		if (!this.coords) return null;
+		if (!this.coords) return this.fallback?.name ?? null;
 		const n = nearestPlace(this.coords);
-		return n.km < 6 ? n.place.name : `${Math.round(n.km * 0.621)} mi from ${n.place.name}`;
+		return n.km < 6 ? `Near ${n.place.name}` : `${Math.round(n.km * 0.621)} mi from ${n.place.name}`;
 	}
 
 	start() {
 		if (this.#started) return;
 		this.#started = true;
-		let saved: Stored | null = null;
 		try {
-			saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+			this.manual = placeOf(read(sessionStorage, SESSION_KEY));
 		} catch {
 			/* ignore */
 		}
-		if (saved?.mode === 'manual') {
-			this.manual = PLACES.find((p) => p.id === saved.placeId) ?? null;
+		try {
+			this.fallback = placeOf(read(localStorage, KEY));
+		} catch {
+			/* ignore */
 		}
+		// Always look for your exact position on open (unless you picked a town this visit).
 		if (!this.manual) this.detect();
 		// Following your location: refresh it when the app comes back to the foreground
 		// and every 5 minutes, so drive times update as you move. Moves under ~100 m
@@ -117,23 +138,28 @@ class LocationStore {
 				this.coords = { lat: p.coords.latitude, lon: p.coords.longitude, accuracy: p.coords.accuracy };
 				this.manual = null;
 				this.state = 'ok';
-				this.#save({ mode: 'auto' });
+				this.#save(sessionStorage, SESSION_KEY, null);
 			},
 			(e) => {
 				if (!quiet) this.state = e.code === e.PERMISSION_DENIED ? 'denied' : 'unavailable';
 			},
-			{ enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 }
+			{ enableHighAccuracy: true, timeout: 15_000, maximumAge: 30_000 }
 		);
 	}
 
 	choose(placeId: string) {
 		this.manual = PLACES.find((p) => p.id === placeId) ?? null;
-		if (this.manual) this.#save({ mode: 'manual', placeId });
+		if (!this.manual) return;
+		this.fallback = this.manual;
+		const v: Stored = { mode: 'manual', placeId };
+		this.#save(sessionStorage, SESSION_KEY, v);
+		this.#save(localStorage, KEY, v);
 	}
 
-	#save(v: Stored) {
+	#save(store: Storage, key: string, v: Stored | null) {
 		try {
-			localStorage.setItem(KEY, JSON.stringify(v));
+			if (v) store.setItem(key, JSON.stringify(v));
+			else store.removeItem(key);
 		} catch {
 			/* ignore */
 		}

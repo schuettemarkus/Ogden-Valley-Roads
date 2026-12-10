@@ -18,7 +18,7 @@ UDOT Traffic API (9 endpoints) · UDOT Ogden Valley WP notices + parking page ·
 
 ## Decisions the user made (override the original spec)
 
-- Drive times shown (Valhalla routing; location rounded to ~100 m leaves the device — About page says so). Location refreshes on app focus and every 5 min.
+- Drive times shown (Valhalla routing; location rounded to ~100 m leaves the device — About page says so). Location refreshes on app focus and every 5 min. Every visit auto-detects GPS and the region from it; a town or region picked by hand lasts for that visit only (sessionStorage) and is the fallback when GPS is unavailable. `/api/route` first routes with no forced roads (the fastest drive from exactly here), matches it to an approach by which VIA points its shape passes within 250 m (`worker/src/shape.ts`; no canyon = `valley`), then times the other approaches; cache key `route3`. The client offers the valley route whenever routing says it's fastest, not only inside the VALLEY_FLOOR box. The Heading to card no longer has a camera image background.
 - Brand is "UT Roads" (domain utroads.com later); regions Ogden Valley, Salt Lake, Park City, Provo & Sundance, Logan.
 - Starred resorts pin to the top of Heading to; sort toggle Fastest / Most snow (NWS 7-day). Forecast = 7 daily tiles (icon, daytime high, NWS snow) + 15-day snow bars: days 1–7 NWS gridpoint, days 8–15 Open-Meteo model outlook (hatched, labelled low confidence). Inspired by OpenSnow-style 15-day forecasts.
 - "No UDOT report" roads are passable for route choice (label unchanged).

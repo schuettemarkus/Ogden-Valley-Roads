@@ -9,7 +9,13 @@ class Trips {
 	byKey = $state<
 		Record<
 			string,
-			{ times: ApproachTimes | null; computedAt: number | null; state: 'loading' | 'ok' | 'error' }
+			{
+				times: ApproachTimes | null;
+				/** Approach the fastest drive from here actually takes. */
+				fastest: string | null;
+				computedAt: number | null;
+				state: 'loading' | 'ok' | 'error';
+			}
 		>
 	>({});
 
@@ -31,16 +37,21 @@ class Trips {
 	}
 
 	async #load(k: string, from: { lat: number; lon: number }, to: ResortId) {
-		this.byKey[k] = { times: null, computedAt: null, state: 'loading' };
+		this.byKey[k] = { times: null, fastest: null, computedAt: null, state: 'loading' };
 		try {
 			const res = await fetch(
 				`${API_BASE}/api/route?from=${roundCoord(from.lat)},${roundCoord(from.lon)}&to=${to}`
 			);
 			if (!res.ok) throw new Error(String(res.status));
 			const j = await res.json();
-			this.byKey[k] = { times: j.approaches, computedAt: j.computedAt, state: 'ok' };
+			this.byKey[k] = {
+				times: j.approaches,
+				fastest: j.fastest ?? null,
+				computedAt: j.computedAt,
+				state: 'ok'
+			};
 		} catch {
-			this.byKey[k] = { times: null, computedAt: null, state: 'error' };
+			this.byKey[k] = { times: null, fastest: null, computedAt: null, state: 'error' };
 		}
 	}
 }

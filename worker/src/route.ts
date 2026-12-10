@@ -8,11 +8,14 @@
 import { RESORTS, RESORT_BY_ID, VIA, roundCoord } from '../../src/lib/resorts';
 import type { ResortId } from '../../src/lib/shared/routes';
 import { USER_AGENT } from './poll';
+import { decodeShape, matchApproach } from './shape';
 
 export interface RouteResult {
 	resort: ResortId;
 	from: { lat: number; lon: number };
 	approaches: Record<string, { minutes: number; miles: number } | null>;
+	/** Approach the unconstrained fastest route actually takes (its time is that route's time). */
+	fastest: string | null;
 	source: typeof SOURCE;
 	computedAt: number;
 }
@@ -36,14 +39,21 @@ async function valhalla<T>(path: string, body: unknown): Promise<T> {
 	return (await res.json()) as T;
 }
 
-/** One route through optional via points → minutes / miles, or null. */
+/** One route through optional via points → minutes / miles (+ geometry), or null. */
 async function routeTime(from: Pt, vias: Pt[], to: Pt) {
 	try {
-		const j = await valhalla<{ trip?: { summary?: { time: number; length: number } } }>('/route', {
+		const j = await valhalla<{
+			trip?: { summary?: { time: number; length: number }; legs?: { shape: string }[] };
+		}>('/route', {
 			locations: [from, ...vias.map((v) => ({ ...v, type: 'through' })), to]
 		});
 		const s = j.trip?.summary;
-		return s ? { minutes: Math.round(s.time / 60), miles: Math.round(s.length) } : null;
+		if (!s) return null;
+		return {
+			minutes: Math.round(s.time / 60),
+			miles: Math.round(s.length),
+			shape: (j.trip?.legs ?? []).flatMap((l) => decodeShape(l.shape))
+		};
 	} catch {
 		return null;
 	}
@@ -69,27 +79,41 @@ export async function handleRoute(req: Request, ctx: ExecutionContext): Promise<
 	if (from.lat < 40.0 || from.lat > 42.1 || from.lon < -113.0 || from.lon > -110.5)
 		return bad('origin outside service area');
 
-	const cacheKey = new Request(`https://cache.ovroads/route2/${to}/${from.lat},${from.lon}`);
+	const cacheKey = new Request(`https://cache.ovroads/route3/${to}/${from.lat},${from.lon}`);
 	const cache = caches.default;
 	const hit = await cache.match(cacheKey);
 	if (hit) return hit;
 
 	const resort = RESORT_BY_ID[to];
 	const approaches: RouteResult['approaches'] = {};
-	let first = true;
+	// The fastest route from exactly here, with no forced roads: this is the time
+	// to show. We then work out which approach it is, so its roads get labelled.
+	const free = await routeTime(from, [], resort.dest);
+	const fallback = 'valley' in resort.via ? 'valley' : 'direct';
+	const fastest = free ? matchApproach(free.shape, resort.via, fallback) : null;
 	for (const [id, vias] of Object.entries(resort.via)) {
-		if (!first) await sleep(GAP_MS);
-		first = false;
-		approaches[id] = await routeTime(
+		if (id === fastest && free) {
+			approaches[id] = { minutes: free.minutes, miles: free.miles };
+			continue;
+		}
+		// The no-canyon valley route only exists when the fastest route is it.
+		if (!vias.length) {
+			approaches[id] = null;
+			continue;
+		}
+		await sleep(GAP_MS);
+		const t = await routeTime(
 			from,
 			vias.map((v) => VIA[v]),
 			resort.dest
 		);
+		approaches[id] = t && { minutes: t.minutes, miles: t.miles };
 	}
 	const body: RouteResult = {
 		resort: to,
 		from,
 		approaches,
+		fastest,
 		source: SOURCE,
 		computedAt: Date.now()
 	};
@@ -150,7 +174,8 @@ export async function handleEta(req: Request, ctx: ExecutionContext): Promise<Re
 	const retry = [...near.filter((r) => !resorts[r.id]), ...far];
 	for (const r of retry) {
 		await sleep(GAP_MS);
-		resorts[r.id] = await routeTime(from, [], r.dest);
+		const t = await routeTime(from, [], r.dest);
+		resorts[r.id] = t && { minutes: t.minutes, miles: t.miles };
 		if (resorts[r.id]) ok++;
 	}
 	if (ok === 0) {

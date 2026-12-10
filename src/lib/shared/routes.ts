@@ -157,11 +157,20 @@ const WORD: Record<Status, string> = {
 export function routeHint(
 	resort: ResortId,
 	corridors: CorridorStatus[],
-	opts: { inValley?: boolean } = {}
+	opts: { inValley?: boolean; fastest?: string | null } = {}
 ): RouteHint {
 	const cfg = RESORT_APPROACHES[resort];
 	const by = new Map(corridors.map((c) => [c.id, c.status]));
-	const candidates = opts.inValley ? [cfg.valley] : cfg.approaches;
+	// Once routing has said which approach the fastest drive from here takes, that
+	// one is always a candidate (the in-valley route included) and times decide.
+	const valleyIsFastest = opts.fastest === cfg.valley.id && !cfg.approaches.includes(cfg.valley);
+	const candidates = opts.fastest
+		? valleyIsFastest
+			? [cfg.valley, ...cfg.approaches]
+			: cfg.approaches
+		: opts.inValley
+			? [cfg.valley]
+			: cfg.approaches;
 	const results = candidates.map((a) => {
 		const legs = a.legs.map((id) => ({ id, status: by.get(id) ?? ('UNKNOWN' as Status) }));
 		return { approach: a, legs, worst: worstOf(legs.map((l) => l.status)) };

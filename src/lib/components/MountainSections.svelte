@@ -87,8 +87,11 @@
 		<h2 id="resorts-h" class="tight text-[22px] font-bold">Resorts</h2>
 		<div class="mt-3 space-y-3">
 			{#each shownResorts as { r, e } (r.id)}
-				{@const hint = routeHint(r.id, snap.corridors, { inValley: inValley(location.point) })}
 				{@const trip = trips.get(location.point, r.id)}
+				{@const hint = routeHint(r.id, snap.corridors, {
+					inValley: inValley(location.point),
+					fastest: trip?.fastest
+				})}
 				{@const pick = pickTrip(hint, trip?.times ?? null)}
 				{@const w = snap.weather[r.nws]}
 				{@const s = r.snotel ? snowBy.get(r.snotel) : undefined}
@@ -171,8 +174,8 @@
 							</ul>
 							{#if location.point && trip?.state === 'ok'}
 								<p class="text-[12px] text-ink-3">
-									Typical no-traffic times from {location.label} (OpenStreetMap routing); they don't reflect closures
-									or conditions.
+									Typical no-traffic times from {location.exact ? 'your location' : location.label} (OpenStreetMap
+									routing); they don't reflect closures or conditions.
 								</p>
 							{/if}
 
