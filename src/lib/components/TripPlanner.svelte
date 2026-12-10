@@ -1,19 +1,16 @@
 <script lang="ts">
 	// "Heading to" — every Utah ski area ranked by the drive time of its
-	// recommended route. Tap one to expand: roads on the way with UDOT status,
-	// Maps hand-off, snow, forecast, parking and cameras.
-	import { RESORTS, VIA, RESORT_BY_ID } from '#lib/resorts.ts';
-	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
-	import { RESORT_APPROACHES, inValley, pickTrip, routeHint, type ResortId } from '#lib/shared/routes.ts';
-	import { STATUS_META } from '#lib/app/status-meta.ts';
+	// recommended route. The time opens the trip in the device's navigation app;
+	// tap the name to expand forecast, snow outlook, parking and cameras.
+	import { RESORTS, RESORT_BY_ID } from '#lib/resorts.ts';
+	import { inValley, pickTrip, routeHint, type ResortId } from '#lib/shared/routes.ts';
 	import { location } from '#lib/app/location.svelte.ts';
 	import { etas, trips } from '#lib/app/trip.svelte.ts';
 	import { region } from '#lib/app/region.svelte.ts';
 	import { favResorts } from '#lib/app/favorites.svelte.ts';
 	import StarButton from './StarButton.svelte';
-	import MapsIcon from './MapsIcon.svelte';
 	import ResortDetail from './ResortDetail.svelte';
-	import type { CorridorStatus, Snapshot, Status } from '#lib/shared/types.ts';
+	import type { Snapshot, Status } from '#lib/shared/types.ts';
 
 	let { snap, stale }: { snap: Snapshot; stale: boolean } = $props();
 
@@ -94,7 +91,6 @@
 			: rows.slice(0, min)
 	);
 
-	const byId = $derived(new Map<string, CorridorStatus>(snap.corridors.map((c) => [c.id, c])));
 	const onImg = (s: Status) => (stale ? 'var(--unknown-on-img)' : `var(--${s.toLowerCase()}-on-img)`);
 	/** Road status, worded so it can't be read as the resort's own status. */
 	const ROAD: Record<Status, string> = {
@@ -108,20 +104,24 @@
 	/** 36m · 1h 22m · 5h */
 	const hm = (m: number) => (m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}`);
 
-	function mapsLinks(row: (typeof rows)[number]) {
+	/**
+	 * Open the trip in the device's own navigation app: Apple Maps on iPhone, iPad
+	 * and Mac, the default `geo:` handler on Android (Google Maps, Waze…), else
+	 * Google Maps directions in the browser.
+	 */
+	function navUrl(r: (typeof RESORTS)[number]) {
 		const from = location.point;
-		const d = row.r.dest;
-		const vias = row.pick ? (row.r.via[row.pick.approach.id] ?? []).map((k) => VIA[k]) : [];
+		const d = `${r.dest.lat},${r.dest.lon}`;
+		const ua = navigator.userAgent;
+		if (/iPhone|iPad|iPod|Macintosh/.test(ua))
+			return `https://maps.apple.com/?daddr=${d}&dirflg=d${from ? `&saddr=${from.lat},${from.lon}` : ''}`;
+		if (/Android/.test(ua)) return `geo:${d}?q=${d}(${encodeURIComponent(r.name)})`;
 		const g = new URL('https://www.google.com/maps/dir/');
 		g.searchParams.set('api', '1');
 		if (from) g.searchParams.set('origin', `${from.lat},${from.lon}`);
-		g.searchParams.set('destination', `${d.lat},${d.lon}`);
-		if (vias.length) g.searchParams.set('waypoints', vias.map((v) => `${v.lat},${v.lon}`).join('|'));
+		g.searchParams.set('destination', d);
 		g.searchParams.set('travelmode', 'driving');
-		return {
-			google: g.toString(),
-			apple: `https://maps.apple.com/?daddr=${d.lat},${d.lon}&dirflg=d${from ? `&saddr=${from.lat},${from.lon}` : ''}`
-		};
+		return g.toString();
 	}
 </script>
 
@@ -214,21 +214,6 @@
 									</span>
 								</span>
 							</span>
-							<span class="shrink-0 text-right">
-								{#if sortBy === 'snow' && snow7(x.r.id) !== null}
-									<span class="nums block text-[18px] leading-[22px] font-extrabold text-[#9cc4ff]">
-										❄ {Math.round(snow7(x.r.id)!)}″
-									</span>
-									<span class="nums block text-[12px] text-white/60">
-										{x.t ? `${hm(x.t.minutes)} · ${x.t.miles} mi` : 'next 7 d'}
-									</span>
-								{:else if x.t}
-									<span class="nums block text-[18px] leading-[22px] font-extrabold">{hm(x.t.minutes)}</span>
-									<span class="nums block text-[12px] text-white/60">{x.t.miles} mi</span>
-								{:else if location.point}
-									<span class="block h-5 w-12 animate-pulse rounded bg-white/15"></span>
-								{/if}
-							</span>
 							<svg
 								viewBox="0 0 24 24"
 								class="size-4 shrink-0 text-white/50 transition-transform duration-200 {isOpen
@@ -243,118 +228,38 @@
 								<path d="m6 9 6 6 6-6" />
 							</svg>
 						</button>
+						<!-- Drive time = one tap to navigate in the phone's maps app. -->
+						{#if x.t}
+							<a
+								href={navUrl(x.r)}
+								target="_blank"
+								rel="noopener"
+								class="mr-3 flex shrink-0 flex-col items-end rounded-2xl bg-white/12 px-3 py-1.5 ring-1 ring-white/20 hover:bg-white/18 active:scale-[0.97]"
+								aria-label="Navigate to {x.r.name}: {hm(x.t.minutes)}, {x.t.miles} miles"
+							>
+								<span class="nums flex items-center gap-1 text-[17px] leading-[22px] font-extrabold">
+									<svg viewBox="0 0 24 24" class="size-3.5" fill="currentColor" aria-hidden="true">
+										<path d="M21 3 3 10.5l7.5 3L13.5 21 21 3Z" />
+									</svg>
+									{hm(x.t.minutes)}
+								</span>
+								<span class="nums text-[11px] text-white/65">
+									{x.t.miles} mi{sortBy === 'snow' && snow7(x.r.id) !== null
+										? ` · ❄ ${Math.round(snow7(x.r.id)!)}″`
+										: ''}
+								</span>
+							</a>
+						{:else if sortBy === 'snow' && snow7(x.r.id) !== null}
+							<span class="nums mr-4 text-[18px] font-extrabold text-[#9cc4ff]">
+								❄ {Math.round(snow7(x.r.id)!)}″
+							</span>
+						{:else if location.point}
+							<span class="mr-4 block h-5 w-12 animate-pulse rounded bg-white/15"></span>
+						{/if}
 					</div>
 
 					{#if isOpen}
-						{@const links = mapsLinks(x)}
-						{@const note = RESORT_APPROACHES[x.r.id]?.note}
-						<div class="space-y-4 border-t border-white/10 px-4 pt-4 pb-5">
-							<p class="text-[12px] font-bold tracking-wide text-white/55 uppercase">Roads · UDOT</p>
-							{#if x.pick}
-								<p class="-mt-2 text-[15px] font-semibold">via {x.pick.approach.name}</p>
-								{#if x.pick.legs.length}
-									<ol aria-label="Roads on this route">
-										{#each x.pick.legs as leg, li (leg.id)}
-											{@const c = byId.get(leg.id)}
-											<li class="relative flex items-start gap-3 pb-3">
-												{#if li < x.pick.legs.length - 1}<span
-														class="absolute top-6 bottom-0 left-[11px] w-0.5 bg-white/20"
-														aria-hidden="true"
-													></span>{/if}
-												<span
-													class="relative flex size-6 shrink-0 items-center justify-center rounded-full"
-													style="background:{onImg(leg.status)}"
-												>
-													<svg
-														viewBox="0 0 24 24"
-														class="size-4 text-[#0b1c3d]"
-														fill="none"
-														stroke="currentColor"
-														stroke-width="2.6"
-														stroke-linecap="round"
-														stroke-linejoin="round"
-														aria-hidden="true"
-													>
-														<path d={STATUS_META[leg.status].icon} />
-													</svg>
-												</span>
-												<a href="/corridor/{leg.id}" class="min-w-0 flex-1">
-													<span class="flex items-baseline justify-between gap-2">
-														<span class="text-[15px] font-bold">{CORRIDOR_BY_ID[leg.id].name}</span>
-														<span
-															class="text-[13px] font-bold whitespace-nowrap"
-															style="color:{onImg(leg.status)}"
-														>
-															{STATUS_META[leg.status].word}
-														</span>
-													</span>
-													{#if c && leg.status !== 'OPEN' && leg.status !== 'UNKNOWN'}<span
-															class="mt-0.5 line-clamp-1 block text-[12px] text-white/70"
-														>
-															{c.delayNote ? `UDOT: ${c.delayNote}` : c.reason}
-														</span>{/if}
-												</a>
-											</li>
-										{/each}
-									</ol>
-								{/if}
-							{:else}
-								<p class="text-[15px] font-semibold">{x.hint.text}</p>
-							{/if}
-							{#if note}<p class="text-[12px] text-white/60">{note}</p>{/if}
-
-							<div class="grid grid-cols-2 gap-2.5">
-								<a
-									href={links.apple}
-									target="_blank"
-									rel="noopener"
-									class="flex h-11 items-center justify-center gap-2 rounded-2xl bg-white text-[14px] font-bold text-[#0b1c3d] active:scale-[0.98]"
-								>
-									<MapsIcon app="apple" />Apple Maps
-								</a>
-								<a
-									href={links.google}
-									target="_blank"
-									rel="noopener"
-									class="flex h-11 items-center justify-center gap-2 rounded-2xl bg-white/15 text-[14px] font-bold ring-1 ring-white/25 active:scale-[0.98]"
-								>
-									<MapsIcon app="google" />Google Maps
-								</a>
-							</div>
-
-							{#if x.r.valley && x.hint.results.length > 1}
-								<details class="rounded-2xl bg-white/8 ring-1 ring-white/12">
-									<summary
-										class="flex h-10 list-none items-center justify-between px-4 text-[13px] font-semibold"
-									>
-										Other routes <span class="text-white/55">{x.hint.results.length - 1}</span>
-									</summary>
-									<ul class="space-y-2 px-4 pb-3">
-										{#each x.hint.results.filter((a) => a.approach.id !== x.pick?.approach.id) as a (a.approach.id)}
-											{@const at = x.trip?.times?.[a.approach.id]}
-											<li class="flex items-center justify-between gap-3 text-[13px]">
-												<span class="text-white/85">via {a.approach.name}</span>
-												<span class="flex items-center gap-3 whitespace-nowrap">
-													{#if at && a.worst !== 'CLOSED'}<span class="nums font-semibold">
-															{hm(at.minutes)} · {at.miles} mi
-														</span>{/if}
-													<span class="font-bold" style="color:{onImg(a.worst)}">
-														{STATUS_META[a.worst].word}
-													</span>
-												</span>
-											</li>
-										{/each}
-									</ul>
-								</details>
-							{/if}
-
-							<p class="pt-1 text-[12px] font-bold tracking-wide text-white/55 uppercase">Resort</p>
-							<p class="-mt-2 text-[13px] leading-[18px] text-white/75">
-								Lift, terrain and operating status aren't in a public feed we can verify — check
-								<a href={x.r.site} target="_blank" rel="noopener" class="font-semibold underline">
-									{x.r.name}
-								</a> before you go.
-							</p>
+						<div class="border-t border-white/10 px-4 pt-4 pb-5">
 							<ResortDetail r={x.r} {snap} />
 						</div>
 					{/if}

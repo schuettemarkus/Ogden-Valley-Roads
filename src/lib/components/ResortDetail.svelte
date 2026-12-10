@@ -10,7 +10,6 @@
 	let { r, snap }: { r: Resort; snap: Snapshot } = $props();
 	const DAY = 86_400_000;
 	const w = $derived(snap.weather[r.nws]);
-	const s = $derived(r.snotel ? snap.snow?.find((x) => x.triplet === r.snotel) : undefined);
 	const park = $derived(
 		snap.parking.find((p) => p.resort === r.parking && clockStore.now - p.updatedAt <= 7 * DAY)
 	);
@@ -53,35 +52,9 @@
 	const snowTotal = $derived(snow15.reduce((a, d) => a + (d.inches ?? 0), 0));
 	const has15 = $derived(snow15.some((d) => d.inches !== null));
 	const fmtIn = (n: number) => (n >= 10 ? Math.round(n) : Math.round(n * 10) / 10);
-	const gain = (n: number | null) => (n === null ? '—' : `${Math.max(0, n)}″`);
 </script>
 
 <div class="space-y-4">
-	<!-- Snow -->
-	<div class="grid grid-cols-3 gap-2">
-		<div class="rounded-2xl bg-white/10 p-3 ring-1 ring-white/15">
-			<p class="text-[12px] font-semibold text-white/65">Snow, 7 d</p>
-			<p class="nums tight mt-1 text-[24px] leading-none font-extrabold">
-				{w?.snow7d ? `${Math.round(w.snow7d.inches)}″` : '—'}
-			</p>
-			<p class="mt-1 text-[11px] text-white/55">NWS forecast</p>
-		</div>
-		<div class="rounded-2xl bg-white/10 p-3 ring-1 ring-white/15">
-			<p class="text-[12px] font-semibold text-white/65">New, 24 h</p>
-			<p class="nums tight mt-1 text-[24px] leading-none font-extrabold">
-				{s ? gain(s.depthChange24h) : '—'}
-			</p>
-			<p class="mt-1 text-[11px] text-white/55">SNOTEL</p>
-		</div>
-		<div class="rounded-2xl bg-white/10 p-3 ring-1 ring-white/15">
-			<p class="text-[12px] font-semibold text-white/65">Base</p>
-			<p class="nums tight mt-1 text-[24px] leading-none font-extrabold">
-				{s?.depthIn != null ? `${s.depthIn}″` : '—'}
-			</p>
-			<p class="mt-1 truncate text-[11px] text-white/55">{s ? `${s.name}` : 'no station'}</p>
-		</div>
-	</div>
-
 	{#if days.length}
 		<div>
 			<ul class="grid grid-cols-7 gap-1" aria-label="7-day forecast">
