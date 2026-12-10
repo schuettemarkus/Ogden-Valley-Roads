@@ -15,9 +15,12 @@
 <svelte:document onpointerdown={onDoc} onkeydown={(e) => e.key === 'Escape' && (open = false)} />
 
 <div class="relative min-w-0" bind:this={root}>
-	<svelte:element this={heading ? 'h1' : 'div'} class="tight min-w-0 text-[17px] leading-[22px] font-bold">
+	<svelte:element
+		this={heading ? 'h1' : 'div'}
+		class="tight min-w-0 text-[15px] leading-[20px] font-bold sm:text-[17px] sm:leading-[22px]"
+	>
 		<button
-			class="flex h-9 max-w-full items-center gap-1 rounded-full px-2.5 hover:bg-ink/5"
+			class="flex h-9 max-w-full items-center gap-0.5 rounded-full px-1.5 hover:bg-ink/5 max-[380px]:px-1 sm:gap-1 sm:px-2.5"
 			aria-haspopup="menu"
 			aria-expanded={open}
 			aria-label="{region.known ? region.current.name : 'Utah'} — change region"
@@ -26,7 +29,7 @@
 			<span class="truncate">{region.known ? region.current.name : 'Choose region'}</span>
 			<svg
 				viewBox="0 0 24 24"
-				class="size-4 shrink-0 text-ink-3 transition-transform {open ? 'rotate-180' : ''}"
+				class="size-4 shrink-0 text-ink-3 transition-transform max-[380px]:hidden {open ? 'rotate-180' : ''}"
 				fill="none"
 				stroke="currentColor"
 				stroke-width="2.6"
@@ -40,7 +43,7 @@
 
 	{#if open}
 		<div
-			class="absolute top-11 left-0 z-50 border border-[var(--border)] bg-surface text-ink w-[min(300px,calc(100vw-32px))] rounded-3xl p-2 shadow-[var(--shadow-lg)]"
+			class="fixed inset-x-3 top-[calc(3.5rem+env(safe-area-inset-top))] z-50 sm:absolute sm:inset-x-auto sm:top-11 sm:left-0 border border-[var(--border)] bg-surface text-ink sm:w-[300px] rounded-3xl p-2 shadow-[var(--shadow-lg)]"
 			role="menu"
 			aria-label="Choose a region"
 		>

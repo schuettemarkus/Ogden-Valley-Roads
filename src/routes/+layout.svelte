@@ -8,14 +8,11 @@
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import Wordmark from '#lib/components/Wordmark.svelte';
 	import Freshness from '#lib/components/Freshness.svelte';
-	import { freshness } from '#lib/shared/freshness.ts';
-	import { isSeasonallyClosed, summarize } from '#lib/shared/status.ts';
-	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
 	import { region } from '#lib/app/region.svelte.ts';
 	import { location } from '#lib/app/location.svelte.ts';
 	import RegionPicker from '#lib/components/RegionPicker.svelte';
 	import LocationChip from '#lib/components/LocationChip.svelte';
-	import TodayStrip from '#lib/components/TodayStrip.svelte';
+	import NavConditions from '#lib/components/NavConditions.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -30,35 +27,6 @@
 		})
 	);
 	const onOverview = $derived(page.url.pathname === '/utah');
-	// Dot colour for the road summary: the worst status among the region's live roads.
-	const headlineTone = $derived.by(() => {
-		const s = snapshot.data;
-		if (!s || freshness(s, clockStore.now) === 'unavailable') return 'var(--unknown)';
-		const ids = region.current.corridorIds;
-		const st = s.corridors
-			.filter(
-				(c) => ids.includes(c.id) && !isSeasonallyClosed(c, CORRIDOR_BY_ID[c.id] ?? { seasonal: false })
-			)
-			.map((c) => c.status);
-		const order = ['CLOSED', 'RESTRICTED', 'DELAYS', 'CAUTION', 'OPEN', 'UNKNOWN'] as const;
-		const worst = order.find((o) => st.includes(o));
-		return worst ? `var(--${worst.toLowerCase()})` : 'var(--unknown)';
-	});
-	const headline = $derived.by(() => {
-		const s = snapshot.data;
-		if (!s) return '';
-		if (freshness(s, clockStore.now) === 'unavailable')
-			return 'Data is out of date — check udottraffic.utah.gov';
-		const ids = region.current.corridorIds;
-		const live = s.corridors.filter(
-			(c) => ids.includes(c.id) && !isSeasonallyClosed(c, CORRIDOR_BY_ID[c.id] ?? { seasonal: false })
-		);
-		const issues = live.filter((c) =>
-			['CLOSED', 'RESTRICTED', 'DELAYS', 'CAUTION'].includes(c.status)
-		).length;
-		const text = summarize(live.map((c) => c.status));
-		return issues === 0 ? `Roads look good · ${text}` : text;
-	});
 
 	onMount(() => {
 		document.getElementById('seo')?.remove(); // crawler-only content (see scripts/seo.ts)
@@ -242,36 +210,33 @@
 	</nav>
 
 	<div class="min-w-0 flex-1">
-		<!-- One top bar on every page: logo (→ UT Roads overview), region, live status,
-		     and a line of today's conditions for the region. -->
+		<!-- One top bar on every page: logo (→ UT Roads overview), region, your
+		     location, avalanche danger, new snow and live status. -->
 		<header class="glass sticky top-0 z-30 !border-x-0 !border-t-0 pt-[env(safe-area-inset-top)] text-ink">
-			<div class="flex h-14 items-center gap-1.5 px-4 lg:px-8">
+			<div
+				class="flex h-14 items-center gap-1 px-3 max-[380px]:gap-0.5 max-[380px]:px-2.5 sm:gap-1.5 sm:px-4 lg:px-8"
+			>
 				<a href="/utah" class="shrink-0 lg:hidden" aria-label="UT Roads overview">
-					<Wordmark size={20} ut={onOverview} />
+					<img src={favicon} alt="" class="size-7 rounded-[7px] sm:hidden" />
+					<span class="max-sm:hidden"><Wordmark size={20} ut={onOverview} /></span>
 				</a>
 				{#if !onOverview}
-					<span class="h-5 w-px shrink-0 bg-[var(--border)] lg:hidden" aria-hidden="true"></span>
 					<RegionPicker heading={page.url.pathname === '/'} />
 				{/if}
-				<span class="ml-auto shrink-0 pl-2">
+				<LocationChip />
+				{#if snapshot.data && !onOverview}
+					<NavConditions snap={snapshot.data} region={region.current} />
+				{/if}
+				<span class="ml-auto shrink-0 pl-1">
 					<Freshness snap={snapshot.data} offline={snapshot.offline} compact title={today} />
 				</span>
-			</div>
-			<!-- Second line: your location, then today's conditions for the region. -->
-			<div class="flex h-10 items-start gap-1.5 px-4 lg:px-8">
-				<div class="shrink-0"><LocationChip /></div>
-				{#if snapshot.data && !onOverview && page.url.pathname !== '/map'}
-					<div class="min-w-0 flex-1">
-						<TodayStrip snap={snapshot.data} region={region.current} {headline} tone={headlineTone} />
-					</div>
-				{/if}
 			</div>
 		</header>
 
 		<main
 			id="main"
 			class={page.url.pathname === '/map'
-				? 'h-[calc(100dvh-96px-env(safe-area-inset-top))] lg:h-[calc(100dvh-96px)]'
+				? 'h-[calc(100dvh-56px-env(safe-area-inset-top))] lg:h-[calc(100dvh-56px)]'
 				: 'px-4 pt-4 pb-[calc(112px+env(safe-area-inset-bottom))] lg:px-8 lg:pb-12'}
 		>
 			{@render children()}

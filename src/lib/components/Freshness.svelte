@@ -57,5 +57,9 @@
 			style="background:{offline ? 'var(--unknown)' : dot}"
 		></span>
 	</span>
-	<span class="nums">{compact ? short : text}</span>{#if compact}<span class="sr-only">{text}</span>{/if}
+	<span class="nums {compact ? 'max-sm:sr-only' : ''}">{compact ? short : text}</span>{#if compact}<span
+			class="sr-only"
+		>
+			{text}
+		</span>{/if}
 </span>

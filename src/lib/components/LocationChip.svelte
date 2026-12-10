@@ -7,6 +7,8 @@
 	let picking = $state(false);
 	let root: HTMLDivElement;
 	const text = $derived(location.label ?? (location.state === 'locating' ? 'Finding you…' : 'Set location'));
+	// Short form for the bar: just the town ("Liberty"), or "Locating" / "Location".
+	const short = $derived(location.short ?? (location.state === 'locating' ? 'Locating' : 'Location'));
 	function onDoc(e: PointerEvent) {
 		if (picking && !root.contains(e.target as Node)) picking = false;
 	}
@@ -14,9 +16,9 @@
 
 <svelte:document onpointerdown={onDoc} onkeydown={(e) => e.key === 'Escape' && (picking = false)} />
 
-<div class="relative min-w-0" bind:this={root}>
+<div class="relative min-w-0 shrink" bind:this={root}>
 	<button
-		class="chip inline-flex h-[30px] max-w-[11rem] items-center gap-1 rounded-full px-2.5 text-[13px] font-semibold whitespace-nowrap"
+		class="inline-flex h-[30px] max-w-full items-center gap-1 rounded-full px-1.5 text-[13px] font-semibold whitespace-nowrap hover:bg-ink/5 sm:max-w-[11rem] sm:px-2"
 		onclick={() => (picking = !picking)}
 		aria-expanded={picking}
 		aria-label="Your location: {text} — change"
@@ -32,10 +34,10 @@
 				d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"
 			/>
 		</svg>
-		<span class="truncate">{text}</span>
+		<span class="truncate sm:hidden">{short}</span><span class="truncate max-sm:hidden">{text}</span>
 		<svg
 			viewBox="0 0 24 24"
-			class="size-4 shrink-0 text-ink-3"
+			class="size-4 shrink-0 text-ink-3 max-sm:hidden"
 			fill="none"
 			stroke="currentColor"
 			stroke-width="2.4"
@@ -48,7 +50,7 @@
 
 	{#if picking}
 		<div
-			class="absolute top-9 left-0 z-50 w-[min(320px,calc(100vw-32px))] rounded-3xl border border-[var(--border)] bg-surface p-3 text-ink shadow-[var(--shadow-lg)]"
+			class="fixed inset-x-3 top-[calc(3.5rem+env(safe-area-inset-top))] z-50 sm:absolute sm:inset-x-auto sm:top-9 sm:left-0 sm:w-[320px] rounded-3xl border border-[var(--border)] bg-surface p-3 text-ink shadow-[var(--shadow-lg)]"
 			role="dialog"
 			aria-label="Choose your location"
 		>

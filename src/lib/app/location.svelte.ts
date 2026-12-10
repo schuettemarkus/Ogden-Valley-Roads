@@ -101,6 +101,13 @@ class LocationStore {
 		return n.km < 6 ? `Near ${n.place.name}` : `${Math.round(n.km * 0.621)} mi from ${n.place.name}`;
 	}
 
+	/** Just the town name, for tight spaces. */
+	get short(): string | null {
+		if (this.manual) return this.manual.name;
+		if (!this.coords) return this.fallback?.name ?? null;
+		return nearestPlace(this.coords).place.name;
+	}
+
 	start() {
 		if (this.#started) return;
 		this.#started = true;
