@@ -45,7 +45,8 @@
 				target="_blank"
 			>
 				NRCS SNOTEL
-			</a> — snow depth and new snow at the station nearest each ski area.
+			</a> — snow depth, new snow, snow water vs. the NRCS median, and this day last year at the station nearest
+			each ski area.
 		</li>
 		<li>
 			<a class="underline" href="https://utahavalanchecenter.org" rel="noopener" target="_blank">
@@ -56,11 +57,13 @@
 			<a class="underline" href="https://open-meteo.com" rel="noopener" target="_blank">Open-Meteo</a> — weather-model
 			outlook for days 8–15 of the snow chart, clearly marked as low confidence (NWS covers days 1–7).
 		</li>
+		<li>
+			<a class="underline" href="https://www.skiutah.com/snowreport" rel="noopener" target="_blank">
+				Ski Utah snow report
+			</a> — open / opening status, hours, lifts, runs, base and 24 / 48 h snow as each resort reports them. Read
+			every 30 minutes; a resort's own update time is shown with its numbers.
+		</li>
 	</ul>
-	<p>
-		Resort lift, terrain and operating status are not shown: there is no public feed we can verify. Each ski
-		area links to its own site.
-	</p>
 	<h2 class="tight pt-2 text-[24px] font-semibold">Your location</h2>
 	<p>
 		Your region (Ogden Valley, Salt Lake, Park City, Provo &amp; Sundance or Logan) is worked out on your

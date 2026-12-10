@@ -6,10 +6,12 @@
 	import { clock, timeAgo } from '#lib/app/format.ts';
 	import CameraTile from './CameraTile.svelte';
 	import WxIcon from './WxIcon.svelte';
+	import { frac, reportFor, statusWord } from '#lib/resort-report.ts';
 
 	let { r, snap }: { r: Resort; snap: Snapshot } = $props();
 	const DAY = 86_400_000;
 	const w = $derived(snap.weather[r.nws]);
+	const rep = $derived(reportFor(snap, r.id));
 	const park = $derived(
 		snap.parking.find((p) => p.resort === r.parking && clockStore.now - p.updatedAt <= 7 * DAY)
 	);
@@ -55,6 +57,28 @@
 </script>
 
 <div class="space-y-4">
+	<!-- Resort-reported (Ski Utah) -->
+	{#if rep}
+		<div>
+			<p class="text-[15px] font-bold">
+				{statusWord(rep)}{rep.hours ? ` · ${rep.hours}` : ''}
+			</p>
+			<dl class="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
+				{#each [['Lifts', frac(rep.lifts)], ['Runs', frac(rep.runs)], ['Base', rep.baseIn != null ? `${rep.baseIn}″` : null], ['24 h', rep.new24In != null ? `${rep.new24In}″` : null], ['48 h', rep.new48In != null ? `${rep.new48In}″` : null], ['Season', rep.seasonIn != null ? `${rep.seasonIn}″` : null]] as [k, v] (k)}
+					<div class="rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/15">
+						<dt class="text-[11px] font-semibold text-white/60">{k}</dt>
+						<dd class="nums text-[17px] font-extrabold">{v ?? '—'}</dd>
+					</div>
+				{/each}
+			</dl>
+			<p class="mt-1.5 text-[11px] text-white/50">
+				Reported by the resort via
+				<a href={rep.link} target="_blank" rel="noopener" class="underline">Ski Utah</a>{rep.reportedAt
+					? ` · updated ${timeAgo(rep.reportedAt, clockStore.now)}`
+					: ''}
+			</p>
+		</div>
+	{/if}
 	{#if days.length}
 		<div>
 			<ul class="grid grid-cols-7 gap-1" aria-label="7-day forecast">

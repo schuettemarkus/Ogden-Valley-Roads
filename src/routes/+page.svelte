@@ -12,6 +12,7 @@
 	import RoadRow from '#lib/components/RoadRow.svelte';
 	import CameraTile from '#lib/components/CameraTile.svelte';
 	import TripPlanner from '#lib/components/TripPlanner.svelte';
+	import SnowReport from '#lib/components/SnowReport.svelte';
 	import MountainSections from '#lib/components/MountainSections.svelte';
 	import StatusInfo from '#lib/components/StatusInfo.svelte';
 	import type { Camera, Status } from '#lib/shared/types.ts';
@@ -133,6 +134,7 @@
 	{/if}
 
 	<div class="mt-5"><TripPlanner {snap} {stale} /></div>
+	<SnowReport {snap} />
 
 	{#if starred.length}
 		<section class="mt-7" aria-labelledby="my-roads">

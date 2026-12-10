@@ -10,6 +10,7 @@
 	import { favResorts } from '#lib/app/favorites.svelte.ts';
 	import StarButton from './StarButton.svelte';
 	import ResortDetail from './ResortDetail.svelte';
+	import { frac, reportFor, snow3d, statusColor, statusWord } from '#lib/resort-report.ts';
 	import type { Snapshot, Status } from '#lib/shared/types.ts';
 
 	let { snap, stale }: { snap: Snapshot; stale: boolean } = $props();
@@ -155,14 +156,12 @@
 	<div class="relative p-4 lg:p-6">
 		<div class="flex items-center justify-between gap-3 px-1">
 			<h2 id="trip-title" class="tight min-w-0 flex-1 text-[28px] leading-[34px] font-bold">
-				Heading to
-				{#if rotating}
-					<span class="relative block h-[34px] overflow-hidden text-[#9cc4ff]" aria-hidden="true">
-						{#key rotating}
-							<span class="rotor absolute inset-x-0 top-0 truncate">{rotating}</span>
-						{/key}
-					</span>
-				{/if}
+				Heading to{#if rotating}{' '}{#key rotating}<span
+							class="rotor inline-block text-[#9cc4ff]"
+							aria-hidden="true"
+						>
+							{rotating}?
+						</span>{/key}{:else}?{/if}
 			</h2>
 		</div>
 		<div class="mt-3 flex items-center justify-between gap-3 px-1">
@@ -197,7 +196,8 @@
 		<ul class="mt-4 space-y-2" aria-label="Ski areas">
 			{#each visible as x (x.r.id)}
 				{@const isOpen = open === x.r.id}
-				{@const s7 = snap.weather[x.r.nws]?.snow7d?.inches}
+				{@const rep = reportFor(snap, x.r.id)}
+				{@const s3 = snow3d(snap, x.r.id)}
 				<li
 					class="overflow-hidden rounded-[22px] ring-1 transition-colors {isOpen
 						? 'bg-white/14 ring-white/30'
@@ -217,14 +217,21 @@
 						>
 							<span class="min-w-0 flex-1">
 								<span class="block truncate text-[17px] leading-[22px] font-bold">{x.r.name}</span>
-								<span class="mt-0.5 flex items-center gap-1.5 text-[12px] font-semibold text-white/70">
-									<span
-										class="size-2 shrink-0 rounded-full"
-										style="background:{x.pick ? onImg(x.pick.worst) : onImg('CLOSED')}"
-									></span>
+								<!-- Resort (Ski Utah, resort-reported) -->
+								<span class="mt-0.5 flex items-center gap-1.5 text-[12px] font-semibold text-white/85">
+									<span class="size-2 shrink-0 rounded-full" style="background:{statusColor(rep)}"></span>
+									<span class="truncate">
+										{statusWord(rep)}{rep?.status === 'open' && rep.lifts
+											? ` · ${frac(rep.lifts)} lifts`
+											: ''}{rep?.status === 'open' && rep.runs ? ` · ${frac(rep.runs)} runs` : ''}
+									</span>
+								</span>
+								<!-- Roads (UDOT) and snow -->
+								<span class="mt-0.5 flex items-center gap-1.5 text-[12px] text-white/60">
 									<svg
 										viewBox="0 0 24 24"
-										class="-ml-0.5 size-3.5 shrink-0"
+										class="size-3.5 shrink-0"
+										style="color:{x.pick ? onImg(x.pick.worst) : onImg('CLOSED')}"
 										fill="none"
 										stroke="currentColor"
 										stroke-width="2.2"
@@ -235,11 +242,9 @@
 										<path d="M5 17h14M6 17v2M18 17v2M4 13l2-6h12l2 6v4H4v-4ZM4 13h16" />
 									</svg>
 									<span class="truncate">
-										{ROAD[x.pick ? x.pick.worst : 'CLOSED']} · {x.r.area}{sortBy === 'time' &&
-										s7 != null &&
-										s7 >= 1
-											? ` · ❄ ${Math.round(s7)}″ / 7 d`
-											: ''}
+										{ROAD[x.pick ? x.pick.worst : 'CLOSED']}{rep?.baseIn != null
+											? ` · ${rep.baseIn}″ base`
+											: ''}{s3 != null && s3 >= 1 ? ` · ❄ ${s3}″ next 3 d` : ''}
 									</span>
 								</span>
 							</span>

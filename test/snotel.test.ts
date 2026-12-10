@@ -82,3 +82,28 @@ describe('snowpack helpers', () => {
 		expect(monthDay('04-07')).toBe('Apr 7');
 	});
 });
+
+describe('resort snowpack rows', () => {
+	it('gives one row per ski area with a station, in our regions', async () => {
+		const { resortSnow } = await import('../src/lib/snowpack');
+		const st = (triplet: string) => ({
+			triplet,
+			name: 'x',
+			elevationFt: 1,
+			lat: 0,
+			lon: 0,
+			depthIn: 10,
+			tempF: null,
+			readingAt: null,
+			depthChange24h: null,
+			depthChange7d: null,
+			sweIn: null
+		});
+		const rows = resortSnow([st('366:UT:SNTL'), st('1154:UT:SNTL')]);
+		expect(rows.map((r) => [r.resortId, r.region])).toEqual([
+			['brighton', 'Salt Lake'],
+			['solitude', 'Salt Lake'],
+			['brian-head', 'Southern Utah']
+		]);
+	});
+});

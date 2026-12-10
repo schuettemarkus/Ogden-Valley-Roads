@@ -2,6 +2,7 @@
 // and statewide comparisons. Pure functions over the snapshot (no invented values).
 import { REGIONS } from './regions';
 import { UTAH_RESORT_SNOW } from './corridors';
+import { RESORTS } from './resorts';
 import type { SnowStation } from './shared/types';
 
 export const OTHER_REGION = 'Southern Utah';
@@ -49,5 +50,25 @@ export function monthDay(mmdd: string): string {
 		month: 'short',
 		day: 'numeric',
 		timeZone: 'UTC'
+	});
+}
+
+export interface ResortSnow {
+	resortId: string;
+	resort: string;
+	region: string;
+	km: number;
+	st: SnowStation;
+}
+
+/** One row per ski area: its nearest SNOTEL station (Snowbasin has none within 15 km). */
+export function resortSnow(stations: SnowStation[]): ResortSnow[] {
+	const by = new Map(stations.map((s) => [s.triplet, s]));
+	return UTAH_RESORT_SNOW.flatMap((x) => {
+		const st = by.get(x.triplet);
+		const r = RESORTS.find((r) => r.name === x.resort);
+		if (!st || st.depthIn === null || !r) return [];
+		const region = REGIONS.find((g) => g.resortIds.includes(r.id))?.name ?? OTHER_REGION;
+		return [{ resortId: r.id, resort: r.name, region, km: x.km, st }];
 	});
 }

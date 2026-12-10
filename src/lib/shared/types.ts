@@ -23,7 +23,8 @@ export type SourceName =
 	| 'nrcs-snotel'
 	| 'nac-avalanche'
 	| 'nws-snowfall'
-	| 'open-meteo';
+	| 'open-meteo'
+	| 'ski-utah';
 
 export const SOURCE_LABELS: Record<SourceName, string> = {
 	'udot-events': 'UDOT Traffic — events',
@@ -42,7 +43,8 @@ export const SOURCE_LABELS: Record<SourceName, string> = {
 	'nrcs-snotel': 'NRCS SNOTEL — snow stations',
 	'nac-avalanche': 'Utah Avalanche Center via avalanche.org',
 	'nws-snowfall': 'National Weather Service — snowfall forecast',
-	'open-meteo': 'Open-Meteo — 16-day model outlook'
+	'open-meteo': 'Open-Meteo — 16-day model outlook',
+	'ski-utah': 'Ski Utah — resort snow report (lifts, runs, base)'
 };
 
 export interface SourceHealth {
@@ -284,6 +286,28 @@ export interface SnowStation {
 	depthDaily?: { date: string; in: number }[];
 }
 
+/** Resort-reported conditions via the Ski Utah snow report. */
+export interface ResortReport {
+	resort: string;
+	status: 'open' | 'opening' | 'closed' | 'unknown';
+	/** Verbatim status line, e.g. "Open 9:15 AM - 4:30 PM", "Opening Dec 18". */
+	statusText: string | null;
+	/** Projected opening as published ("Dec 18"). */
+	opening: string | null;
+	hours: string | null;
+	new24In: number | null;
+	baseIn: number | null;
+	/** When the resort last updated its report. */
+	reportedAt: number | null;
+	lifts: { open: number; total: number } | null;
+	runs: { open: number; total: number } | null;
+	new48In: number | null;
+	seasonIn: number | null;
+	/** When we last read the resort's own page (lifts / runs). */
+	detailAt: number | null;
+	link: string;
+}
+
 export interface AvalancheZone {
 	name: string;
 	/** "low" | "moderate" | "considerable" | "high" | "extreme" | "no rating" — as published. */
@@ -347,6 +371,8 @@ export interface Snapshot {
 	avalanche: AvalancheZone[];
 	/** Days 1–16 model outlook per ski area (Open-Meteo); the app shows days 8–15. */
 	outlook?: ResortOutlook[];
+	/** Resort-reported snow report (Ski Utah). */
+	resortReports?: ResortReport[];
 	/** Diagnostics for /api/health. */
 	run?: { udotCalls: number; durationMs: number };
 }

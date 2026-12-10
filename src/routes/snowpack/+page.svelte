@@ -1,36 +1,36 @@
 <script lang="ts">
-	// Snowpack: every NRCS SNOTEL station we poll, deepest first, with how the
-	// pack compares to the NRCS median for the date and to this day last year.
+	// Snowpack at Utah ski areas: each resort's nearest NRCS SNOTEL station,
+	// deepest first, against the NRCS median for the date and this day last year.
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import { timeAgo } from '#lib/app/format.ts';
 	import { region } from '#lib/app/region.svelte.ts';
 	import { REGIONS } from '#lib/regions.ts';
-	import { OTHER_REGION, monthDay, pctOfMedian, regionOf, resortsNear, summary } from '#lib/snowpack.ts';
+	import { OTHER_REGION, monthDay, pctOfMedian, resortSnow, summary } from '#lib/snowpack.ts';
 	import type { SnowStation } from '#lib/shared/types.ts';
 
 	const snap = $derived(snapshot.data);
-	const stations = $derived(
-		(snap?.snow ?? [])
-			.filter((s) => s.depthIn !== null)
-			.sort((a, b) => (b.depthIn ?? 0) - (a.depthIn ?? 0) || b.elevationFt - a.elevationFt)
+	const entries = $derived(
+		resortSnow(snap?.snow ?? []).sort(
+			(a, b) => (b.st.depthIn ?? 0) - (a.st.depthIn ?? 0) || a.resort.localeCompare(b.resort)
+		)
 	);
+	const stations = $derived(entries.map((e) => e.st));
 	const regionNames = [...REGIONS.map((r) => r.name), OTHER_REGION];
 	let filter = $state<string>('all');
 	const chips = $derived(
 		[
-			{ id: 'all', label: 'All', n: stations.length },
+			{ id: 'all', label: 'All', n: entries.length },
 			...regionNames.map((n) => ({
 				id: n,
 				label: n,
-				n: stations.filter((s) => regionOf(s.triplet) === n).length
+				n: entries.filter((e) => e.region === n).length
 			}))
 		].filter((c) => c.n > 0)
 	);
-	const shown = $derived(
-		filter === 'all' ? stations : stations.filter((s) => regionOf(s.triplet) === filter)
-	);
-	const sum = $derived(summary(shown));
+	const shown = $derived(filter === 'all' ? entries : entries.filter((e) => e.region === filter));
+	// Stations shared by two resorts (Brighton / Solitude) count once in the summary.
+	const sum = $derived(summary([...new Map(shown.map((e) => [e.st.triplet, e.st])).values()]));
 	const deepest = $derived(shown[0] ?? null);
 	const latestDate = $derived(
 		stations
@@ -67,17 +67,19 @@
 		// Open on your region the first time, if it has stations.
 		if (filter === 'all' && region.known && !touched) {
 			const n = region.current.name;
-			if (stations.some((s) => regionOf(s.triplet) === n)) filter = n;
+			if (entries.some((e) => e.region === n)) filter = n;
 		}
 	});
 </script>
 
 <svelte:head>
-	<title>Utah snowpack by SNOTEL station — UT Roads</title>
+	<title>Utah ski area snowpack — UT Roads</title>
 </svelte:head>
 
 <h1 class="tight mt-4 text-[32px] leading-[36px] font-bold">Snowpack</h1>
-<p class="mt-1 text-[15px] text-ink-2">NRCS SNOTEL stations near Utah ski areas, deepest first.</p>
+<p class="mt-1 text-[15px] text-ink-2">
+	Utah ski areas, deepest snowpack first, from each one's nearest NRCS SNOTEL station.
+</p>
 
 {#if !snap}
 	<div class="mt-6 space-y-2" aria-busy="true" aria-label="Loading snowpack">
@@ -111,8 +113,8 @@
 	<div class="mt-4 grid grid-cols-3 gap-2.5">
 		<div class="card rounded-3xl p-4">
 			<p class="text-[12px] font-semibold text-ink-3">Deepest</p>
-			<p class="nums tight mt-1 text-[26px] leading-none font-extrabold">{deepest?.depthIn}″</p>
-			<p class="mt-1.5 truncate text-[12px] text-ink-2">{deepest?.name}</p>
+			<p class="nums tight mt-1 text-[26px] leading-none font-extrabold">{deepest?.st.depthIn}″</p>
+			<p class="mt-1.5 truncate text-[12px] text-ink-2">{deepest?.resort}</p>
 		</div>
 		<div class="card rounded-3xl p-4">
 			<p class="text-[12px] font-semibold text-ink-3">vs. median</p>
@@ -123,7 +125,9 @@
 				{sum.pctMedian === null ? '—' : `${sum.pctMedian}%`}
 			</p>
 			<p class="mt-1.5 text-[12px] text-ink-2">
-				{sum.withMedian ? `snow water, ${sum.withMedian} stations` : 'no NRCS median'}
+				{sum.withMedian
+					? `snow water, ${sum.withMedian} station${sum.withMedian === 1 ? '' : 's'}`
+					: 'no NRCS median'}
 			</p>
 		</div>
 		<div class="card rounded-3xl p-4">
@@ -137,20 +141,19 @@
 		</div>
 	</div>
 
-	<ol class="mt-4 space-y-2.5" aria-label="SNOTEL stations by snow depth">
-		{#each shown as s, i (s.triplet)}
+	<ol class="mt-4 space-y-2.5" aria-label="Ski areas by snow depth">
+		{#each shown as e, i (e.resortId)}
+			{@const s = e.st}
 			{@const pct = pctOfMedian(s)}
-			{@const near = resortsNear(s.triplet)}
 			{@const sp = spark(s)}
 			{@const ly = s.lastYear?.depthIn}
 			<li class="card rounded-3xl p-4">
 				<div class="flex items-start gap-3">
 					<span class="nums mt-0.5 w-5 shrink-0 text-[13px] font-bold text-ink-3">{i + 1}</span>
 					<div class="min-w-0 flex-1">
-						<p class="truncate text-[17px] leading-[22px] font-bold">{s.name}</p>
+						<p class="truncate text-[17px] leading-[22px] font-bold">{e.resort}</p>
 						<p class="truncate text-[12px] text-ink-3">
-							{near.length ? `Near ${near.join(', ')} · ` : ''}{regionOf(s.triplet)} ·
-							<span class="nums">{s.elevationFt.toLocaleString()} ft</span>
+							{s.name} SNOTEL · <span class="nums">{s.elevationFt.toLocaleString()} ft · {e.km} km away</span>
 						</p>
 					</div>
 					{#if sp}
@@ -254,7 +257,8 @@
 			? `; daily values through ${fmtDate(latestDate)}`
 			: ''}. Depth gain isn't snowfall: new snow settles, so 24 h and 7 days show 0″ when the pack shrank.
 		"Median" is NRCS's median snow water equivalent for the same date at that station; the bar's tick marks
-		100%. "Last year" is the same calendar date one year earlier. These are mountain stations, not resort snow
-		reports.
+		100%. "Last year" is the same calendar date one year earlier. Each ski area uses its nearest SNOTEL
+		station (distance shown), not the resort's own report — see Snow report on Resorts for that. Snowbasin has
+		no station within 15 km.
 	</p>
 {/if}

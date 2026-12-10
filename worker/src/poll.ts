@@ -11,6 +11,7 @@ import { parseParking } from './parking';
 import { normalizeSnotel, snotelUrls } from './snotel';
 import { NAC_MAP_LAYER, normalizeAvalanche } from './avalanche';
 import { normalizeOutlook, outlookUrl } from './outlook';
+import { SKI_UTAH, SKI_UTAH_MAIN, parseSkiUtahDetail, parseSkiUtahMain, skiUtahDetailUrl } from './skiutah';
 
 export const USER_AGENT = 'UTRoads/1.0 (+https://github.com/schuettemarkus/Ogden-Valley-Roads)';
 export const UDOT_BASE = 'https://www.udottraffic.utah.gov/api/';
@@ -254,6 +255,53 @@ export async function poll(
 				'open-meteo',
 				async () => (parts.outlook = normalizeOutlook(await get(outlookUrl()), now)).length
 			)
+		);
+	}
+
+	// Ski Utah resort snow report: the main page every 30 min (status, hours, 24 h,
+	// base); then each resort's own page (lifts, runs, 48 h, season) two per run,
+	// oldest first, at most every 30 min each — light on their site and on our
+	// per-run subrequest budget.
+	if (isDue(sources['ski-utah'], 30 * MIN, now)) {
+		tasks.push(
+			record('ski-utah', async () => {
+				const fresh = parseSkiUtahMain((await get(SKI_UTAH_MAIN, { text: true })) as string);
+				const old = new Map((parts.resortReports ?? []).map((r) => [r.resort, r]));
+				// Keep the last lifts / runs read until that resort's page is re-read.
+				parts.resortReports = fresh.map((r) => {
+					const o = old.get(r.resort);
+					return o
+						? {
+								...r,
+								lifts: o.lifts,
+								runs: o.runs,
+								new48In: o.new48In,
+								seasonIn: o.seasonIn,
+								detailAt: o.detailAt
+							}
+						: r;
+				});
+				return fresh.length;
+			})
+		);
+	}
+	const detailDue = (parts.resortReports ?? [])
+		.filter((r) => !r.detailAt || now - r.detailAt >= 30 * MIN - 20_000)
+		.sort((a, b) => (a.detailAt ?? 0) - (b.detailAt ?? 0))
+		.slice(0, 2);
+	for (const r of detailDue) {
+		tasks.push(
+			(async () => {
+				try {
+					const d = parseSkiUtahDetail(
+						(await get(skiUtahDetailUrl(SKI_UTAH[r.resort].slug), { text: true })) as string
+					);
+					const cur = parts.resortReports?.find((x) => x.resort === r.resort);
+					if (cur) Object.assign(cur, d, { detailAt: now });
+				} catch {
+					/* keep the previous lifts / runs; retried next run */
+				}
+			})()
 		);
 	}
 
