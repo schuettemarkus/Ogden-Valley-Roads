@@ -92,8 +92,28 @@ test('mountain page shows route hint, parking rules and notices', async ({ page 
 	await page.goto('/mountain'); // redirects to the combined home page
 	await expect(page.getByRole('heading', { name: 'Heading to' })).toBeVisible();
 	await expect(page.getByRole('button', { name: /Snowbasin/ }).first()).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'Backcountry' })).toBeVisible();
 	await page.screenshot({ path: `test-results/screens/mountain-${info.project.name}.png`, fullPage: true });
+});
+
+test('backcountry page shows avalanche danger for every zone', async ({ page }, info) => {
+	await page.goto('/backcountry');
+	await expect(page.getByRole('heading', { level: 1, name: 'Backcountry' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Every Utah zone' })).toBeVisible();
+	await page.screenshot({
+		path: `test-results/screens/backcountry-${info.project.name}.png`,
+		fullPage: true
+	});
+});
+
+test('snowpack page lists SNOTEL stations deepest first', async ({ page }, info) => {
+	const snap = await (await page.request.get('/api/snapshot')).json();
+	await page.goto('/snowpack');
+	await expect(page.getByRole('heading', { level: 1, name: 'Snowpack' })).toBeVisible();
+	await page.getByRole('button', { name: /^All/ }).click();
+	const rows = page.getByRole('list', { name: 'SNOTEL stations by snow depth' }).getByRole('listitem');
+	const n = snap.snow.filter((s: { depthIn: number | null }) => s.depthIn !== null).length;
+	await expect(rows).toHaveCount(n);
+	await page.screenshot({ path: `test-results/screens/snowpack-${info.project.name}.png`, fullPage: true });
 });
 
 test('map loads and draws corridor lines', async ({ page }, info) => {

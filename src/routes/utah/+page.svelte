@@ -65,9 +65,6 @@
 			.sort((a, b) => b.inches - a.inches)
 			.slice(0, 5)
 	);
-	const zones = $derived(
-		[...(snap?.avalanche ?? [])].sort((a, b) => b.level - a.level || a.name.localeCompare(b.name))
-	);
 
 	function open(id: RegionId) {
 		region.choose(id);
@@ -276,35 +273,17 @@
 				</section>
 			{/if}
 
-			<!-- Avalanche -->
-			{#if zones.length}
-				<section aria-labelledby="avy">
-					<h2 id="avy" class="tight text-[22px] font-bold">Avalanche danger</h2>
-					<ul class="card mt-3 divide-y divide-line rounded-3xl">
-						{#each zones as z (z.name)}
-							<li>
-								<a href={z.link} target="_blank" rel="noopener" class="flex items-center gap-3 px-5 py-3">
-									<span
-										class="nums flex size-7 shrink-0 items-center justify-center rounded-lg text-[13px] font-extrabold"
-										style="background:{z.level >= 0
-											? (z.color ?? 'var(--unknown)')
-											: 'var(--unknown-bg)'};color:{z.level >= 4 ? '#fff' : '#111'}"
-									>
-										{z.level >= 0 ? z.level : '–'}
-									</span>
-									<span class="min-w-0 flex-1 font-semibold">{z.name}</span>
-									<span class="text-[14px] text-ink-2 capitalize">
-										{z.level >= 0 ? z.danger : 'No rating'}
-									</span>
-								</a>
-							</li>
-						{/each}
-					</ul>
-					<p class="mt-2 text-[12px] text-ink-3">
-						Utah Avalanche Center via avalanche.org · tap a zone for the forecast.
-					</p>
-				</section>
-			{/if}
+			<!-- Avalanche and snowpack live on their own pages -->
+			<div class="grid grid-cols-2 gap-3">
+				<a href="/backcountry" class="card rounded-3xl p-5">
+					<p class="tight text-[17px] font-bold">Backcountry ›</p>
+					<p class="mt-1 text-[13px] text-ink-2">Avalanche danger for every Utah zone</p>
+				</a>
+				<a href="/snowpack" class="card rounded-3xl p-5">
+					<p class="tight text-[17px] font-bold">Snowpack ›</p>
+					<p class="mt-1 text-[13px] text-ink-2">SNOTEL depth vs. median and last year</p>
+				</a>
+			</div>
 		</div>
 	{/if}
 

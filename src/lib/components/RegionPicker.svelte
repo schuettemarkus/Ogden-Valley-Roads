@@ -113,6 +113,13 @@
 			>
 				All regions — UT Roads overview
 			</a>
+			<a
+				href="/about"
+				class="flex h-11 items-center rounded-2xl px-3 text-[14px] text-ink-2 hover:bg-surface-2 lg:hidden"
+				onclick={() => (open = false)}
+			>
+				About UT Roads, sources & privacy
+			</a>
 		</div>
 	{/if}
 </div>

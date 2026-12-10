@@ -222,13 +222,17 @@ export async function poll(
 		);
 	}
 
-	// NRCS SNOTEL snow stations, every 30 min (2 requests).
+	// NRCS SNOTEL snow stations, every 30 min (3 requests; last year's values are optional).
 	if (isDue(sources['nrcs-snotel'], 30 * MIN, now)) {
 		tasks.push(
 			record('nrcs-snotel', async () => {
 				const u = snotelUrls(now);
-				const [d, h] = await Promise.all([get(u.daily), get(u.hourly)]);
-				return (parts.snow = normalizeSnotel(d, h, now)).length;
+				const [d, h, ly] = await Promise.all([
+					get(u.daily),
+					get(u.hourly),
+					get(u.lastYear).catch(() => null)
+				]);
+				return (parts.snow = normalizeSnotel(d, h, now, ly)).length;
 			})
 		);
 	}

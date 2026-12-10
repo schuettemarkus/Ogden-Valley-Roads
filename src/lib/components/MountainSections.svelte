@@ -2,7 +2,6 @@
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import { clock, timeAgo } from '#lib/app/format.ts';
 	import { RESORTS } from '#lib/resorts.ts';
-	import { UTAH_RESORT_SNOW } from '#lib/corridors.ts';
 	import { inValley, pickTrip, routeHint, snowSentence } from '#lib/shared/routes.ts';
 	import { location } from '#lib/app/location.svelte.ts';
 	import { etas, trips } from '#lib/app/trip.svelte.ts';
@@ -19,7 +18,7 @@
 		snap,
 		stale = false,
 		part = 'all'
-	}: { snap: Snapshot; stale?: boolean; part?: 'resorts' | 'rest' | 'all' } = $props();
+	}: { snap: Snapshot; stale?: boolean; part?: 'resorts' | 'rest' | 'backcountry' | 'all' } = $props();
 	// All ski areas, fastest first once we know where you are.
 	const eta = $derived(etas.get(location.point));
 	$effect(() => etas.ensure(location.point));
@@ -48,20 +47,15 @@
 		return [...seen.values()];
 	});
 	const snowBy = $derived(new Map((snap?.snow ?? []).map((s) => [s.triplet, s])));
-	const valleySnow = $derived(
-		region.current.snotel.map((t) => snowBy.get(t)).filter((x): x is SnowStation => !!x && x.depthIn !== null)
-	);
-	const utahSnow = $derived(
-		UTAH_RESORT_SNOW.map((x) => ({ ...x, st: snowBy.get(x.triplet) })).filter(
-			(x): x is typeof x & { st: SnowStation } => !!x.st && x.st.depthIn !== null
-		)
-	);
 	// Show snowfall only: a depth gain. Settling (negative change) reads as 0″.
 	const gain = (n: number | null) => (n === null ? '—' : `${Math.max(0, n)}″`);
 	let open = $state<Record<string, boolean>>({});
 	$effect(() => {
 		for (const r of RESORTS) if (r.valley && open[r.id]) trips.ensure(location.point, r.id);
 	});
+	const zones = $derived(
+		[...(snap.avalanche ?? [])].sort((a, b) => b.level - a.level || a.name.localeCompare(b.name))
+	);
 	const avy = $derived(snap.avalanche?.find((z) => z.name === region.current.avalanche) ?? null);
 	const ACCESS = $derived(region.current.access);
 </script>
@@ -315,24 +309,10 @@
 	</section>
 {/if}
 
-{#if part !== 'resorts'}
-	{#if alerts.length}
-		<section class="mt-10 space-y-3" aria-label="Weather alerts">
-			{#each alerts as { a, where } (a.id)}
-				<details class="rounded-3xl p-5" style="background:var(--caution-bg)">
-					<summary class="cursor-pointer text-[17px] font-bold" style="color:var(--caution)">
-						{a.event}{a.ends ? ` until ${clock(Date.parse(a.ends))}` : ''}
-					</summary>
-					{#if a.headline}<p class="mt-2 font-semibold">{a.headline}</p>{/if}
-					<p class="mt-2 text-[14px] whitespace-pre-line">{a.description}</p>
-					<p class="mt-2 text-[12px] text-ink-2">National Weather Service · {where.join(', ')}</p>
-				</details>
-			{/each}
-		</section>
-	{/if}
+{#if part === 'backcountry'}
 	<!-- Backcountry -->
-	<section id="backcountry" class="mt-10 scroll-mt-20" aria-labelledby="bc">
-		<h2 id="bc" class="tight text-[22px] font-bold">Backcountry</h2>
+	<section id="backcountry" class="mt-4" aria-labelledby="bc">
+		<h2 id="bc" class="tight text-[22px] font-bold">{region.current.name}</h2>
 		<a
 			href={avy?.link ?? region.current.avalancheUrl}
 			rel="noopener"
@@ -388,64 +368,46 @@
 			Forest Service and county trailhead roads aren't covered by UDOT.
 		</p>
 
-		{#if valleySnow.length}
-			<h3 class="tight mt-6 text-[19px] font-bold">Snowpack nearby</h3>
-			<ul class="mt-2 divide-y divide-line rounded-3xl card">
-				{#each valleySnow as st (st.triplet)}
-					<li class="grid grid-cols-[1fr_auto_auto] items-center gap-5 px-5 py-3.5">
-						<span>
-							<span class="block font-semibold">{st.name}</span>
-							<span class="nums text-[12px] text-ink-3">
-								{st.elevationFt.toLocaleString()} ft · {timeAgo(st.readingAt, clockStore.now)}
-							</span>
+		<h3 class="tight mt-6 text-[19px] font-bold">Every Utah zone</h3>
+		<ul class="card mt-2 divide-y divide-line rounded-3xl">
+			{#each zones as z (z.name)}
+				<li>
+					<a href={z.link} target="_blank" rel="noopener" class="flex items-center gap-3 px-5 py-3">
+						<span
+							class="nums flex size-7 shrink-0 items-center justify-center rounded-lg text-[13px] font-extrabold"
+							style="background:{z.level >= 0
+								? (z.color ?? 'var(--unknown)')
+								: 'var(--unknown-bg)'};color:{z.level >= 4 ? '#fff' : '#111'}"
+						>
+							{z.level >= 0 ? z.level : '–'}
 						</span>
-						<span class="nums text-right">
-							<span class="block text-[19px] font-extrabold">{st.depthIn}″</span>
-							<span class="text-[11px] text-ink-3">depth</span>
+						<span class="min-w-0 flex-1 font-semibold">
+							{z.name}{z.name === region.current.avalanche ? ' · your region' : ''}
 						</span>
-						<span class="nums text-right">
-							<span class="block text-[15px] font-semibold">{gain(st.depthChange24h)}</span>
-							<span class="text-[11px] text-ink-3">new 24 h</span>
-						</span>
-					</li>
-				{/each}
-			</ul>
-		{/if}
+						<span class="text-[14px] text-ink-2 capitalize">{z.level >= 0 ? z.danger : 'No rating'}</span>
+					</a>
+				</li>
+			{/each}
+		</ul>
+		<p class="mt-2 text-[12px] text-ink-3">
+			Utah Avalanche Center via avalanche.org · tap a zone for its forecast.
+		</p>
 	</section>
+{/if}
 
-	<!-- Statewide -->
-	{#if utahSnow.length}
-		<section id="snowpack" class="mt-10 scroll-mt-20" aria-labelledby="utah">
-			<h2 id="utah" class="tight text-[22px] font-bold">Utah ski areas — snowpack</h2>
-			<div class="mt-3 overflow-hidden rounded-3xl card">
-				<table class="w-full text-left text-[14px]">
-					<thead class="text-[12px] text-ink-3">
-						<tr>
-							<th class="px-5 pt-4 pb-2 font-semibold">Ski area</th>
-							<th class="px-2 pt-4 pb-2 text-right font-semibold">Depth</th>
-							<th class="px-2 pt-4 pb-2 text-right font-semibold">New 24 h</th>
-							<th class="px-5 pt-4 pb-2 text-right font-semibold">New 7 d</th>
-						</tr>
-					</thead>
-					<tbody class="divide-y divide-line">
-						{#each utahSnow as x (x.resort)}
-							<tr>
-								<td class="px-5 py-3">
-									<span class="block font-semibold">{x.resort}</span>
-									<span class="text-[12px] text-ink-3">{x.st.name} SNOTEL · {x.km} km</span>
-								</td>
-								<td class="nums px-2 py-3 text-right text-[17px] font-extrabold">{x.st.depthIn}″</td>
-								<td class="nums px-2 py-3 text-right">{gain(x.st.depthChange24h)}</td>
-								<td class="nums px-5 py-3 text-right">{gain(x.st.depthChange7d)}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-			<p class="mt-2 text-[12px] leading-[16px] text-ink-3">
-				Nearest NRCS SNOTEL station to each ski area — not the resort's own snow report. New snow = gain in
-				measured depth (0″ when the pack settled). Snowbasin has no station within 15 km.
-			</p>
+{#if part === 'rest' || part === 'all'}
+	{#if alerts.length}
+		<section class="mt-10 space-y-3" aria-label="Weather alerts">
+			{#each alerts as { a, where } (a.id)}
+				<details class="rounded-3xl p-5" style="background:var(--caution-bg)">
+					<summary class="cursor-pointer text-[17px] font-bold" style="color:var(--caution)">
+						{a.event}{a.ends ? ` until ${clock(Date.parse(a.ends))}` : ''}
+					</summary>
+					{#if a.headline}<p class="mt-2 font-semibold">{a.headline}</p>{/if}
+					<p class="mt-2 text-[14px] whitespace-pre-line">{a.description}</p>
+					<p class="mt-2 text-[12px] text-ink-2">National Weather Service · {where.join(', ')}</p>
+				</details>
+			{/each}
 		</section>
 	{/if}
 

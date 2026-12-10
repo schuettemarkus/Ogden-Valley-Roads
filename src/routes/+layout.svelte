@@ -35,7 +35,17 @@
 	});
 
 	const tabs = [
-		{ href: '/', label: 'Mountain', icon: 'M2 20 9 8l4 6 3-4 6 10H2ZM9 8l2 3' },
+		{ href: '/', label: 'Resorts', icon: 'M2 20 9 8l4 6 3-4 6 10H2ZM9 8l2 3' },
+		{
+			href: '/backcountry',
+			label: 'Backcountry',
+			icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM15.5 8.5l-2 5-5 2 2-5 5-2Z'
+		},
+		{
+			href: '/snowpack',
+			label: 'Snowpack',
+			icon: 'M12 2v20M4 7l16 10M20 7 4 17M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5'
+		},
 		{ href: '/map', label: 'Map', icon: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14' },
 		{
 			href: '/cameras',
@@ -227,9 +237,7 @@
 				{#if snapshot.data && !onOverview}
 					<NavConditions snap={snapshot.data} region={region.current} />
 				{/if}
-				<span class="ml-auto shrink-0 pl-0.5 sm:pl-1">
-					<Freshness snap={snapshot.data} offline={snapshot.offline} compact title={today} />
-				</span>
+				<span class="ml-auto"></span>
 				<LocationChip />
 			</div>
 		</header>
@@ -240,6 +248,12 @@
 				? 'h-[calc(100dvh-56px-env(safe-area-inset-top))] lg:h-[calc(100dvh-56px)]'
 				: 'px-4 pt-4 pb-[calc(112px+env(safe-area-inset-bottom))] lg:px-8 lg:pb-12'}
 		>
+			{#if page.url.pathname !== '/map'}
+				<!-- Quiet data age, just under the top bar. -->
+				<p class="-mt-1 mb-1">
+					<Freshness snap={snapshot.data} offline={snapshot.offline} compact title={today} />
+				</p>
+			{/if}
 			{@render children()}
 		</main>
 	</div>
@@ -248,7 +262,8 @@
 <!-- Mobile tab bar: floating glass capsule -->
 <nav class="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-40 lg:hidden" aria-label="Main">
 	<div class="glass mx-auto flex max-w-xl rounded-[30px] p-1.5 shadow-[var(--shadow-lg)]">
-		{#each tabs as t (t.href)}
+		<!-- About lives in the logo menu on phones. -->
+		{#each tabs.filter((t) => t.href !== '/about') as t (t.href)}
 			<a
 				href={t.href}
 				class="flex h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[24px] text-[11px] font-semibold transition-colors duration-150 {active(

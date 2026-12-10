@@ -81,15 +81,35 @@
 				a.i - b.i
 		)
 	);
-	// Always show every starred ski area, plus a few more.
-	const min = $derived(Math.max(6, favResorts.ids.length + 3));
-	const visible = $derived(
-		showAll || open
-			? showAll
-				? rows
-				: rows.slice(0, Math.max(min, rows.findIndex((x) => x.r.id === open) + 1))
-			: rows.slice(0, min)
+	// Default list: starred ski areas plus everything within a 2-hour drive.
+	// Before drive times load, show the first few (this region's first).
+	const NEAR_MIN = 120;
+	const timed = $derived(rows.some((x) => x.t));
+	const near = $derived(
+		timed
+			? rows.filter((x) => favResorts.has(x.r.id) || (x.t && x.t.minutes <= NEAR_MIN))
+			: rows.slice(0, Math.max(6, favResorts.ids.length + 3))
 	);
+	const visible = $derived(
+		showAll
+			? rows
+			: open && !near.some((x) => x.r.id === open)
+				? rows.filter((x) => near.includes(x) || x.r.id === open)
+				: near
+	);
+	const hiddenCount = $derived(rows.length - near.length);
+
+	// Header: "Heading to" + the nearest ski area names, rotating.
+	const names = $derived(near.slice(0, 8).map((x) => x.r.name));
+	let tick = $state(0);
+	let reduce = $state(false);
+	$effect(() => {
+		reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (reduce) return;
+		const id = setInterval(() => tick++, 2600);
+		return () => clearInterval(id);
+	});
+	const rotating = $derived(names.length ? names[tick % names.length] : '');
 
 	const onImg = (s: Status) => (stale ? 'var(--unknown-on-img)' : `var(--${s.toLowerCase()}-on-img)`);
 	/** Road status, worded so it can't be read as the resort's own status. */
@@ -134,7 +154,16 @@
 
 	<div class="relative p-4 lg:p-6">
 		<div class="flex items-center justify-between gap-3 px-1">
-			<h2 id="trip-title" class="tight text-[28px] leading-[32px] font-bold whitespace-nowrap">Heading to</h2>
+			<h2 id="trip-title" class="tight min-w-0 flex-1 text-[28px] leading-[34px] font-bold">
+				Heading to
+				{#if rotating}
+					<span class="relative block h-[34px] overflow-hidden text-[#9cc4ff]" aria-hidden="true">
+						{#key rotating}
+							<span class="rotor absolute inset-x-0 top-0 truncate">{rotating}</span>
+						{/key}
+					</span>
+				{/if}
+			</h2>
 		</div>
 		<div class="mt-3 flex items-center justify-between gap-3 px-1">
 			<p class="min-w-0 text-[13px] text-white/65">
@@ -234,19 +263,44 @@
 								href={navUrl(x.r)}
 								target="_blank"
 								rel="noopener"
-								class="mr-3 flex shrink-0 flex-col items-end rounded-2xl bg-white/12 px-3 py-1.5 ring-1 ring-white/20 hover:bg-white/18 active:scale-[0.97]"
+								class="mr-3 flex shrink-0 items-center gap-2 rounded-2xl bg-white/12 py-1.5 pr-3 pl-2 ring-1 ring-white/20 hover:bg-white/18 active:scale-[0.97]"
 								aria-label="Navigate to {x.r.name}: {hm(x.t.minutes)}, {x.t.miles} miles"
 							>
-								<span class="nums flex items-center gap-1 text-[17px] leading-[22px] font-extrabold">
-									<svg viewBox="0 0 24 24" class="size-3.5" fill="currentColor" aria-hidden="true">
-										<path d="M21 3 3 10.5l7.5 3L13.5 21 21 3Z" />
-									</svg>
-									{hm(x.t.minutes)}
-								</span>
-								<span class="nums text-[11px] text-white/65">
-									{x.t.miles} mi{sortBy === 'snow' && snow7(x.r.id) !== null
-										? ` · ❄ ${Math.round(snow7(x.r.id)!)}″`
-										: ''}
+								<!-- Road-sign "directions" mark: blue diamond, turn-right arrow. -->
+								<svg viewBox="0 0 24 24" class="size-[26px] shrink-0" aria-hidden="true">
+									<rect
+										x="4.2"
+										y="4.2"
+										width="15.6"
+										height="15.6"
+										rx="3"
+										transform="rotate(45 12 12)"
+										fill="#3f86f5"
+									/>
+									<path
+										d="M9 15.5v-3a1.5 1.5 0 0 1 1.5-1.5H15"
+										fill="none"
+										stroke="#fff"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+									/>
+									<path
+										d="m13 8.8 2.3 2.2-2.3 2.2"
+										fill="none"
+										stroke="#fff"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+									/>
+								</svg>
+								<span class="flex flex-col items-end">
+									<span class="nums text-[17px] leading-[21px] font-extrabold">{hm(x.t.minutes)}</span>
+									<span class="nums text-[11px] leading-[14px] text-white/65">
+										{x.t.miles} mi{sortBy === 'snow' && snow7(x.r.id) !== null
+											? ` · ❄ ${Math.round(snow7(x.r.id)!)}″`
+											: ''}
+									</span>
 								</span>
 							</a>
 						{:else if sortBy === 'snow' && snow7(x.r.id) !== null}
@@ -267,12 +321,17 @@
 			{/each}
 		</ul>
 
-		{#if rows.length > 6}
+		{#if hiddenCount > 0}
 			<button
 				class="mt-2 h-11 w-full rounded-2xl text-[14px] font-semibold text-white/80"
+				aria-expanded={showAll}
 				onclick={() => (showAll = !showAll)}
 			>
-				{showAll ? 'Show fewer' : `Show all ${rows.length} ski areas`}
+				{showAll
+					? 'Show fewer'
+					: timed
+						? `${hiddenCount} more ski area${hiddenCount === 1 ? '' : 's'} over 2 hours away`
+						: `Show all ${rows.length} ski areas`}
 			</button>
 		{/if}
 
@@ -283,3 +342,24 @@
 		</p>
 	</div>
 </section>
+
+<style>
+	.rotor {
+		animation: rotor-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	@keyframes rotor-in {
+		from {
+			transform: translateY(70%);
+			opacity: 0;
+		}
+		to {
+			transform: none;
+			opacity: 1;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.rotor {
+			animation: none;
+		}
+	}
+</style>

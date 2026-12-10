@@ -1,7 +1,7 @@
 <script lang="ts">
-	// Top-bar conditions for the selected region: avalanche danger (UAC), new snow
-	// in the last 24 h (largest SNOTEL depth gain; settling reads as 0″) and the
-	// storm watch (NWS forecast snow, next 7 days).
+	// Top-bar conditions for the selected region: new snow in the last 24 h (largest
+	// SNOTEL depth gain; settling reads as 0″), the storm watch (NWS forecast snow,
+	// next 7 days), then avalanche danger (UAC).
 	import type { Snapshot } from '#lib/shared/types.ts';
 	import type { Region } from '#lib/regions.ts';
 
@@ -26,24 +26,6 @@
 	);
 </script>
 
-<a
-	href={avy?.link ?? region.avalancheUrl}
-	target="_blank"
-	rel="noopener"
-	class="nav-chip"
-	title="Avalanche danger, {region.avalanche}: {avyText} · Utah Avalanche Center"
-	aria-label="Avalanche danger: {avyText} (Utah Avalanche Center)"
->
-	<span class="text-ink-3 max-sm:hidden">Avalanche</span>
-	{#if avy && avy.level >= 0}
-		<span
-			class="nums flex size-[18px] items-center justify-center rounded-[5px] text-[11px] font-extrabold"
-			style="background:{avy.color ?? 'var(--unknown)'};color:{avy.level >= 4 ? '#fff' : '#111'}"
-		>
-			{avy.level}
-		</span><b class="capitalize max-md:hidden">{avy.danger}</b>
-	{:else}<b>—</b>{/if}
-</a>
 <span
 	class="nav-chip"
 	title={snow
@@ -69,6 +51,25 @@
 		{#if storm}{#if storm.inches >= 1}<span class="max-sm:hidden">❄ </span>{/if}{storm.inches}″{:else}—{/if}
 	</b>
 </span>
+
+<a
+	href={avy?.link ?? region.avalancheUrl}
+	target="_blank"
+	rel="noopener"
+	class="nav-chip"
+	title="Avalanche danger, {region.avalanche}: {avyText} · Utah Avalanche Center"
+	aria-label="Avalanche danger: {avyText} (Utah Avalanche Center)"
+>
+	<span class="text-ink-3 max-sm:hidden">Avalanche</span>
+	{#if avy && avy.level >= 0}
+		<span
+			class="nums flex size-[18px] items-center justify-center rounded-[5px] text-[11px] font-extrabold"
+			style="background:{avy.color ?? 'var(--unknown)'};color:{avy.level >= 4 ? '#fff' : '#111'}"
+		>
+			{avy.level}
+		</span><b class="capitalize max-md:hidden">{avy.danger}</b>
+	{:else}<b>—</b>{/if}
+</a>
 
 <style>
 	.nav-chip {

@@ -10,6 +10,7 @@
 		compact = false,
 		title = ''
 	}: { snap: Snapshot | null; offline: boolean; compact?: boolean; title?: string } = $props();
+	// compact: a quiet "● Last updated 4:51 PM" line under the top bar.
 	const level = $derived(freshness(snap, clockStore.now));
 	const dot = $derived(
 		{
@@ -36,40 +37,32 @@
 		const sameDay = d.toDateString() === new Date(clockStore.now).toDateString();
 		return sameDay ? time : `${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${time}`;
 	});
-	// Phones: "4:51" today, "Dec 7" on an older snapshot.
-	const stampShort = $derived.by(() => {
-		if (!snap) return '—';
-		const d = new Date(snap.generatedAt);
-		return d.toDateString() === new Date(clockStore.now).toDateString()
-			? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/, '')
-			: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-	});
 </script>
 
 <span
-	class="inline-flex items-center gap-1.5 text-[13px] sm:gap-2 whitespace-nowrap text-ink-2"
+	class="inline-flex items-center whitespace-nowrap {compact
+		? 'gap-1.5 text-[12px] text-ink-3'
+		: 'gap-2 text-[13px] text-ink-2'}"
 	role="status"
 	aria-live="polite"
 	title={[title, text].filter(Boolean).join(' · ')}
 >
-	<span class="relative flex size-2.5">
+	<span class="relative flex {compact ? 'size-1.5' : 'size-2.5'}">
 		{#if level === 'fresh' && !offline}<span
 				class="absolute inline-flex h-full w-full animate-ping rounded-full opacity-40"
 				style="background:{dot}"
 			></span>{/if}
 		<span
-			class="relative inline-flex size-2.5 rounded-full"
+			class="relative inline-flex {compact ? 'size-1.5' : 'size-2.5'} rounded-full"
 			style="background:{offline ? 'var(--unknown)' : dot}"
 		></span>
 	</span>
 	{#if compact}
-		<span class="nums">
-			<span class="max-sm:hidden">{offline ? 'Offline · ' : 'Last updated '}{stamp}</span><span
-				class="sm:hidden"
-			>
-				{stampShort}
-			</span>
-		</span><span class="sr-only">{text}</span>
+		<span class="nums">{offline ? 'Offline · last updated' : 'Last updated'} {stamp}</span><span
+			class="sr-only"
+		>
+			{text}
+		</span>
 	{:else}
 		<span class="nums">{text}</span>
 	{/if}
