@@ -39,7 +39,7 @@
 			<span class="sr-only">{region.known && !onOverview ? region.current.name : 'Choose region'}</span>
 			<svg
 				viewBox="0 0 24 24"
-				class="size-4 shrink-0 text-ink-3 transition-transform {open ? 'rotate-180' : ''}"
+				class="size-3.5 shrink-0 text-ink-3 transition-transform sm:size-4 {open ? 'rotate-180' : ''}"
 				fill="none"
 				stroke="currentColor"
 				stroke-width="2.6"

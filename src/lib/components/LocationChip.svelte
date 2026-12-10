@@ -16,9 +16,9 @@
 
 <svelte:document onpointerdown={onDoc} onkeydown={(e) => e.key === 'Escape' && (picking = false)} />
 
-<div class="relative min-w-0 shrink" bind:this={root}>
+<div class="relative min-w-[3.5rem] shrink" bind:this={root}>
 	<button
-		class="inline-flex h-[30px] max-w-full items-center gap-1 rounded-full px-1.5 text-[13px] font-semibold whitespace-nowrap hover:bg-ink/5 sm:max-w-[11rem] sm:px-2"
+		class="inline-flex h-[30px] max-w-full items-center gap-1 rounded-full px-1 text-[13px] font-semibold whitespace-nowrap hover:bg-ink/5 sm:max-w-[11rem] sm:px-2"
 		onclick={() => (picking = !picking)}
 		aria-expanded={picking}
 		aria-label="Your location: {text} — change"
@@ -50,7 +50,7 @@
 
 	{#if picking}
 		<div
-			class="fixed inset-x-3 top-[calc(3.5rem+env(safe-area-inset-top))] z-50 sm:absolute sm:inset-x-auto sm:top-9 sm:left-0 sm:w-[320px] rounded-3xl border border-[var(--border)] bg-surface p-3 text-ink shadow-[var(--shadow-lg)]"
+			class="fixed inset-x-3 top-[calc(3.5rem+env(safe-area-inset-top))] z-50 sm:absolute sm:inset-x-auto sm:top-9 sm:right-0 sm:w-[320px] rounded-3xl border border-[var(--border)] bg-surface p-3 text-ink shadow-[var(--shadow-lg)]"
 			role="dialog"
 			aria-label="Choose your location"
 		>

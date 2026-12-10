@@ -170,6 +170,31 @@
 	Skip to content
 </a>
 
+{#snippet sideLink(t: (typeof tabs)[number])}
+	<a
+		href={t.href}
+		class="flex h-12 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors {active(
+			t.href
+		)
+			? 'bg-surface-2 text-ink'
+			: 'text-ink-2 hover:bg-surface-2'}"
+		aria-current={active(t.href) ? 'page' : undefined}
+	>
+		<svg
+			viewBox="0 0 24 24"
+			class="size-5"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			aria-hidden="true"
+		>
+			<path d={t.icon} />
+		</svg>
+		{t.label}
+	</a>
+{/snippet}
+
 <div class="mx-auto flex min-h-dvh max-w-6xl">
 	<!-- Desktop sidebar -->
 	<nav
@@ -179,52 +204,33 @@
 		<div class="mb-6 px-3">
 			<RegionPicker size={26} heading={page.url.pathname === '/'} />
 		</div>
-		{#each tabs as t (t.href)}
-			<a
-				href={t.href}
-				class="flex h-12 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors {active(
-					t.href
-				)
-					? 'bg-surface-2 text-ink'
-					: 'text-ink-2 hover:bg-surface-2'}"
-				aria-current={active(t.href) ? 'page' : undefined}
-			>
-				<svg
-					viewBox="0 0 24 24"
-					class="size-5"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					aria-hidden="true"
-				>
-					<path d={t.icon} />
-				</svg>
-				{t.label}
-			</a>
+		{#each tabs.filter((t) => t.href !== '/about') as t (t.href)}
+			{@render sideLink(t)}
 		{/each}
-		<p class="mt-auto px-3 text-[12px] leading-[17px] text-ink-3">
-			Independent app. Not affiliated with or endorsed by UDOT. Always obey posted signs.
-		</p>
+		<!-- About sits with the independence notice at the foot of the sidebar. -->
+		<div class="mt-auto">
+			{@render sideLink(tabs.find((t) => t.href === '/about')!)}
+			<p class="mt-2 px-3 text-[12px] leading-[17px] text-ink-3">
+				Independent app. Not affiliated with or endorsed by UDOT. Always obey posted signs.
+			</p>
+		</div>
 	</nav>
 
 	<div class="min-w-0 flex-1">
-		<!-- One top bar on every page: logo = region menu (with the UT Roads overview), your
-		     location, avalanche danger, new snow and live status. -->
+		<!-- One top bar on every page: logo = region menu (with the UT Roads overview),
+		     avalanche, new snow, 7-day snow; on the right last update and your location. -->
 		<header class="glass sticky top-0 z-30 !border-x-0 !border-t-0 pt-[env(safe-area-inset-top)] text-ink">
-			<div
-				class="flex h-14 items-center gap-1 px-3 max-[380px]:gap-0.5 max-[380px]:px-2.5 sm:gap-1.5 sm:px-4 lg:px-8"
-			>
+			<div class="flex h-14 items-center gap-0.5 px-3 max-[380px]:px-2.5 sm:gap-1.5 sm:px-4 lg:px-8">
 				<div class="shrink-0 lg:hidden">
-					<RegionPicker heading={page.url.pathname === '/'} />
+					<RegionPicker size={17} heading={page.url.pathname === '/'} />
 				</div>
-				<LocationChip />
 				{#if snapshot.data && !onOverview}
 					<NavConditions snap={snapshot.data} region={region.current} />
 				{/if}
-				<span class="ml-auto shrink-0 pl-1">
+				<span class="ml-auto shrink-0 pl-0.5 sm:pl-1">
 					<Freshness snap={snapshot.data} offline={snapshot.offline} compact title={today} />
 				</span>
+				<LocationChip />
 			</div>
 		</header>
 

@@ -1,6 +1,7 @@
 <script lang="ts">
-	// Top-bar conditions for the selected region: avalanche danger (UAC) and new
-	// snow in the last 24 h (largest SNOTEL depth gain; settling reads as 0″).
+	// Top-bar conditions for the selected region: avalanche danger (UAC), new snow
+	// in the last 24 h (largest SNOTEL depth gain; settling reads as 0″) and the
+	// storm watch (NWS forecast snow, next 7 days).
 	import type { Snapshot } from '#lib/shared/types.ts';
 	import type { Region } from '#lib/regions.ts';
 
@@ -13,6 +14,13 @@
 			.sort((a, b) => (b.depthChange24h ?? 0) - (a.depthChange24h ?? 0))[0] ?? null
 	);
 	const inches = $derived(snow ? Math.max(0, snow.depthChange24h ?? 0) : null);
+	// Storm watch: the most NWS forecast snow over 7 days among the region's ski areas.
+	const storm = $derived.by(() => {
+		const pts = region.storm.map((k) => snap.weather[k]).filter((w) => w?.snow7d);
+		if (!pts.length) return null;
+		const top = pts.sort((a, b) => b!.snow7d!.inches - a!.snow7d!.inches)[0]!;
+		return { name: top.name, inches: Math.round(top.snow7d!.inches) };
+	});
 	const avyText = $derived(
 		avy && avy.level >= 0 ? `${avy.danger}, level ${avy.level} of 5` : avy ? 'no rating' : 'unavailable'
 	);
@@ -43,9 +51,23 @@
 		: 'New snow, last 24 h · NRCS SNOTEL'}
 	aria-label="New snow in the last 24 hours: {inches === null ? 'unavailable' : `${inches} inches`}"
 >
-	<span class="text-ink-3 max-sm:hidden">New 24 h</span>
-	<span class="sm:hidden" aria-hidden="true" style="color:var(--brand)">❄</span>
+	<span class="text-ink-3">
+		<span class="max-sm:hidden">New 24 h</span><span class="sm:hidden">24h</span>
+	</span>
 	<b class="nums" style={inches ? 'color:var(--brand)' : ''}>{inches === null ? '—' : `${inches}″`}</b>
+</span>
+
+<span
+	class="nav-chip"
+	title={storm
+		? `Storm watch: ${storm.inches}″ forecast over the next 7 days at ${storm.name} · NWS`
+		: 'Storm watch · NWS'}
+	aria-label="Snow forecast, next 7 days: {storm ? `${storm.inches} inches` : 'unavailable'}"
+>
+	<span class="text-ink-3"><span class="max-sm:hidden">Next 7 d</span><span class="sm:hidden">7d</span></span>
+	<b class="nums" style={storm && storm.inches >= 1 ? 'color:var(--brand)' : ''}>
+		{#if storm}{#if storm.inches >= 1}<span class="max-sm:hidden">❄ </span>{/if}{storm.inches}″{:else}—{/if}
+	</b>
 </span>
 
 <style>
@@ -60,9 +82,9 @@
 		padding: 0 9px;
 		font-size: 13px;
 	}
-	@media (max-width: 380px) {
+	@media (max-width: 639px) {
 		.nav-chip {
-			padding: 0 5px;
+			padding: 0 4px;
 			gap: 3px;
 		}
 	}
