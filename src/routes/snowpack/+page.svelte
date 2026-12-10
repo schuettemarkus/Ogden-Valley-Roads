@@ -156,40 +156,40 @@
 							{s.name} SNOTEL · <span class="nums">{s.elevationFt.toLocaleString()} ft · {e.km} km away</span>
 						</p>
 					</div>
-					{#if sp}
-						<svg
-							viewBox="0 0 96 32"
-							class="mt-0.5 h-8 w-24 shrink-0 overflow-visible"
-							role="img"
-							aria-label="Snow depth {sp.from.in}″ on {fmtDate(sp.from.date)}, {sp.to.in}″ on {fmtDate(
-								sp.to.date
-							)}"
-						>
-							<title>
-								Depth, {fmtDate(sp.from.date)} – {fmtDate(sp.to.date)}: {sp.from.in}″ → {sp.to.in}″
-							</title>
-							<path d={sp.area} fill="var(--brand)" opacity="0.12" />
-							<path
-								d={sp.line}
-								fill="none"
-								stroke="var(--brand)"
-								stroke-width="2"
-								stroke-linejoin="round"
-								stroke-linecap="round"
-							/>
-							<circle
-								cx={sp.end.x}
-								cy={sp.end.y}
-								r="3"
-								fill="var(--brand)"
-								stroke="var(--surface)"
-								stroke-width="1.5"
-							/>
-						</svg>
-					{/if}
 					<div class="shrink-0 text-right">
 						<p class="nums tight text-[28px] leading-[28px] font-extrabold">{s.depthIn}″</p>
 						<p class="text-[11px] text-ink-3">depth</p>
+						{#if sp}
+							<svg
+								viewBox="0 0 96 32"
+								class="mt-1 ml-auto block h-[27px] w-20 overflow-visible"
+								role="img"
+								aria-label="Snow depth {sp.from.in}″ on {fmtDate(sp.from.date)}, {sp.to.in}″ on {fmtDate(
+									sp.to.date
+								)}"
+							>
+								<title>
+									Depth, {fmtDate(sp.from.date)} – {fmtDate(sp.to.date)}: {sp.from.in}″ → {sp.to.in}″
+								</title>
+								<path d={sp.area} fill="var(--brand)" opacity="0.12" />
+								<path
+									d={sp.line}
+									fill="none"
+									stroke="var(--brand)"
+									stroke-width="2"
+									stroke-linejoin="round"
+									stroke-linecap="round"
+								/>
+								<circle
+									cx={sp.end.x}
+									cy={sp.end.y}
+									r="3"
+									fill="var(--brand)"
+									stroke="var(--surface)"
+									stroke-width="1.5"
+								/>
+							</svg>
+						{/if}
 					</div>
 				</div>
 
