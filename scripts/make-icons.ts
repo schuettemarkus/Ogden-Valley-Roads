@@ -4,16 +4,19 @@ import { chromium } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 
 // Mountain + road glyph on the brand gradient. No text, so it reads at 16 px.
-const glyph = (rx: number) => `
+// `inner` shrinks the artwork about the centre (maskable icons keep it in the 80% safe zone).
+const glyph = (rx: number, inner = 1) => `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#0e2a5c"/><stop offset=".55" stop-color="#1f4fbf"/><stop offset="1" stop-color="#3f86f5"/>
   </linearGradient></defs>
   <rect width="64" height="64" rx="${rx}" fill="url(#g)"/>
+  <g transform="translate(${32 - 32 * inner} ${32 - 32 * inner}) scale(${inner})">
   <path d="M8 44 24 20l8 11 6-7 18 20Z" fill="#fff"/>
   <path d="M24 20l-4.5 6.7 3-1.6 2 2.2 2.3-3.3Z M38 24l-3.2 3.8 2.2-.9 1.6 1.6 1.6-1.5Z" fill="#cfe0ff"/>
   <path d="M26 58c2-6 10-6 12-11s-1-8 4-11" fill="none" stroke="#ffd466" stroke-width="4.5" stroke-linecap="round"/>
   <path d="M26 58c2-6 10-6 12-11s-1-8 4-11" fill="none" stroke="#0e2a5c" stroke-width="1" stroke-dasharray="2.5 3" stroke-linecap="round"/>
+  </g>
 </svg>`;
 
 const og = `<!doctype html><html><body style="margin:0">
@@ -36,12 +39,13 @@ async function png(html: string, w: number, h: number, path: string) {
 	await p.setContent(html);
 	await p.screenshot({ path, clip: { x: 0, y: 0, width: w, height: h }, omitBackground: true });
 }
-const square = (size: number, rx: number, pad = 0) =>
-	`<!doctype html><body style="margin:0;background:${rx ? 'transparent' : '#0e2a5c'}"><div style="width:${size}px;height:${size}px;padding:${pad}px;box-sizing:border-box">${glyph(rx)}</div></body>`;
+const square = (size: number, rx: number, pad = 0, inner = 1) =>
+	`<!doctype html><body style="margin:0;background:${rx ? 'transparent' : '#0e2a5c'}"><div style="width:${size}px;height:${size}px;padding:${pad}px;box-sizing:border-box">${glyph(rx, inner)}</div></body>`;
 await png(square(180, 0), 180, 180, 'static/icons/apple-touch-icon.png'); // iOS rounds corners itself
 await png(square(192, 14), 192, 192, 'static/icons/icon-192.png');
 await png(square(512, 14), 512, 512, 'static/icons/icon-512.png');
-await png(square(512, 0), 512, 512, 'static/icons/icon-maskable-512.png');
+await png(square(512, 0, 0, 0.72), 512, 512, 'static/icons/icon-maskable-512.png');
+await png(square(192, 0, 0, 0.72), 192, 192, 'static/icons/icon-maskable-192.png');
 await png(og, 1200, 630, 'static/og.png');
 await b.close();
 writeFileSync('src/lib/assets/favicon.svg', glyph(14).trim() + '\n');
