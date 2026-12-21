@@ -23,6 +23,8 @@ export interface RouteResult {
 const VALHALLA = 'https://valhalla1.openstreetmap.de';
 const SOURCE = 'Valhalla (OpenStreetMap)';
 const TTL = 6 * 3600;
+/** The public server rejects matrix paths over 150 km (straight line). */
+const MATRIX_KM = 145;
 /** FOSSGIS usage policy: at most 1 request per second. */
 const GAP_MS = 1100;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -128,14 +130,21 @@ export interface EtaResult {
 	from: { lat: number; lon: number };
 	/** Typical no-traffic minutes / miles to each resort (direct route), null if unroutable. */
 	resorts: Record<string, { minutes: number; miles: number } | null>;
+	/** scope=near: resorts still to come from scope=far. */
+	pending?: string[];
 	source: typeof SOURCE;
 	computedAt: number;
 }
 
 /**
- * GET /api/eta?from=lat,lon — drive time to every resort, cached 6 h.
- * One Valhalla matrix call for resorts within ~100 km (the public server caps
- * matrix paths at 150 km), then single routes for the far ones.
+ * GET /api/eta?from=lat,lon[&scope=near|far] — drive time to every resort, cached 6 h.
+ *
+ * `near` answers in well under a second: one Valhalla matrix call for the resorts
+ * within 145 km (the public server caps matrix paths at 150 km). The matrix also
+ * gives up on some longer drives; those come back null and are listed in `pending`.
+ * `far` fills those in with single routes (≤1 req/s, so several seconds). Far
+ * drives are long, so they're routed from the origin snapped to a ~2 km grid,
+ * which lets nearby viewers share one cached answer. No scope = both, merged.
  */
 export async function handleEta(req: Request, ctx: ExecutionContext): Promise<Response> {
 	const url = new URL(req.url);
@@ -144,52 +153,91 @@ export async function handleEta(req: Request, ctx: ExecutionContext): Promise<Re
 	const from = { lat: roundCoord(+m[1]), lon: roundCoord(+m[2]) };
 	if (from.lat < 36.9 || from.lat > 42.1 || from.lon < -114.1 || from.lon > -109.0)
 		return bad('origin outside Utah');
+	const scope = url.searchParams.get('scope');
+	if (scope && scope !== 'near' && scope !== 'far') return bad('scope=near|far');
 
-	const cacheKey = new Request(`https://cache.ovroads/eta3/${from.lat},${from.lon}`);
-	const hit = await caches.default.match(cacheKey);
-	if (hit) return hit;
+	const near = () => cached(`near/${from.lat},${from.lon}`, ctx, () => matrixEta(from));
+	const grid = {
+		lat: +(Math.round(from.lat * 50) / 50).toFixed(2),
+		lon: +(Math.round(from.lon * 50) / 50).toFixed(2)
+	};
+	const far = () => cached(`far/${grid.lat},${grid.lon}`, ctx, () => farEta(grid));
 
-	const near = RESORTS.filter((r) => kmBetween(from, r.dest) <= 100);
-	const far = RESORTS.filter((r) => kmBetween(from, r.dest) > 100);
-	const resorts: EtaResult['resorts'] = {};
-	let ok = 0;
-	if (near.length) {
-		try {
-			const j = await valhalla<{
-				sources_to_targets?: { time: number | null; distance: number | null }[][];
-			}>('/sources_to_targets', { sources: [from], targets: near.map((r) => r.dest) });
-			near.forEach((r, i) => {
-				const c = j.sources_to_targets?.[0]?.[i];
-				resorts[r.id] =
-					c && typeof c.time === 'number' && typeof c.distance === 'number'
-						? { minutes: Math.round(c.time / 60), miles: Math.round(c.distance) }
-						: null;
-				if (resorts[r.id]) ok++;
-			});
-		} catch {
-			near.forEach((r) => (resorts[r.id] = null));
-		}
+	let resorts: EtaResult['resorts'];
+	if (scope === 'near') resorts = await near();
+	else if (scope === 'far') resorts = await far();
+	else {
+		const n = await near();
+		const f = Object.values(n).some((v) => v === null) ? await far() : {};
+		resorts = Object.fromEntries(RESORTS.map((r) => [r.id, n[r.id] ?? f[r.id] ?? null]));
 	}
-	// The matrix can't reach some resort lots behind destination-only roads; route those singly.
-	const retry = [...near.filter((r) => !resorts[r.id]), ...far];
-	for (const r of retry) {
-		await sleep(GAP_MS);
-		const t = await routeTime(from, [], r.dest);
-		resorts[r.id] = t && { minutes: t.minutes, miles: t.miles };
-		if (resorts[r.id]) ok++;
-	}
-	if (ok === 0) {
+	if (!Object.values(resorts).some(Boolean)) {
 		return new Response(JSON.stringify({ error: 'routing unavailable' }), {
 			status: 502,
 			headers: { 'Content-Type': 'application/json' }
 		});
 	}
-	const resp = new Response(
-		JSON.stringify({ from, resorts, source: SOURCE, computedAt: Date.now() } satisfies EtaResult),
-		{
-			headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${TTL}` }
-		}
+	const pending = scope === 'near' ? RESORTS.filter((r) => !resorts[r.id]).map((r) => r.id) : [];
+	return new Response(
+		JSON.stringify({
+			from,
+			resorts,
+			...(scope === 'near' ? { pending } : {}),
+			source: SOURCE,
+			computedAt: Date.now()
+		} satisfies EtaResult),
+		{ headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${TTL}` } }
 	);
-	ctx.waitUntil(caches.default.put(cacheKey, resp.clone()));
-	return resp;
+}
+
+/** Edge-cache a resorts map for 6 h; empty (all-null) answers aren't kept. */
+async function cached(
+	key: string,
+	ctx: ExecutionContext,
+	fn: () => Promise<EtaResult['resorts']>
+): Promise<EtaResult['resorts']> {
+	const req = new Request(`https://cache.ovroads/eta4/${key}`);
+	const hit = await caches.default.match(req);
+	if (hit) return (await hit.json()) as EtaResult['resorts'];
+	const v = await fn();
+	if (Object.values(v).some(Boolean))
+		ctx.waitUntil(
+			caches.default.put(
+				req,
+				new Response(JSON.stringify(v), { headers: { 'Cache-Control': `public, max-age=${TTL}` } })
+			)
+		);
+	return v;
+}
+
+/** One matrix call; resorts out of matrix range or unreached are null. */
+async function matrixEta(from: Pt): Promise<EtaResult['resorts']> {
+	const resorts: EtaResult['resorts'] = Object.fromEntries(RESORTS.map((r) => [r.id, null]));
+	const inRange = RESORTS.filter((r) => kmBetween(from, r.dest) <= MATRIX_KM);
+	if (!inRange.length) return resorts;
+	try {
+		const j = await valhalla<{
+			sources_to_targets?: { time: number | null; distance: number | null }[][];
+		}>('/sources_to_targets', { sources: [from], targets: inRange.map((r) => r.dest) });
+		inRange.forEach((r, i) => {
+			const c = j.sources_to_targets?.[0]?.[i];
+			if (c && typeof c.time === 'number' && typeof c.distance === 'number')
+				resorts[r.id] = { minutes: Math.round(c.time / 60), miles: Math.round(c.distance) };
+		});
+	} catch {
+		/* all null */
+	}
+	return resorts;
+}
+
+/** Everything the matrix can't answer, routed one at a time. */
+async function farEta(from: Pt): Promise<EtaResult['resorts']> {
+	const resorts = await matrixEta(from);
+	for (const r of RESORTS) {
+		if (resorts[r.id]) continue;
+		await sleep(GAP_MS);
+		const t = await routeTime(from, [], r.dest);
+		resorts[r.id] = t && { minutes: t.minutes, miles: t.miles };
+	}
+	return resorts;
 }

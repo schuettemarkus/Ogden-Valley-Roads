@@ -155,13 +155,20 @@
 
 	<div class="relative p-4 lg:p-6">
 		<div class="flex items-center justify-between gap-3 px-1">
-			<h2 id="trip-title" class="tight min-w-0 flex-1 text-[28px] leading-[34px] font-bold">
-				Heading to{#if rotating}{' '}{#key rotating}<span
-							class="rotor inline-block text-[#9cc4ff]"
-							aria-hidden="true"
-						>
-							{rotating}?
-						</span>{/key}{:else}?{/if}
+			<!-- Every variant sits in the same grid cell; the invisible ones reserve the height of
+			     the longest name, so the page below never jumps as the name changes. -->
+			<h2 id="trip-title" class="tight grid min-w-0 flex-1 text-[28px] leading-[34px] font-bold">
+				{#each RESORTS as r (r.id)}<span class="invisible col-start-1 row-start-1" aria-hidden="true">
+						Heading to <span class="inline-block">{r.name}?</span>
+					</span>{/each}
+				<span class="col-start-1 row-start-1">
+					Heading to{#if rotating}{' '}{#key rotating}<span
+								class="rotor inline-block text-[#9cc4ff]"
+								aria-hidden="true"
+							>
+								{rotating}?
+							</span>{/key}{:else}?{/if}
+				</span>
 			</h2>
 		</div>
 		<div class="mt-3 flex items-center justify-between gap-3 px-1">

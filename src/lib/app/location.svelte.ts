@@ -65,6 +65,10 @@ export function nearestPlace(p: { lat: number; lon: number }): { place: Place; k
 const KEY = 'ovroads:location:v1';
 /** A town picked by hand counts for this visit only; each new visit starts from GPS. */
 const SESSION_KEY = 'ovroads:location:session:v1';
+/** Last GPS fix, rounded to ~100 m, so the next open can show drive times before GPS answers. */
+const FIX_KEY = 'ovroads:fix:v1';
+const FIX_MAX_AGE = 12 * 3600_000;
+const r3 = (n: number) => Math.round(n * 1000) / 1000;
 type Stored = { mode: 'auto' } | { mode: 'manual'; placeId: string };
 
 const read = (store: Storage, key: string): Stored | null => {
@@ -121,6 +125,15 @@ class LocationStore {
 		} catch {
 			/* ignore */
 		}
+		// Start from the last fix (if recent) so drive times show at once; GPS refines it.
+		if (!this.manual) {
+			try {
+				const f = JSON.parse(localStorage.getItem(FIX_KEY) ?? 'null');
+				if (f && Date.now() - f.at < FIX_MAX_AGE) this.coords = { lat: f.lat, lon: f.lon, accuracy: 100 };
+			} catch {
+				/* ignore */
+			}
+		}
 		// Always look for your exact position on open (unless you picked a town this visit).
 		if (!this.manual) this.detect();
 		// Following your location: refresh it when the app comes back to the foreground
@@ -139,16 +152,45 @@ class LocationStore {
 			this.state = 'unavailable';
 			return;
 		}
-		if (!quiet) this.state = 'locating';
-		navigator.geolocation.getCurrentPosition(
-			(p) => {
-				this.coords = { lat: p.coords.latitude, lon: p.coords.longitude, accuracy: p.coords.accuracy };
-				this.manual = null;
-				this.state = 'ok';
-				this.#save(sessionStorage, SESSION_KEY, null);
-			},
+		if (!quiet && !this.coords) this.state = 'locating';
+		const geo = navigator.geolocation;
+		let precise = false;
+		const ok = (p: GeolocationPosition, isPrecise: boolean) => {
+			if (precise && !isPrecise) return; // a late rough fix never overrides a precise one
+			if (isPrecise) precise = true;
+			this.coords = { lat: p.coords.latitude, lon: p.coords.longitude, accuracy: p.coords.accuracy };
+			this.manual = null;
+			this.state = 'ok';
+			this.#save(sessionStorage, SESSION_KEY, null);
+			try {
+				localStorage.setItem(
+					FIX_KEY,
+					JSON.stringify({ lat: r3(p.coords.latitude), lon: r3(p.coords.longitude), at: Date.now() })
+				);
+			} catch {
+				/* ignore */
+			}
+		};
+		// A quick rough fix (cached / network) first, then the precise GPS one.
+		if (!quiet)
+			geo.getCurrentPosition(
+				(p) => ok(p, false),
+				() => {},
+				{ enableHighAccuracy: false, timeout: 4_000, maximumAge: 10 * 60_000 }
+			);
+		geo.getCurrentPosition(
+			(p) => ok(p, true),
 			(e) => {
-				if (!quiet) this.state = e.code === e.PERMISSION_DENIED ? 'denied' : 'unavailable';
+				if (!quiet && !this.coords) this.state = e.code === e.PERMISSION_DENIED ? 'denied' : 'unavailable';
+				if (e.code === e.PERMISSION_DENIED) {
+					this.coords = null;
+					this.state = 'denied';
+					try {
+						localStorage.removeItem(FIX_KEY);
+					} catch {
+						/* ignore */
+					}
+				}
 			},
 			{ enableHighAccuracy: true, timeout: 15_000, maximumAge: 30_000 }
 		);

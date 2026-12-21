@@ -71,9 +71,11 @@
 	</p>
 	<p>
 		If you share your location (or pick a town), the app rounds it to about 100 m and sends it to our server
-		only to estimate drive times. Our server asks the Valhalla routing service (OpenStreetMap data, run by
-		FOSSGIS) and keeps the result for up to 6 hours. We don't store your location or link it to you. Drive
-		times are typical no-traffic estimates — they don't account for closures, weather or chain laws.
+		only to estimate drive times; for longer drives our server snaps it to a ~2 km grid. Our server asks the
+		Valhalla routing service (OpenStreetMap data, run by FOSSGIS) and keeps the result for up to 6 hours. We
+		don't store your location or link it to you. Your phone keeps your last rounded position and recent drive
+		times for a day so the app opens with times already filled in. Drive times are typical no-traffic
+		estimates — they don't account for closures, weather or chain laws.
 	</p>
 	<p>
 		Our server checks these sources every 2 minutes. Every status shows the source and time it came from. When

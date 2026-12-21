@@ -5,7 +5,7 @@ Spec: `../OV-Roads-Claude-Code-Prompt.md` (contains the UDOT key — keep it out
 
 ## Where things are
 
-- **Worker** (`worker/src`): cron every 2 min → `poll.ts` fetches sources → `normalize.ts` / `parking.ts` / `nws.ts` / `snotel.ts` / `avalanche.ts` → `build.ts` → one KV snapshot. API: `/api/snapshot`, `/api/health`, `/api/route` (per-approach Valhalla times, valley resorts), `/api/eta` (Valhalla matrix + single routes for far/destination-only resorts). Both round the origin to ~100 m and cache 6 h.
+- **Worker** (`worker/src`): cron every 2 min → `poll.ts` fetches sources → `normalize.ts` / `parking.ts` / `nws.ts` / `snotel.ts` / `avalanche.ts` → `build.ts` → one KV snapshot. API: `/api/snapshot`, `/api/health`, `/api/route` (per-approach Valhalla times, valley resorts), `/api/eta?scope=near|far` (near: one Valhalla matrix call, <1 s, lists `pending` ids; far: single routes for what the matrix can't reach, origin snapped to a 0.02° grid so viewers share the cache). Both round the origin to ~100 m and cache 6 h. The client fires near + far in parallel and keeps answers plus the last rounded GPS fix in localStorage for a day (`ovroads:eta:v2`, `ovroads:trips:v1`, `ovroads:fix:v1`), so reopening shows times at once.
 - **Shared rules** (`src/lib/shared`): `status.ts` (precedence; wet = OPEN; delay quotes), `routes.ts` (resort approaches; UNKNOWN is passable for routing, only CLOSED excludes; label stays "No report"), `integrity.ts`, `freshness.ts`.
 - **Config**: `src/lib/corridors.ts` (7 valley roads + 15 roads in other regions / resort access, NWS points, SNOTEL stations), `src/lib/regions.ts` (5 regions: roads, resorts, weather point, UAC zone, SNOTEL, backcountry access, map bounds), `src/lib/resorts.ts` (15 ski areas).
 - **Regions**: `src/lib/app/region.svelte.ts` — manual pick, else region of the nearest town in `PLACES` (≤ 60 km), else Ogden Valley content under the "UT Roads" brand. Wordmark becomes OV / SLC / PC / Provo / Logan Roads.
@@ -30,7 +30,7 @@ UDOT Traffic API (9 endpoints) · UDOT Ogden Valley WP notices + parking page ·
 
 - Domain utroads.com not bought yet; when it is: `SITE_URL=https://utroads.com npm run build`, add the custom domain to the Worker, submit the sitemap in Google Search Console and Bing Webmaster Tools.
 - Cloudflare→UDOT calls intermittently get 403; mitigated (sequential calls, one retry, rotation). If persistent, poll UDOT from elsewhere (ask first; would need the key in another service).
-- The FOSSGIS Valhalla server is a free community service (≤ 1 req/s, fair use) — move to a hosted/own router before heavy public traffic. First /api/eta per origin takes ~10 s (sequential single routes); cached 6 h after.
+- The FOSSGIS Valhalla server is a free community service (≤ 1 req/s, fair use) — move to a hosted/own router before heavy public traffic. `scope=far` on a cache miss takes several seconds (sequential single routes, ≤1 req/s); `scope=near` stays under a second.
 - North Ogden Divide: no UDOT segment (Weber County road); waiting on a county closure source.
 - Corridor detail and Cameras pages still use the older card layout.
 - Spec build order: step 7 (push alerts, PWA/offline) and step 8 (Capacitor, store assets, PRIVACY.md) not started. Domains not bought.
