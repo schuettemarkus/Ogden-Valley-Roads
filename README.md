@@ -1,10 +1,22 @@
 # UT Roads
 
-Real-time status of the roads into Utah's Ogden Valley — Ogden Canyon, Trappers Loop, Weber Canyon, Snowbasin Road, Powder Mountain Road, the North Ogden Divide and Monte Cristo — on one glanceable screen. Web (PWA) now; iOS/Android via Capacitor later.
+Live road status for Utah's ski canyons and mountain roads, on one glanceable screen. It covers 5 regions (Ogden Valley, Salt Lake, Park City, Provo & Sundance, Logan) and 15 ski areas: canyon roads, traction law, closures, drive times, snowfall forecasts, snowpack and avalanche danger. Web (PWA) now; iOS/Android via Capacitor later.
 
 > UT Roads is an independent app and is not affiliated with or endorsed by the Utah Department of Transportation. Data from UDOT Traffic and the National Weather Service. Always obey posted signs.
 
 **Rule #1:** only real, sourced data. Every status carries its source record and timestamp; missing data is shown as "No UDOT report", never as open. See `src/lib/shared/status.ts` and `src/lib/shared/integrity.ts`.
+
+## Live demo & status
+
+- **Demo:** https://ovroads.schuette-markus.workers.dev (the planned domain is utroads.com, not bought yet)
+- **Status (checked 2026-12-21):** ✅ Live. The 2-minute cron is running and `/api/health` reports no stale core sources.
+
+Known issues:
+- UDOT's `events` feed (closures and incidents) intermittently returns 403 to Cloudflare. The Worker keeps the last good data and retries; if it becomes persistent, polling UDOT from another host is the fallback.
+- CI tests every push but doesn't deploy: the repo secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` and the variable `DEPLOY_ENABLED=true` aren't set. Deploy with `npm run deploy`.
+- Drive times use the free FOSSGIS Valhalla server (fair use, ≤1 request/s). Move to a hosted router before heavy traffic.
+
+Data sources: UDOT Traffic API (free key), UDOT Ogden Valley notices and parking page, NWS forecasts/alerts/snowfall, NRCS SNOTEL, avalanche.org (UAC ratings), Open-Meteo, Ski Utah reports, Valhalla on OpenStreetMap.
 
 ## Architecture
 
@@ -57,11 +69,9 @@ npm run deploy
 
 CI deploys `main` once repo variable `DEPLOY_ENABLED=true` and secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` are set.
 
-### DNS
+### Domain
 
-1. Add `ovroads.com` and `ogdenvalleyroads.com` to Cloudflare (nameservers at the registrar).
-2. Worker → Settings → Domains & Routes → add custom domain `ovroads.com` (and `www.ovroads.com`).
-3. On `ogdenvalleyroads.com`: Rules → Redirect Rules → all requests → `https://ovroads.com${path}` with status **301** (needs a proxied placeholder DNS record, e.g. `A @ 192.0.2.1`, proxied).
+When utroads.com is bought: add it to Cloudflare, add it as a custom domain on the Worker, rebuild with `SITE_URL=https://utroads.com npm run build`, deploy, then submit the sitemap to Google Search Console and Bing Webmaster Tools.
 
 ## Free-tier budget
 
