@@ -112,7 +112,10 @@ export function parseSkiUtahMain(html: string): ResortReport[] {
 
 const frac = (v: string | undefined) => {
 	const m = v ? /^(\d+)\s*\/\s*(\d+)$/.exec(v.trim()) : null;
-	return m && +m[2] > 0 ? { open: +m[1], total: +m[2] } : null;
+	if (!m || +m[2] <= 0) return null;
+	// Ski Utah sometimes publishes an open count above the total (Powder Mountain "10/8");
+	// keep the open count and drop the total rather than show an impossible fraction.
+	return { open: +m[1], total: +m[1] <= +m[2] ? +m[2] : null };
 };
 
 /** A resort's own report page: lifts, runs, 48 h and season-to-date snowfall. */

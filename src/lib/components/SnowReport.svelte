@@ -90,14 +90,18 @@
 								</td>
 								<td class="nums px-1.5 py-2.5 text-right font-semibold">{inch(x.rep!.baseIn)}</td>
 								<td class="nums px-1.5 py-2.5 text-right whitespace-nowrap">
-									{#if x.rep!.lifts}<b>{x.rep!.lifts.open}</b><span class="text-ink-3">
-											/ {x.rep!.lifts.total}
-										</span>{:else}–{/if}
+									{#if x.rep!.lifts}<b>{x.rep!.lifts.open}</b>{#if x.rep!.lifts.total !== null}<span
+												class="text-ink-3"
+											>
+												/ {x.rep!.lifts.total}
+											</span>{/if}{:else}–{/if}
 								</td>
 								<td class="nums px-1.5 py-2.5 text-right whitespace-nowrap">
-									{#if x.rep!.runs}<b>{x.rep!.runs.open}</b><span class="text-ink-3">
-											/ {x.rep!.runs.total}
-										</span>{:else}–{/if}
+									{#if x.rep!.runs}<b>{x.rep!.runs.open}</b>{#if x.rep!.runs.total !== null}<span
+												class="text-ink-3"
+											>
+												/ {x.rep!.runs.total}
+											</span>{/if}{:else}–{/if}
 								</td>
 								<td class="nums px-1.5 py-2.5 text-right max-sm:hidden">{inch(x.rep!.new48In)}</td>
 								<td

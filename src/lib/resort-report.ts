@@ -26,4 +26,5 @@ export function statusWord(r: ResortReport | null): string {
 export const statusColor = (r: ResortReport | null) =>
 	r?.status === 'open' ? '#3ddc84' : r?.status === 'opening' ? '#ffc94a' : 'rgb(255 255 255 / 0.4)';
 
-export const frac = (f: { open: number; total: number } | null) => (f ? `${f.open}/${f.total}` : null);
+export const frac = (f: { open: number; total: number | null } | null) =>
+	f ? (f.total === null ? `${f.open}` : `${f.open}/${f.total}`) : null;

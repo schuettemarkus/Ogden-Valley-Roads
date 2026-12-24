@@ -33,3 +33,10 @@ describe('Ski Utah snow report', () => {
 		expect(() => parseSkiUtahMain('<html></html>')).toThrow();
 	});
 });
+
+describe('impossible fractions', () => {
+	it('keeps the open count and drops a total below it (Ski Utah published "10/8")', () => {
+		const html = `snowreport <div data-progress-clock='{ "toPct": "False", "value": "10/8" }' aria-label="amount of lift open"></div>`;
+		expect(parseSkiUtahDetail(html).lifts).toEqual({ open: 10, total: null });
+	});
+});
