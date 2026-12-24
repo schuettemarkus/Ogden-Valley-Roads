@@ -88,7 +88,7 @@
 						title="{d.name}: {d.shortForecast}"
 					>
 						<span class="text-[11px] font-semibold text-white/65">{d.label}</span>
-						<WxIcon text={d.shortForecast} size={26} />
+						<WxIcon text={d.shortForecast} night={!d.isDaytime} size={26} decorative />
 						<span class="nums text-[15px] font-extrabold">{d.temperature ?? '—'}°</span>
 						<span class="nums h-4 text-[11px] font-bold text-[#9cc4ff]">
 							{d.snow !== null && d.snow >= 0.5 ? `${fmtIn(d.snow)}″` : ''}

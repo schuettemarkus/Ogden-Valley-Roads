@@ -4,7 +4,8 @@
 		"module": "es2022",
 		"moduleResolution": "bundler",
 		"lib": ["es2022", "dom"],
-		"types": ["node"],
+		"types": ["node", "@cloudflare/workers-types"],
+		"allowImportingTsExtensions": true,
 		"strict": true,
 		"noEmit": true,
 		"skipLibCheck": true

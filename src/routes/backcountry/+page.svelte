@@ -2,6 +2,7 @@
 	// Backcountry morning report: today's Utah Avalanche Center rating for a zone,
 	// what the snow stations saw overnight, the NWS mountain forecast, daylight,
 	// and the roads to the trailheads. Every figure names its source and time.
+	import WxIcon from '#lib/components/WxIcon.svelte';
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import { region } from '#lib/app/region.svelte.ts';
@@ -361,7 +362,7 @@
 					{#if periods.day}
 						<div class="mt-3 flex items-end justify-between gap-3">
 							<div class="min-w-0">
-								<p class="tight text-[22px] leading-[26px] font-bold">{periods.day.shortForecast}</p>
+								<WxIcon text={periods.day.shortForecast} size={52} />
 								{#if wind}<p class="mt-1 text-[14px] text-ink-2">{wind}</p>{/if}
 							</div>
 							<div class="shrink-0 text-right">
@@ -380,7 +381,7 @@
 					{#if periods.night}
 						<p class="mt-3 border-t border-line pt-3 text-[14px]">
 							<b>{periods.night.name}:</b>
-							{periods.night.shortForecast}, low
+							<WxIcon text={periods.night.shortForecast} night size={22} /> low
 							<span class="nums">{periods.night.temperature ?? '—'}°</span>
 						</p>
 					{/if}

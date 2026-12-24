@@ -1,4 +1,5 @@
 <script lang="ts">
+	import WxIcon from '#lib/components/WxIcon.svelte';
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import { clock, timeAgo } from '#lib/app/format.ts';
 	import { RESORTS } from '#lib/resorts.ts';
@@ -135,7 +136,9 @@
 										? `${Math.floor(t.minutes / 60)} h ${t.minutes % 60} min`
 										: `${t.minutes} min`}
 								</span>{/if}
-							{#if now}<span class="nums">{now.temperature}° {now.shortForecast}</span>{/if}
+							{#if now}<span class="nums flex items-center gap-1">
+									<WxIcon text={now.shortForecast} night={!now.isDaytime} size={20} />{now.temperature}°
+								</span>{/if}
 							{#if s7 !== null}<span class="nums">❄ {s7}″ next 7 days</span>{/if}
 							{#if s && s.depthIn !== null}<span class="nums">{s.depthIn}″ base</span>{/if}
 						</span>
@@ -184,7 +187,7 @@
 												<p class="nums tight mt-1 text-[24px] leading-none font-extrabold">
 													{p.temperature ?? '—'}°
 												</p>
-												<p class="mt-1.5 line-clamp-2 text-[13px] leading-[17px]">{p.shortForecast}</p>
+												<p class="mt-2"><WxIcon text={p.shortForecast} night={!p.isDaytime} size={32} /></p>
 												{#if sn}<p
 														class="mt-1 text-[12px] leading-[16px] font-semibold"
 														style="color:var(--brand)"

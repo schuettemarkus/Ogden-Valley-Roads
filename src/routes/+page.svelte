@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Welcome / landing page: every region at a glance, statewide road updates, where the
 	// snow is coming and avalanche danger by zone. All from the live snapshot.
+	import WxIcon from '#lib/components/WxIcon.svelte';
 	import { goto } from '$app/navigation';
 	import { REGIONS, type RegionId } from '#lib/regions.ts';
 	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
@@ -240,8 +241,9 @@
 							</span>
 							<span>
 								<span class="block truncate">{r.weatherName}</span>
-								<span class="nums mt-0.5 block truncate text-[15px] font-bold text-ink">
-									{wx ? `${wx.temperature}° ${wx.shortForecast}` : '—'}
+								<span class="nums mt-0.5 flex items-center gap-1 text-[15px] font-bold text-ink">
+									{#if wx}<WxIcon text={wx.shortForecast} night={!wx.isDaytime} size={20} />
+										{wx.temperature}°{:else}—{/if}
 								</span>
 							</span>
 						</span>
@@ -382,19 +384,4 @@
 		</p>
 	</section>
 
-	<section class="mt-3 grid gap-3">
-		<div class="card rounded-3xl p-5">
-			<h2 class="tight text-[19px] font-bold">Real data only</h2>
-			<p class="mt-1 text-[15px] text-ink-2">
-				A road shows Open only with a fresh UDOT report. No report means "No UDOT report", never open.
-				Independent app, not affiliated with UDOT. <a
-					href="/about"
-					class="font-semibold"
-					style="color:var(--brand)"
-				>
-					Sources & privacy
-				</a>
-			</p>
-		</div>
-	</section>
 {/if}

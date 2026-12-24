@@ -1,4 +1,5 @@
 <script lang="ts">
+	import WxIcon from '#lib/components/WxIcon.svelte';
 	import { page } from '$app/state';
 	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
@@ -262,8 +263,9 @@
 					{#each nws.forecast.periods.slice(0, 4) as p (p.startTime)}
 						<li class="flex items-center justify-between gap-3 py-2 text-[15px]">
 							<span class="font-semibold">{p.name}</span>
-							<span class="text-right text-ink-2">
-								{p.shortForecast} <span class="nums text-ink">{p.temperature ?? '—'}°</span>
+							<span class="flex items-center gap-2 text-ink-2">
+								<WxIcon text={p.shortForecast} night={!p.isDaytime} size={26} />
+								<span class="nums w-9 text-right text-ink">{p.temperature ?? '—'}°</span>
 							</span>
 						</li>
 					{/each}
