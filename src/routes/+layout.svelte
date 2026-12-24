@@ -12,6 +12,7 @@
 	import RegionPicker from '#lib/components/RegionPicker.svelte';
 	import LocationChip from '#lib/components/LocationChip.svelte';
 	import NavConditions from '#lib/components/NavConditions.svelte';
+	import AlertBanner from '#lib/components/AlertBanner.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -41,12 +42,7 @@
 			label: 'Backcountry',
 			icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM15.5 8.5l-2 5-5 2 2-5 5-2Z'
 		},
-		{
-			href: '/snowpack',
-			label: 'Snowpack',
-			icon: 'M12 2v20M4 7l16 10M20 7 4 17M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5'
-		},
-		{ href: '/map', label: 'Map', icon: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14' },
+		{ href: '/roads', label: 'Roads', icon: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14' },
 		{
 			href: '/cameras',
 			label: 'Cameras',
@@ -58,6 +54,33 @@
 		href === '/'
 			? page.url.pathname === '/' || page.url.pathname.startsWith('/corridor')
 			: page.url.pathname.startsWith(href);
+
+	// Links to other sites always open in a new tab, with a short notice, so the app
+	// stays open behind them. Directions links (Apple Maps / geo:) hand off to the maps app.
+	let leaving = $state<string | null>(null);
+	let leavingTimer: ReturnType<typeof setTimeout> | undefined;
+	function onLinkClick(e: MouseEvent) {
+		const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+		if (!a || e.defaultPrevented) return;
+		const href = a.getAttribute('href') ?? '';
+		let host: string;
+		if (/^geo:/i.test(href)) host = 'your maps app';
+		else {
+			let u: URL;
+			try {
+				u = new URL(href, window.location.href);
+			} catch {
+				return;
+			}
+			if (!/^https?:$/.test(u.protocol) || u.origin === window.location.origin) return;
+			a.target = '_blank';
+			a.rel = 'noopener noreferrer';
+			host = u.hostname === 'maps.apple.com' ? 'Apple Maps' : u.hostname.replace(/^www\./, '');
+		}
+		leaving = `Opening ${host}${host === 'your maps app' || host === 'Apple Maps' ? '' : ' in a new tab'}`;
+		clearTimeout(leavingTimer);
+		leavingTimer = setTimeout(() => (leaving = null), 2600);
+	}
 
 	// Touch gestures on every page:
 	//  • pull down at the top → refresh live data (not on the map, where dragging pans);
@@ -71,7 +94,7 @@
 		const t = e.touches[0];
 		if (e.touches.length !== 1) return (start = null);
 		const back = t.clientX <= EDGE && page.url.pathname !== '/';
-		const top = scrollY <= 0 && page.url.pathname !== '/map';
+		const top = scrollY <= 0 && page.url.pathname !== '/roads';
 		start = back || top ? { x: t.clientX, y: t.clientY, mode: null } : null;
 		if (start && back) start.mode = 'back';
 	}
@@ -111,6 +134,8 @@
 <svelte:head>
 	<link rel="icon" href={favicon} />
 </svelte:head>
+
+<svelte:document onclickcapture={onLinkClick} />
 
 <svelte:window
 	ontouchstart={onTouchStart}
@@ -244,12 +269,15 @@
 
 		<main
 			id="main"
-			class={page.url.pathname === '/map'
+			class={page.url.pathname === '/roads'
 				? 'h-[calc(100dvh-56px-env(safe-area-inset-top))] lg:h-[calc(100dvh-56px)]'
 				: 'px-4 pt-4 pb-[calc(112px+env(safe-area-inset-bottom))] lg:px-8 lg:pb-12'}
 		>
-			{#if page.url.pathname !== '/map'}
-				<!-- Quiet data age, just under the top bar. -->
+			{#if snapshot.data && page.url.pathname !== '/roads'}
+				<AlertBanner snap={snapshot.data} region={region.current} />
+			{/if}
+			{#if page.url.pathname !== '/roads' && page.url.pathname !== '/'}
+				<!-- Quiet data age, just under the top bar (on Resorts it sits under Heading to). -->
 				<p class="-mt-1 mb-1">
 					<Freshness snap={snapshot.data} offline={snapshot.offline} compact title={today} />
 				</p>
@@ -259,17 +287,30 @@
 	</div>
 </div>
 
+{#if leaving}
+	<div
+		class="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+92px)] z-50 flex justify-center lg:bottom-6"
+	>
+		<p
+			class="rounded-full bg-[#0b1c3d] px-4 py-2 text-[13px] font-semibold text-white shadow-[var(--shadow-lg)]"
+		>
+			{leaving} ↗
+		</p>
+	</div>
+{/if}
+<p class="sr-only" aria-live="polite">{leaving ?? ''}</p>
+
 <!-- Mobile tab bar: floating glass capsule -->
 <nav class="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-40 lg:hidden" aria-label="Main">
-	<div class="glass mx-auto flex max-w-xl rounded-[30px] p-1.5 shadow-[var(--shadow-lg)]">
+	<div class="tabbar mx-auto flex max-w-xl gap-1 rounded-[30px] p-1.5">
 		<!-- About lives in the logo menu on phones. -->
 		{#each tabs.filter((t) => t.href !== '/about') as t (t.href)}
 			<a
 				href={t.href}
-				class="flex h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[24px] text-[11px] font-semibold transition-colors duration-150 {active(
+				class="flex h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[24px] px-1 text-[11.5px] font-semibold whitespace-nowrap transition-colors duration-150 {active(
 					t.href
 				)
-					? 'bg-ink/10 text-ink'
+					? 'tab-on'
 					: 'text-ink-2'}"
 				aria-current={active(t.href) ? 'page' : undefined}
 			>
@@ -290,3 +331,22 @@
 		{/each}
 	</div>
 </nav>
+
+<style>
+	/* The tab bar floats over every page: nearly opaque, outlined and lifted so it reads
+	   on white pages as well as over the dark Heading to card. */
+	.tabbar {
+		background: color-mix(in srgb, var(--surface) 94%, transparent);
+		backdrop-filter: blur(20px) saturate(1.6);
+		-webkit-backdrop-filter: blur(20px) saturate(1.6);
+		box-shadow:
+			0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent),
+			0 10px 30px -6px rgb(15 23 42 / 0.28),
+			0 2px 6px rgb(15 23 42 / 0.1);
+	}
+	.tab-on {
+		background: color-mix(in srgb, var(--brand) 14%, transparent);
+		/* Darkened toward ink so 11.5 px labels keep AA contrast on the tint. */
+		color: color-mix(in srgb, var(--brand) 78%, var(--ink));
+	}
+</style>

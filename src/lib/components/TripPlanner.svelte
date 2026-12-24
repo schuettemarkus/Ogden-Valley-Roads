@@ -9,13 +9,14 @@
 	import { region } from '#lib/app/region.svelte.ts';
 	import { favResorts } from '#lib/app/favorites.svelte.ts';
 	import StarButton from './StarButton.svelte';
+	import Freshness from './Freshness.svelte';
+	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import ResortDetail from './ResortDetail.svelte';
 	import { frac, reportFor, snow3d, statusColor, statusWord } from '#lib/resort-report.ts';
 	import type { Snapshot, Status } from '#lib/shared/types.ts';
 
 	let { snap, stale }: { snap: Snapshot; stale: boolean } = $props();
 
-	const KEY = 'ovroads:dest:v1';
 	const SORT_KEY = 'ovroads:sort:v1';
 	// Rank by drive time, or by NWS forecast snow over the next 7 days ("powder finder").
 	let sortBy = $state<'time' | 'snow'>('time');
@@ -35,23 +36,11 @@
 		}
 	}
 	const snow7 = (id: ResortId) => snap.weather[RESORT_BY_ID[id].nws]?.snow7d?.inches ?? null;
+	// Every ski area starts collapsed; tap one to open it.
 	let open = $state<ResortId | null>(null);
 	let showAll = $state(false);
-	$effect(() => {
-		try {
-			const v = localStorage.getItem(KEY);
-			if (v && RESORT_BY_ID[v]) open = v;
-		} catch {
-			/* ignore */
-		}
-	});
 	function toggle(id: ResortId) {
 		open = open === id ? null : id;
-		try {
-			if (open) localStorage.setItem(KEY, open);
-		} catch {
-			/* ignore */
-		}
 	}
 
 	const valley = $derived(inValley(location.point));
@@ -101,7 +90,9 @@
 	const hiddenCount = $derived(rows.length - near.length);
 
 	// Header: "Heading to" + the nearest ski area names, rotating.
-	const names = $derived(near.slice(0, 8).map((x) => x.r.name));
+	// Short names in the rotor so every one fits on the line ("Woodward", not "Woodward Park City").
+	const SHORT: Partial<Record<ResortId, string>> = { woodward: 'Woodward' };
+	const names = $derived(near.slice(0, 8).map((x) => SHORT[x.r.id] ?? x.r.name));
 	let tick = $state(0);
 	let reduce = $state(false);
 	$effect(() => {
@@ -154,21 +145,20 @@
 	<div class="absolute inset-0 bg-gradient-to-b from-[#0b1c3d] to-[#071226]" aria-hidden="true"></div>
 
 	<div class="relative p-4 lg:p-6">
-		<div class="flex items-center justify-between gap-3 px-1">
-			<!-- Every variant sits in the same grid cell; the invisible ones reserve the height of
-			     the longest name, so the page below never jumps as the name changes. -->
-			<h2 id="trip-title" class="tight grid min-w-0 flex-1 text-[28px] leading-[34px] font-bold">
-				{#each RESORTS as r (r.id)}<span class="invisible col-start-1 row-start-1" aria-hidden="true">
-						Heading to <span class="inline-block">{r.name}?</span>
-					</span>{/each}
-				<span class="col-start-1 row-start-1">
-					Heading to{#if rotating}{' '}{#key rotating}<span
-								class="rotor inline-block text-[#9cc4ff]"
-								aria-hidden="true"
-							>
-								{rotating}?
-							</span>{/key}{:else}?{/if}
-				</span>
+		<div class="@container flex items-center justify-between gap-3 px-1">
+			<!-- One line at one size: the font scales with the card width so the longest
+			     name ("Powder Mountain?") always fits, and nothing reflows as names rotate. -->
+			<h2
+				id="trip-title"
+				class="tight min-w-0 flex-1 overflow-hidden leading-[1.2] font-bold whitespace-nowrap"
+				style="font-size:min(28px, 100cqw / 14)"
+			>
+				Heading to{#if rotating}{' '}{#key rotating}<span
+							class="rotor inline-block text-[#9cc4ff]"
+							aria-hidden="true"
+						>
+							{rotating}?
+						</span>{/key}{:else}?{/if}
 			</h2>
 		</div>
 		<div class="mt-3 flex items-center justify-between gap-3 px-1">
@@ -273,6 +263,7 @@
 						{#if x.t}
 							<a
 								href={navUrl(x.r)}
+								data-plain
 								target="_blank"
 								rel="noopener"
 								class="mr-3 flex shrink-0 items-center gap-2 rounded-2xl bg-white/12 py-1.5 pr-3 pl-2 ring-1 ring-white/20 hover:bg-white/18 active:scale-[0.97]"
@@ -351,6 +342,9 @@
 			{#if eta?.state === 'error'}Drive times unavailable right now.{:else}Times are the fastest no-traffic
 				route from your location (OpenStreetMap routing). A slower canyon is suggested only when UDOT reports
 				a closure or issue on the fast one. Times don't reflect weather or chain laws.{/if}
+		</p>
+		<p class="mt-1.5 px-1">
+			<Freshness {snap} offline={snapshot.offline} compact onDark />
 		</p>
 	</div>
 </section>

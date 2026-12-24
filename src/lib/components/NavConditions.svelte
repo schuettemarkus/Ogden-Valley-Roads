@@ -54,13 +54,16 @@
 
 <a
 	href={avy?.link ?? region.avalancheUrl}
+	data-plain
 	target="_blank"
 	rel="noopener"
 	class="nav-chip"
 	title="Avalanche danger, {region.avalanche}: {avyText} · Utah Avalanche Center"
 	aria-label="Avalanche danger: {avyText} (Utah Avalanche Center)"
 >
-	<span class="text-ink-3 max-sm:hidden">Avalanche</span>
+	<span class="text-ink-3">
+		<span class="max-sm:hidden">Avalanche</span><span class="sm:hidden">Avy</span>
+	</span>
 	{#if avy && avy.level >= 0}
 		<span
 			class="nums flex size-[18px] items-center justify-center rounded-[5px] text-[11px] font-extrabold"

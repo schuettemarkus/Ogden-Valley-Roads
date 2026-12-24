@@ -254,3 +254,15 @@ select {
 button:disabled {
 	cursor: not-allowed;
 }
+
+/* Links to other sites open in a new tab (see +layout.svelte): show a small arrow,
+   and tell screen readers. `data-plain` opts out where the link already has an icon. */
+a[href^='http']:not([data-plain])::after {
+	content: '\2197';
+	content: '\2197' / ' (opens in new tab)';
+	margin-left: 0.18em;
+	font-size: 0.8em;
+	opacity: 0.6;
+	text-decoration: none;
+	display: inline-block;
+}

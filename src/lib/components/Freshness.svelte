@@ -8,8 +8,15 @@
 		snap,
 		offline,
 		compact = false,
-		title = ''
-	}: { snap: Snapshot | null; offline: boolean; compact?: boolean; title?: string } = $props();
+		title = '',
+		onDark = false
+	}: {
+		snap: Snapshot | null;
+		offline: boolean;
+		compact?: boolean;
+		title?: string;
+		onDark?: boolean;
+	} = $props();
 	// compact: a quiet "● Last updated 4:51 PM" line under the top bar.
 	const level = $derived(freshness(snap, clockStore.now));
 	const dot = $derived(
@@ -41,7 +48,7 @@
 
 <span
 	class="inline-flex items-center whitespace-nowrap {compact
-		? 'gap-1.5 text-[12px] text-ink-3'
+		? `gap-1.5 text-[11px] ${onDark ? 'text-white/50' : 'text-ink-3'}`
 		: 'gap-2 text-[13px] text-ink-2'}"
 	role="status"
 	aria-live="polite"
