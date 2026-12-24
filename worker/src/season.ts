@@ -27,10 +27,14 @@ export interface SeasonData {
 
 const ymd = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
-/** Oct 1 that starts the season containing `now` (Utah winter: Aug–Dec → this year, else last). */
+/**
+ * Oct 1 that starts the season containing `now`, in Mountain time. The season and its
+ * "last season" comparison roll over on Oct 1 — not on New Year — so Jan–Sep still
+ * belong to the season that began the previous October.
+ */
 export function seasonStart(now: number): number {
 	const d = new Date(now - 7 * 3_600_000);
-	const y = d.getUTCMonth() >= 7 ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
+	const y = d.getUTCMonth() >= 9 ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
 	return Date.UTC(y, 9, 1);
 }
 

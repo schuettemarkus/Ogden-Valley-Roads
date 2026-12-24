@@ -117,7 +117,7 @@
 	<div class="card mt-3 overflow-hidden rounded-3xl">
 		<table class="w-full text-[14px]">
 			<caption class="sr-only">
-				Utah ski areas ranked by season snowfall, with snow depth vs. last year
+				Utah ski areas ranked by season snowfall, with snow depth vs. the same day last season
 			</caption>
 			<thead class="text-left text-[11px] tracking-wide text-ink-3 uppercase">
 				<tr class="border-b border-line">
@@ -125,8 +125,8 @@
 					<th class="px-1.5 py-2.5 text-right font-semibold">Season</th>
 					<th class="px-1.5 py-2.5 text-right font-semibold max-sm:hidden">Base</th>
 					<th class="px-1.5 py-2.5 text-right font-semibold">Depth</th>
-					<th class="py-2.5 pr-4 pl-1.5 text-right font-semibold">
-						vs '{String(new Date(snap.generatedAt).getUTCFullYear() - 1).slice(2)}
+					<th class="py-2.5 pr-4 pl-1.5 text-right leading-[13px] font-semibold">
+						vs last season
 					</th>
 				</tr>
 			</thead>
