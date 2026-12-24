@@ -5,22 +5,19 @@ import type { AvalancheZone } from '../../src/lib/shared/types';
 export const NAC_MAP_LAYER = 'https://api.avalanche.org/v2/public/products/map-layer';
 type Raw = Record<string, any>;
 
-/** Feed times are local to the zone ("2026-12-07T14:18:00", America/Denver). */
+/**
+ * Feed times carry no offset but are UTC: on 2026-12-24 the Salt Lake map-layer
+ * start_date "2026-12-24T12:56:00" matched the product's published_time
+ * "2026-12-24T12:56:00+00:00" (5:56 AM MST). Until then we read them as Mountain
+ * time, which showed forecasts as issued 7 hours late.
+ */
 export function nacTime(s: unknown): number | null {
 	if (typeof s !== 'string') return null;
-	const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s);
+	const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:?\d{2})?/.exec(s);
 	if (!m) return null;
-	const [y, mo, d, h, mi] = m.slice(1).map(Number);
-	// Mountain Time: MDT (UTC−6) from the 2nd Sunday of March to the 1st Sunday of November, else MST (UTC−7).
-	const nthSunday = (month: number, n: number) => {
-		const first = new Date(Date.UTC(y, month, 1)).getUTCDay();
-		return 1 + ((7 - first) % 7) + 7 * (n - 1);
-	};
-	const dstStart = Date.UTC(y, 2, nthSunday(2, 2), 2);
-	const dstEnd = Date.UTC(y, 10, nthSunday(10, 1), 2);
-	const naive = Date.UTC(y, mo - 1, d, h, mi);
-	const offset = naive >= dstStart && naive < dstEnd ? 6 : 7;
-	return naive + offset * 3_600_000;
+	if (m[7]) return Date.parse(s);
+	const [y, mo, d, h, mi] = m.slice(1, 6).map(Number);
+	return Date.UTC(y, mo - 1, d, h, mi, +(m[6] ?? 0));
 }
 
 export function normalizeAvalanche(raw: unknown): AvalancheZone[] {

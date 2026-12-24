@@ -11,10 +11,12 @@ describe('avalanche', () => {
 			level: 2,
 			link: 'https://utahavalanchecenter.org/forecast/ogden'
 		});
-		expect(ogden.validUntil).toBe(Date.UTC(2026, 11, 8, 21, 18)); // 2:18 PM MST
+		expect(ogden.validUntil).toBe(Date.UTC(2026, 11, 8, 14, 18)); // 7:18 AM MST (feed times are UTC)
 	});
-	it('handles MDT and missing times', () => {
-		expect(nacTime('2026-07-04T12:00:00')).toBe(Date.UTC(2026, 6, 4, 18, 0));
+	it('reads offset-less feed times as UTC, honours explicit offsets, rejects junk', () => {
+		expect(nacTime('2026-12-24T12:56:00')).toBe(Date.UTC(2026, 11, 24, 12, 56));
+		expect(nacTime('2026-12-24T12:56:00+00:00')).toBe(Date.UTC(2026, 11, 24, 12, 56));
+		expect(nacTime('2026-12-24T05:56:00-07:00')).toBe(Date.UTC(2026, 11, 24, 12, 56));
 		expect(nacTime(null)).toBeNull();
 	});
 });
