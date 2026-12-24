@@ -42,6 +42,7 @@
 - KV writes: ~724/day of 1,000 (snapshot every 2 min + season data every 6 h).
 - Push: 40 notifications per 2-minute poll per batch (the rest go on the next poll) — fine for thousands of subscribers; move sending to a Queue past that.
 - Worker subrequests: ~50 per run on the free plan; the poll budgets its UDOT calls.
+- Durable Object (free): 100k requests and 100k rows written per day. Each page view ≈ 1 request + 3 rows; each poll ≈ 2 requests + ~6 rows (≈ 4,300 rows/day). Comfortable to ~25k page views a day; past that, sample page counts or move them to Workers Analytics Engine.
 
 ## Go live on a domain
 
@@ -74,5 +75,10 @@ Apple rejects apps that are "just a website" (guideline 4.2), so the iOS app sho
 5. App Store Connect: listing, screenshots (6.7″ and 5.5″ iPhone, iPad if supported), privacy "nutrition label" (location — not linked to you; email — optional), privacy policy URL, support URL.
 6. TestFlight beta → submit for review.
 7. Until then, iPhone users can add the web app to the Home Screen — web push works there on iOS 16.4+.
+
+## Before launch (also tracked here)
+
+- Pick the final name (see the naming notes in the session brief) before buying the domain and creating store listings — the package id `com.utroads.app` and VAPID subject follow it.
+- Status page: consider an external uptime monitor (e.g. a free UptimeRobot check on `/api/health`) so you're alerted when the Worker itself is down — the status page can't report its own outage.
 
 When the apps are live, email the waitlist (CSV from `/api/admin/signups`).
