@@ -234,8 +234,10 @@ export async function poll(
 		);
 	}
 
-	// Avalanche danger (UAC via avalanche.org public map layer), every 30 min.
-	if (isDue(sources['nac-avalanche'], 30 * MIN, now)) {
+	// Avalanche danger: every 10 min from 5 to 9 AM Mountain time (UAC posts the day's
+	// forecast around 6–7:30 AM), otherwise every 30 min.
+	const mtHour = (new Date(now).getUTCHours() + 24 - 7) % 24;
+	if (isDue(sources['nac-avalanche'], mtHour >= 5 && mtHour < 9 ? 10 * MIN : 30 * MIN, now)) {
 		tasks.push(
 			record(
 				'nac-avalanche',

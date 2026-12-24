@@ -98,7 +98,8 @@ test('mountain page shows route hint, parking rules and notices', async ({ page 
 test('backcountry page shows avalanche danger for every zone', async ({ page }, info) => {
 	await page.goto('/backcountry');
 	await expect(page.getByRole('heading', { level: 1, name: 'Backcountry' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'Every Utah zone' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Morning report' })).toBeVisible();
+	await expect(page.getByRole('group', { name: 'Avalanche zone' }).getByRole('button').first()).toBeVisible();
 	await page.screenshot({
 		path: `test-results/screens/backcountry-${info.project.name}.png`,
 		fullPage: true

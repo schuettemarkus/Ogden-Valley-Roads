@@ -277,6 +277,18 @@ export interface SnowStation {
 	depthChange7d: number | null;
 	/** Snow water equivalent, latest daily value. */
 	sweIn: number | null;
+	/**
+	 * Overnight figures for the backcountry report. Depth change is latest hourly vs the
+	 * hourly reading 24 h earlier (sensor noise is about ±1″); SWE change is the last two
+	 * daily values; the low is the coldest hourly reading in the last 12 h.
+	 */
+	overnight?: {
+		depthChange24hIn: number | null;
+		lowF: number | null;
+		lowAt: number | null;
+		temp24hAgoF: number | null;
+		sweChange24hIn: number | null;
+	};
 }
 
 /** Resort-reported conditions via the Ski Utah snow report. */

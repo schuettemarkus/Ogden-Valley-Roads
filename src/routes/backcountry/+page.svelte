@@ -1,30 +1,510 @@
 <script lang="ts">
-	// Backcountry: avalanche danger for your region and every Utah zone, plus the
-	// UDOT roads to the trailheads.
+	// Backcountry morning report: today's Utah Avalanche Center rating for a zone,
+	// what the snow stations saw overnight, the NWS mountain forecast, daylight,
+	// and the roads to the trailheads. Every figure names its source and time.
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import { clockStore } from '#lib/app/now.svelte.ts';
+	import { region } from '#lib/app/region.svelte.ts';
 	import { freshness } from '#lib/shared/freshness.ts';
-	import MountainSections from '#lib/components/MountainSections.svelte';
+	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
+	import { daylight } from '#lib/sun.ts';
+	import {
+		densityWord,
+		issueOf,
+		mtDate,
+		overnight,
+		regionForZone,
+		todayPeriods,
+		windSentence
+	} from '#lib/backcountry.ts';
+	import StatusInfo from '#lib/components/StatusInfo.svelte';
 
 	const snap = $derived(snapshot.data);
-	const stale = $derived(freshness(snap, clockStore.now) === 'unavailable');
+	const now = $derived(clockStore.now);
+	const stale = $derived(freshness(snap, now) === 'unavailable');
+
+	const TZ = 'America/Denver';
+	const hm = (t: number | null | undefined) =>
+		t ? new Date(t).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }) : '—';
+	const dayName = (t: number) =>
+		new Date(t).toLocaleDateString('en-US', {
+			timeZone: TZ,
+			weekday: 'short',
+			month: 'short',
+			day: 'numeric'
+		});
+	/** "5:56 AM today", "6:10 AM yesterday", "Dec 21, 6:10 AM" */
+	const when = (t: number) => {
+		const d = mtDate(t);
+		if (d === mtDate(now)) return `${hm(t)} today`;
+		if (d === mtDate(now - 86_400_000)) return `${hm(t)} yesterday`;
+		if (d === mtDate(now + 86_400_000)) return `${hm(t)} tomorrow`;
+		return `${new Date(t).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' })}, ${hm(t)}`;
+	};
+	const deg = (f: number) => `${f}°`;
+	const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '±0');
+
+	// North American danger scale colours (as used by avalanche.org).
+	const SCALE = [
+		{ n: 1, word: 'Low', bg: '#50B848', fg: '#111' },
+		{ n: 2, word: 'Moderate', bg: '#FFF200', fg: '#111' },
+		{ n: 3, word: 'Considerable', bg: '#F7941E', fg: '#111' },
+		{ n: 4, word: 'High', bg: '#ED1C24', fg: '#fff' },
+		{ n: 5, word: 'Extreme', bg: '#231F20', fg: '#fff' }
+	];
+
+	// Zones: yours first, then rated zones, then those without a rating.
+	const zones = $derived(
+		[...(snap?.avalanche ?? [])].sort(
+			(a, b) =>
+				Number(b.name === region.current.avalanche) - Number(a.name === region.current.avalanche) ||
+				Number(b.level >= 0) - Number(a.level >= 0) ||
+				a.name.localeCompare(b.name)
+		)
+	);
+	let picked = $state<string | null>(null);
+	const zoneName = $derived(picked ?? region.current.avalanche);
+	const zone = $derived(zones.find((z) => z.name === zoneName) ?? null);
+	const zr = $derived(regionForZone(zoneName, region.current));
+	const issue = $derived(issueOf(zone, now));
+	const level = $derived(zone && zone.level >= 1 ? SCALE[zone.level - 1] : null);
+
+	const night = $derived(snap && zr ? overnight(snap.snow ?? [], zr.snotel) : null);
+	const wx = $derived(snap && zr ? snap.weather[zr.weather] : null);
+	const periods = $derived(wx?.forecast ? todayPeriods(wx.forecast.periods, now) : null);
+	const wind = $derived(periods?.day ? windSentence(periods.day.detailedForecast) : null);
+	const snowDays = $derived.by(() => {
+		if (!snap || !zr) return null;
+		const pts = zr.storm.map((k) => snap.weather[k]).filter((w) => w?.snow7d?.days?.length);
+		if (!pts.length) return null;
+		const top = pts.sort((a, b) => b!.snow7d!.inches - a!.snow7d!.inches)[0]!;
+		return { name: top.name, days: top.snow7d!.days!.slice(0, 3), updated: top.snow7d!.updated };
+	});
+	const alerts = $derived(
+		snap && zr
+			? [
+					...new Map(
+						[zr.weather, ...zr.storm]
+							.flatMap((k) => snap.weather[k]?.alerts ?? [])
+							.map((a) => [a.event + (a.headline ?? ''), a])
+					).values()
+				]
+			: []
+	);
+	const sun = $derived(wx ? daylight(now, wx.lat, wx.lon) : null);
+	const roads = $derived(
+		snap && zr
+			? zr.access
+					.map((a) => ({ a, c: snap.corridors.find((x) => x.id === a.id) }))
+					.filter((x) => x.c && CORRIDOR_BY_ID[x.a.id])
+			: []
+	);
+	// UDOT road weather stations on those roads, freshest reading within 3 h.
+	const rwis = $derived(
+		snap && zr
+			? snap.stations
+					.filter(
+						(s) =>
+							zr.access.some((a) => a.id === s.corridorId) &&
+							s.lastUpdated !== null &&
+							now - s.lastUpdated < 3 * 3_600_000 &&
+							(s.airTemp !== null || s.windSpeed !== null)
+					)
+					.slice(0, 3)
+			: []
+	);
 </script>
 
 <svelte:head>
-	<title>Utah backcountry — avalanche danger & trailhead roads — UT Roads</title>
+	<title>Utah backcountry morning report — avalanche danger, overnight snow — UT Roads</title>
 </svelte:head>
 
 <h1 class="tight mt-4 text-[32px] leading-[36px] font-bold">Backcountry</h1>
-<p class="mt-1 text-[15px] text-ink-2">Avalanche danger and the roads to the trailheads.</p>
+<p class="mt-1 text-[15px] text-ink-2">
+	The morning report: avalanche danger, the night's snow, today's weather.
+</p>
 
 {#if !snap}
-	<div class="mt-6 space-y-2" aria-busy="true" aria-label="Loading">
-		{#each [0, 1, 2] as i (i)}<div class="skeleton h-28 w-full rounded-3xl"></div>{/each}
+	<div class="mt-6 space-y-3" aria-busy="true" aria-label="Loading">
+		<div class="skeleton h-72 w-full rounded-[32px]"></div>
+		{#each [0, 1] as i (i)}<div class="skeleton h-36 w-full rounded-3xl"></div>{/each}
 	</div>
 {:else}
-	<MountainSections {snap} {stale} part="backcountry" />
+	<!-- Morning report hero -->
+	<section
+		class="relative mt-4 overflow-hidden rounded-[32px] bg-gradient-to-b from-[#0b1c3d] to-[#071226] p-5 text-white shadow-[var(--shadow-lg)] lg:p-7"
+		aria-labelledby="report-title"
+	>
+		<div class="flex items-baseline justify-between gap-3">
+			<h2 id="report-title" class="text-[13px] font-semibold tracking-wide text-white/60 uppercase">
+				Morning report
+			</h2>
+			<p class="nums text-[13px] text-white/60">{dayName(now)}</p>
+		</div>
+
+		<div
+			class="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 lg:-mx-7 lg:px-7"
+			role="group"
+			aria-label="Avalanche zone"
+		>
+			{#each zones as z (z.name)}
+				<button
+					class="flex h-9 shrink-0 items-center gap-2 rounded-full pr-3.5 pl-1.5 text-[14px] font-semibold transition-colors {z.name ===
+					zoneName
+						? 'bg-white text-[#0b1c3d]'
+						: 'bg-white/10 text-white/85 hover:bg-white/15'}"
+					aria-pressed={z.name === zoneName}
+					onclick={() => (picked = z.name)}
+				>
+					<span
+						class="nums flex size-6 items-center justify-center rounded-full text-[12px] font-extrabold"
+						style="background:{z.level >= 1
+							? SCALE[z.level - 1].bg
+							: 'rgb(255 255 255 / 0.18)'};color:{z.level >= 1 ? SCALE[z.level - 1].fg : 'currentColor'}"
+						aria-hidden="true"
+					>
+						{z.level >= 1 ? z.level : '–'}
+					</span>{z.name}
+				</button>
+			{/each}
+		</div>
+
+		{#if zone && level}
+			<div class="mt-6 flex items-center gap-4">
+				<span
+					class="nums flex size-[84px] shrink-0 items-center justify-center rounded-[26px] text-[44px] font-extrabold shadow-[0_8px_30px_-6px_rgb(0_0_0_/_0.5)]"
+					style="background:{level.bg};color:{level.fg}"
+					aria-hidden="true"
+				>
+					{level.n}
+				</span>
+				<div class="min-w-0">
+					<p class="tight text-[34px] leading-[38px] font-extrabold">{level.word}</p>
+					<p class="mt-1 text-[14px] text-white/70">
+						Avalanche danger · {zone.name} mountains
+					</p>
+				</div>
+			</div>
+
+			<!-- 1–5 scale with today's level marked -->
+			<div class="mt-5" aria-label="Danger {level.n} of 5 on the North American scale">
+				<div class="flex gap-1" aria-hidden="true">
+					{#each SCALE as s (s.n)}
+						<span
+							class="h-2 flex-1 rounded-full transition-opacity"
+							style="background:{s.bg};opacity:{s.n === level.n ? 1 : 0.28}"
+						></span>
+					{/each}
+				</div>
+				<div class="mt-1.5 flex justify-between text-[11px] text-white/45" aria-hidden="true">
+					<span>Low</span><span>Moderate</span><span>Considerable</span><span>High</span><span>Extreme</span>
+				</div>
+			</div>
+		{:else}
+			<p class="tight mt-6 text-[28px] font-extrabold">No rating issued</p>
+			<p class="mt-1 text-[14px] text-white/70">
+				{zone?.name ?? zoneName} has no danger rating today. Watch for signs of unstable snow, and check the Utah
+				Avalanche Center before you go.
+			</p>
+		{/if}
+
+		{#if issue.state === 'today'}
+			<p class="mt-4 text-[13px] text-white/60">
+				Utah Avalanche Center · issued {when(issue.issuedAt)}{issue.until
+					? ` · good until ${when(issue.until)}`
+					: ''}
+			</p>
+		{:else if issue.state === 'earlier'}
+			<p class="mt-4 rounded-2xl bg-[#f7c948]/15 px-4 py-3 text-[14px] leading-[19px] text-[#ffe08a]">
+				<b>Today's forecast isn't out yet.</b> This is the rating issued {when(issue.issuedAt)}. UAC usually
+				posts the new one between 6 and 7:30 AM — we check every 10 minutes.
+			</p>
+		{/if}
+
+		{#if zone?.warning}
+			<p class="mt-3 rounded-2xl bg-[#ED1C24]/20 px-4 py-3 text-[14px] font-semibold text-[#ffb3b3]">
+				⚠ {zone.warning} in effect — read it before you go.
+			</p>
+		{/if}
+		{#each alerts as a (a.id)}
+			<p class="mt-3 rounded-2xl bg-white/10 px-4 py-3 text-[14px] leading-[19px]">
+				<b>{a.event}</b>{a.headline ? ` — ${a.headline}` : ''}
+				<span class="block text-[12px] text-white/55">National Weather Service</span>
+			</p>
+		{/each}
+
+		{#if zone?.travelAdvice}
+			<p class="mt-4 text-[16px] leading-[23px] text-white/90">{zone.travelAdvice}</p>
+		{/if}
+
+		{#if zone}
+			<a
+				href={zone.link}
+				data-plain
+				class="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-white/12 px-5 text-[15px] font-semibold ring-1 ring-white/20 hover:bg-white/18"
+			>
+				Read the full UAC forecast
+				<svg
+					viewBox="0 0 24 24"
+					class="size-4"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.4"
+					stroke-linecap="round"
+					aria-hidden="true"
+				>
+					<path d="M7 17 17 7M9 7h8v8" />
+				</svg>
+				<span class="sr-only">(opens in new tab)</span>
+			</a>
+		{/if}
+	</section>
+
+	{#if zr}
+		<div class="mt-4 grid gap-3 lg:grid-cols-2">
+			<!-- Overnight -->
+			{#if night && night.stations.length}
+				<section class="card rounded-3xl p-5" aria-labelledby="overnight">
+					<h2 id="overnight" class="tight text-[19px] font-bold">Overnight</h2>
+					<div class="mt-3 grid grid-cols-3 gap-2.5">
+						<div>
+							<p class="text-[12px] font-semibold text-ink-3">New snow, 24 h</p>
+							<p
+								class="nums tight mt-0.5 text-[30px] leading-[34px] font-extrabold"
+								style={night.newSnow ? 'color:var(--brand)' : ''}
+							>
+								{night.newSnow ? `${night.newSnow.inches}″` : '0″'}
+							</p>
+							<p class="truncate text-[12px] text-ink-2">
+								{night.newSnow ? night.newSnow.station.name : 'none measured'}
+							</p>
+						</div>
+						<div>
+							<p class="text-[12px] font-semibold text-ink-3">Overnight low</p>
+							<p class="nums tight mt-0.5 text-[30px] leading-[34px] font-extrabold">
+								{night.low ? deg(night.low.f) : '—'}
+							</p>
+							<p class="truncate text-[12px] text-ink-2">
+								{night.low
+									? `${night.low.station.name}${night.low.at ? ` · ${hm(night.low.at)}` : ''}`
+									: 'no reading'}
+							</p>
+						</div>
+						<div>
+							<p class="text-[12px] font-semibold text-ink-3">Up high now</p>
+							<p class="nums tight mt-0.5 text-[30px] leading-[34px] font-extrabold">
+								{night.upper ? deg(night.upper.f) : '—'}
+							</p>
+							<p class="truncate text-[12px] text-ink-2">
+								{night.upper
+									? `${night.upper.change !== null ? `${signed(night.upper.change)}° vs yesterday · ` : ''}${night.upper.station.elevationFt.toLocaleString()} ft`
+									: 'no reading'}
+							</p>
+						</div>
+					</div>
+					{#if night.water}
+						<p class="mt-3 rounded-2xl bg-[var(--unknown-bg)] px-3.5 py-2.5 text-[14px]">
+							<b class="nums">{night.water.inches}″</b> of new snow water{#if night.water.densityPct !== null}
+								— <b class="nums">{night.water.densityPct}%</b> density, {densityWord(
+									night.water.densityPct
+								)}{/if}
+						</p>
+					{/if}
+
+					<table class="mt-3 w-full text-[13px]">
+						<caption class="sr-only">Snow stations</caption>
+						<thead class="text-left text-[11px] text-ink-3">
+							<tr>
+								<th class="py-1 font-semibold">Station</th>
+								<th class="py-1 text-right font-semibold">Depth</th>
+								<th class="py-1 text-right font-semibold">24 h</th>
+								<th class="py-1 text-right font-semibold">Temp</th>
+							</tr>
+						</thead>
+						<tbody class="divide-y divide-line">
+							{#each night.stations as s (s.triplet)}
+								{@const d = s.overnight?.depthChange24hIn ?? s.depthChange24h}
+								<tr>
+									<td class="py-1.5">
+										{s.name} <span class="nums text-ink-3">{s.elevationFt.toLocaleString()} ft</span>
+									</td>
+									<td class="nums py-1.5 text-right font-semibold">
+										{s.depthIn ?? '—'}{s.depthIn !== null ? '″' : ''}
+									</td>
+									<td
+										class="nums py-1.5 text-right"
+										style={d && d >= 1 ? 'color:var(--brand);font-weight:700' : ''}
+									>
+										{d == null ? '—' : `${signed(d)}″`}
+									</td>
+									<td class="nums py-1.5 text-right">{s.tempF === null ? '—' : deg(Math.round(s.tempF))}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+					<p class="mt-2 text-[12px] text-ink-3">
+						NRCS SNOTEL, hourly · latest reading {night.readAt ? when(night.readAt) : '—'}. Depth change isn't
+						snowfall: new snow settles and sensors vary by about an inch.
+					</p>
+				</section>
+			{/if}
+
+			<!-- Today -->
+			{#if periods?.day || periods?.night}
+				<section class="card rounded-3xl p-5" aria-labelledby="today">
+					<h2 id="today" class="tight text-[19px] font-bold">Today in the mountains</h2>
+					{#if periods.day}
+						<div class="mt-3 flex items-end justify-between gap-3">
+							<div class="min-w-0">
+								<p class="tight text-[22px] leading-[26px] font-bold">{periods.day.shortForecast}</p>
+								{#if wind}<p class="mt-1 text-[14px] text-ink-2">{wind}</p>{/if}
+							</div>
+							<div class="shrink-0 text-right">
+								<p class="nums tight text-[34px] leading-[36px] font-extrabold">
+									{periods.day.temperature ?? '—'}°
+								</p>
+								<p class="text-[12px] text-ink-3">high</p>
+							</div>
+						</div>
+						{#if periods.day.precipChance}
+							<p class="mt-2 text-[13px] text-ink-2">
+								<span class="nums font-semibold">{periods.day.precipChance}%</span> chance of precipitation
+							</p>
+						{/if}
+					{/if}
+					{#if periods.night}
+						<p class="mt-3 border-t border-line pt-3 text-[14px]">
+							<b>{periods.night.name}:</b>
+							{periods.night.shortForecast}, low
+							<span class="nums">{periods.night.temperature ?? '—'}°</span>
+						</p>
+					{/if}
+					{#if snowDays}
+						<div class="mt-3 grid grid-cols-3 gap-2">
+							{#each snowDays.days as d (d.date)}
+								<div class="rounded-2xl bg-[var(--unknown-bg)] px-3 py-2 text-center">
+									<p class="text-[12px] text-ink-3">
+										{new Date(`${d.date}T12:00:00-07:00`).toLocaleDateString('en-US', {
+											timeZone: TZ,
+											weekday: 'short'
+										})}
+									</p>
+									<p class="nums text-[17px] font-bold" style={d.inches >= 1 ? 'color:var(--brand)' : ''}>
+										{d.inches >= 1 ? '❄ ' : ''}{Math.round(d.inches)}″
+									</p>
+								</div>
+							{/each}
+						</div>
+					{/if}
+					<p class="mt-2 text-[12px] text-ink-3">
+						National Weather Service, {wx?.name}{wx?.forecast?.updated
+							? ` · updated ${when(wx.forecast.updated)}`
+							: ''}{snowDays ? ` · snow totals for ${snowDays.name}` : ''}
+					</p>
+				</section>
+			{/if}
+
+			<!-- Daylight -->
+			{#if sun?.sunrise && sun.sunset}
+				<section class="card rounded-3xl p-5" aria-labelledby="daylight">
+					<div class="flex items-baseline justify-between gap-3">
+						<h2 id="daylight" class="tight text-[19px] font-bold">Daylight</h2>
+						{#if sun.minutes}
+							<p class="nums text-[13px] text-ink-2">
+								{Math.floor(sun.minutes / 60)} h {sun.minutes % 60} m of sun
+							</p>
+						{/if}
+					</div>
+					<!-- Day bar: first light → last light, with sunrise and sunset marked -->
+					{#if sun.firstLight && sun.lastLight}
+						{@const span = sun.lastLight - sun.firstLight}
+						{@const pos = (t: number) => Math.min(100, Math.max(0, ((t - sun.firstLight!) / span) * 100))}
+						<div
+							class="relative mt-4 h-3 rounded-full bg-gradient-to-r from-[#33415c] via-[#f9c74f] to-[#33415c]"
+							aria-hidden="true"
+						>
+							{#if now > sun.firstLight && now < sun.lastLight}
+								<span
+									class="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white ring-2 ring-[#f59e0b]"
+									style="left:{pos(now)}%"
+								></span>
+							{/if}
+						</div>
+					{/if}
+					<dl class="mt-3 grid grid-cols-4 gap-2 text-center">
+						{#each [['First light', sun.firstLight], ['Sunrise', sun.sunrise], ['Sunset', sun.sunset], ['Last light', sun.lastLight]] as [k, v] (k)}
+							<div>
+								<dt class="text-[11px] text-ink-3">{k}</dt>
+								<dd class="nums text-[15px] font-bold">{hm(v as number | null)}</dd>
+							</div>
+						{/each}
+					</dl>
+					<p class="mt-2 text-[12px] text-ink-3">
+						Calculated for {wx?.name}. First and last light are civil twilight; ridgelines see the sun earlier
+						than valleys.
+					</p>
+				</section>
+			{/if}
+
+			<!-- Getting there -->
+			{#if roads.length}
+				<section class="card rounded-3xl p-5" aria-labelledby="access">
+					<h2 id="access" class="tight text-[19px] font-bold">Getting there</h2>
+					<ul class="mt-2 divide-y divide-line">
+						{#each roads as { a, c } (a.id)}
+							<li class="relative flex items-center justify-between gap-3 py-3">
+								<a href="/corridor/{a.id}" class="min-w-0 after:absolute after:inset-0 after:content-['']">
+									<p class="font-semibold">{a.area}</p>
+									<p class="text-[13px] text-ink-2">
+										{CORRIDOR_BY_ID[a.id].name} · {CORRIDOR_BY_ID[a.id].route}
+									</p>
+								</a>
+								<StatusInfo c={c!} {stale} />
+							</li>
+						{/each}
+					</ul>
+					{#if rwis.length}
+						<div class="mt-2 grid gap-2 sm:grid-cols-2">
+							{#each rwis as s (s.id)}
+								<div class="rounded-2xl bg-[var(--unknown-bg)] px-3.5 py-2.5 text-[13px]">
+									<p class="truncate font-semibold">{s.name}</p>
+									<p class="nums text-ink-2">
+										{s.airTemp !== null ? `${Math.round(s.airTemp)}°` : ''}{s.windSpeed !== null
+											? ` · wind ${Math.round(s.windSpeed)} mph${s.windDirection ? ` ${s.windDirection}` : ''}${s.windGust ? `, gusts ${Math.round(s.windGust)}` : ''}`
+											: ''} · {hm(s.lastUpdated)}
+									</p>
+								</div>
+							{/each}
+						</div>
+						<p class="mt-2 text-[12px] text-ink-3">UDOT road weather stations, at road level.</p>
+					{/if}
+					<p class="mt-2 text-[12px] text-ink-3">
+						UDOT road status. Forest Service and county trailhead roads aren't covered.
+					</p>
+				</section>
+			{/if}
+		</div>
+	{:else}
+		<p class="card mt-4 rounded-3xl p-5 text-[14px] text-ink-2">
+			Overnight snow, the mountain forecast and trailhead roads are shown for the zones that cover UT Roads
+			regions: Ogden, Salt Lake, Provo and Logan.
+		</p>
+	{/if}
+
+	<!-- Before you go -->
+	<section class="card mt-3 rounded-3xl p-5" aria-labelledby="checklist">
+		<h2 id="checklist" class="tight text-[19px] font-bold">Before you go</h2>
+		<ul class="mt-2 grid gap-1.5 text-[15px] sm:grid-cols-2">
+			<li>✓ Read the whole forecast, not just the rating</li>
+			<li>✓ Beacon, shovel and probe — and practice</li>
+			<li>✓ A partner, and someone who knows your plan</li>
+			<li>✓ A turnaround time before last light</li>
+		</ul>
+	</section>
+
 	<p class="mt-6 text-[12px] leading-[17px] text-ink-3">
-		Avalanche ratings from the Utah Avalanche Center (avalanche.org). Always read the full forecast and carry
-		rescue gear. UT Roads is an independent app.
+		Danger ratings and travel advice: Utah Avalanche Center via avalanche.org. Snow: NRCS SNOTEL. Weather:
+		National Weather Service. Roads: UDOT. UT Roads is an independent app — the forecast, not this summary, is
+		the authority.
 	</p>
 {/if}

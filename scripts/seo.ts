@@ -105,10 +105,10 @@ const pages: Page[] = [
 	},
 	{
 		path: '/backcountry',
-		title: `Utah backcountry — avalanche danger & trailhead roads — ${NAME}`,
+		title: `Utah backcountry morning report — avalanche danger, overnight snow — ${NAME}`,
 		description:
-			'Utah Avalanche Center danger ratings for every Utah zone, plus UDOT status for the canyon roads to backcountry trailheads in Ogden Valley, the Cottonwoods, Park City, Provo and Logan.',
-		body: `<h1>Utah backcountry</h1><p>Avalanche danger for every Utah Avalanche Center zone and the status of the roads to the trailheads.</p>${regionList}${SOURCES}`,
+			'A morning report for Utah backcountry travel: today\'s Utah Avalanche Center danger rating and travel advice, overnight snow and temperatures from NRCS SNOTEL stations, the NWS mountain forecast, first light and sunset, and UDOT status for the trailhead roads.',
+		body: `<h1>Utah backcountry morning report</h1><p>Avalanche danger for every Utah Avalanche Center zone, the night\'s snow and temperatures, today\'s mountain weather, daylight and the roads to the trailheads.</p>${regionList}${SOURCES}`,
 		jsonld: [
 			crumbs([
 				[NAME, '/'],

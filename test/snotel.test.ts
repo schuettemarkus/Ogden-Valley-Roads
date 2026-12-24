@@ -23,3 +23,18 @@ describe('SNOTEL', () => {
 		expect(() => normalizeSnotel({}, [], 0)).toThrow();
 	});
 });
+
+describe('SNOTEL overnight', () => {
+	it('derives 24 h hourly depth change, 12 h low and SWE change from real readings', () => {
+		const d = rec('snotel-daily');
+		const now = Date.parse(d.capturedAt);
+		const pm = normalizeSnotel(d.data, rec('snotel-hourly').data, now).find(
+			(s) => s.triplet === '1300:UT:SNTL'
+		)!;
+		const o = pm.overnight!;
+		expect(o).toBeDefined();
+		expect(o.lowF === null || typeof o.lowF === 'number').toBe(true);
+		if (o.lowF !== null && pm.tempF !== null) expect(o.lowF).toBeLessThanOrEqual(pm.tempF);
+		expect(o.depthChange24hIn === null || Math.abs(o.depthChange24hIn) < 60).toBe(true);
+	});
+});

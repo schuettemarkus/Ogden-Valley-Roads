@@ -51,6 +51,17 @@ export function normalizeSnotel(daily: unknown, hourly: unknown, now: number): S
 				: undefined;
 		const d1 = back(1);
 		const d7 = back(7);
+		// Overnight, from the hourly series (for the backcountry morning report).
+		const near = (xs: { t: number; v: number }[], t: number) =>
+			xs.find((x) => Math.abs(x.t - t) <= 90 * 60_000) ?? null;
+		const ago = latest ? near(hDepth, latest.t - 86_400_000) : null;
+		const tLatest = hTemp.at(-1) ?? null;
+		const last12 = tLatest ? hTemp.filter((x) => x.t > tLatest.t - 12 * 3_600_000) : [];
+		const low = last12.length ? last12.reduce((a, b) => (b.v < a.v ? b : a)) : null;
+		const t24 = tLatest ? near(hTemp, tLatest.t - 86_400_000) : null;
+		const sweSeries = series(daily, st.triplet, 'WTEQ');
+		const swePrev = sweSeries.length > 1 ? sweSeries.at(-2)! : null;
+		const sweLast = sweSeries.at(-1) ?? null;
 		return {
 			...st,
 			depthIn: depth,
@@ -59,6 +70,16 @@ export function normalizeSnotel(daily: unknown, hourly: unknown, now: number): S
 			depthChange24h: lastDaily && d1 ? lastDaily.v - d1.v : null,
 			depthChange7d: lastDaily && d7 ? lastDaily.v - d7.v : null,
 			sweIn: swe,
+			overnight: {
+				depthChange24hIn: latest && ago ? latest.v - ago.v : null,
+				lowF: low?.v ?? null,
+				lowAt: low?.t ?? null,
+				temp24hAgoF: t24?.v ?? null,
+				sweChange24hIn:
+					sweLast && swePrev && sweLast.t - swePrev.t <= 26 * 3_600_000
+						? Math.round((sweLast.v - swePrev.v) * 10) / 10
+						: null
+			},
 		};
 	});
 }

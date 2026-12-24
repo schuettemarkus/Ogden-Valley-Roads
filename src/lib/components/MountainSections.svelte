@@ -10,7 +10,6 @@
 	import CameraTile from './CameraTile.svelte';
 	import type { NwsAlert, Snapshot, SnowStation } from '#lib/shared/types.ts';
 	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
-	import StatusInfo from './StatusInfo.svelte';
 	import { region } from '#lib/app/region.svelte.ts';
 
 	const DAY = 86_400_000;
@@ -18,7 +17,7 @@
 		snap,
 		stale = false,
 		part = 'all'
-	}: { snap: Snapshot; stale?: boolean; part?: 'resorts' | 'rest' | 'backcountry' | 'all' } = $props();
+	}: { snap: Snapshot; stale?: boolean; part?: 'resorts' | 'rest' | 'all' } = $props();
 	// All ski areas, fastest first once we know where you are.
 	const eta = $derived(etas.get(location.point));
 	$effect(() => etas.ensure(location.point));
@@ -53,11 +52,6 @@
 	$effect(() => {
 		for (const r of RESORTS) if (r.valley && open[r.id]) trips.ensure(location.point, r.id);
 	});
-	const zones = $derived(
-		[...(snap.avalanche ?? [])].sort((a, b) => b.level - a.level || a.name.localeCompare(b.name))
-	);
-	const avy = $derived(snap.avalanche?.find((z) => z.name === region.current.avalanche) ?? null);
-	const ACCESS = $derived(region.current.access);
 </script>
 
 {#if part === 'resorts'}
@@ -306,92 +300,6 @@
 				{showAllResorts ? 'Show fewer' : `Show all ${ordered.length} Utah ski areas`}
 			</button>
 		{/if}
-	</section>
-{/if}
-
-{#if part === 'backcountry'}
-	<!-- Backcountry -->
-	<section id="backcountry" class="mt-4" aria-labelledby="bc">
-		<h2 id="bc" class="tight text-[22px] font-bold">{region.current.name}</h2>
-		<a
-			href={avy?.link ?? region.current.avalancheUrl}
-			rel="noopener"
-			target="_blank"
-			class="card mt-3 block rounded-3xl p-5"
-		>
-			<div class="flex items-center justify-between gap-3">
-				<p class="text-[15px] font-semibold text-ink-2">
-					Avalanche danger · {region.current.avalanche} mountains
-				</p>
-				<span class="text-[13px] font-semibold" style="color:var(--brand)">UAC forecast ↗</span>
-			</div>
-			{#if avy && avy.level >= 0}
-				<div class="mt-3 flex items-center gap-3">
-					<span
-						class="nums flex size-14 items-center justify-center rounded-2xl text-[28px] font-extrabold"
-						style="background:{avy.color ?? 'var(--unknown)'};color:{avy.level >= 4 ? '#fff' : '#111'}"
-					>
-						{avy.level}
-					</span>
-					<span class="tight text-[28px] font-bold capitalize">{avy.danger}</span>
-				</div>
-				<p class="mt-3 text-[15px] leading-[21px]">{avy.travelAdvice}</p>
-				<p class="mt-2 text-[12px] text-ink-3">
-					Utah Avalanche Center via avalanche.org{avy.validUntil
-						? ` · valid until ${clock(avy.validUntil)}`
-						: ''}
-				</p>
-			{:else}
-				<p class="tight mt-2 text-[20px] font-bold">{avy ? 'No rating issued' : "Read today's rating"}</p>
-				<p class="mt-1 text-[14px] text-ink-2">
-					Check the Utah Avalanche Center before any backcountry or uphill travel.
-				</p>
-			{/if}
-		</a>
-
-		<h3 class="tight mt-6 text-[19px] font-bold">Access roads</h3>
-		<ul class="card mt-2 divide-y divide-line rounded-3xl">
-			{#each ACCESS as a (a.id)}
-				{@const c = snap.corridors.find((x) => x.id === a.id)}
-				{#if c}
-					<li class="relative flex items-center justify-between gap-3 px-5 py-3.5">
-						<a href="/corridor/{a.id}" class="min-w-0 after:absolute after:inset-0 after:content-['']">
-							<p class="font-semibold">{a.area}</p>
-							<p class="text-[13px] text-ink-2">{CORRIDOR_BY_ID[a.id].name} · {CORRIDOR_BY_ID[a.id].route}</p>
-						</a>
-						<StatusInfo {c} {stale} />
-					</li>
-				{/if}
-			{/each}
-		</ul>
-		<p class="mt-2 text-[12px] text-ink-3">
-			Forest Service and county trailhead roads aren't covered by UDOT.
-		</p>
-
-		<h3 class="tight mt-6 text-[19px] font-bold">Every Utah zone</h3>
-		<ul class="card mt-2 divide-y divide-line rounded-3xl">
-			{#each zones as z (z.name)}
-				<li>
-					<a href={z.link} target="_blank" rel="noopener" class="flex items-center gap-3 px-5 py-3">
-						<span
-							class="nums flex size-7 shrink-0 items-center justify-center rounded-lg text-[13px] font-extrabold"
-							style="background:{z.level >= 0
-								? (z.color ?? 'var(--unknown)')
-								: 'var(--unknown-bg)'};color:{z.level >= 4 ? '#fff' : '#111'}"
-						>
-							{z.level >= 0 ? z.level : '–'}
-						</span>
-						<span class="min-w-0 flex-1 font-semibold">
-							{z.name}{z.name === region.current.avalanche ? ' · your region' : ''}
-						</span>
-						<span class="text-[14px] text-ink-2 capitalize">{z.level >= 0 ? z.danger : 'No rating'}</span>
-					</a>
-				</li>
-			{/each}
-		</ul>
-		<p class="mt-2 text-[12px] text-ink-3">
-			Utah Avalanche Center via avalanche.org · tap a zone for its forecast.
-		</p>
 	</section>
 {/if}
 
