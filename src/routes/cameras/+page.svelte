@@ -44,7 +44,7 @@
 	</div>
 {:else}
 	{#if mine.length}
-		<section class="mt-6">
+		<section class="mt-6" data-tour="cameras">
 			<h2 class="tight text-[20px] font-semibold">My cameras</h2>
 			<div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each mine as cam, i (cam.id)}<CameraTile
@@ -68,8 +68,8 @@
 			</p>
 		</div>
 	{/if}
-	{#each groups as g (g.c.id)}
-		<section class="mt-8">
+	{#each groups as g, gi (g.c.id)}
+		<section class="mt-8" data-tour={gi === 0 ? 'cameras' : undefined}>
 			<h2 class="tight text-[20px] font-semibold">
 				{g.c.name} <span class="nums text-[13px] font-normal text-ink-3">{g.c.route}</span>
 			</h2>

@@ -136,6 +136,7 @@
 </script>
 
 <section
+	data-tour="resorts"
 	id="resorts"
 	class="relative scroll-mt-24 overflow-hidden rounded-[32px] text-white shadow-[var(--shadow-lg)]"
 	aria-labelledby="trip-title"

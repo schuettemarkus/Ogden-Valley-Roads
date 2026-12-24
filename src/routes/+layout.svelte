@@ -34,7 +34,7 @@
 	);
 	const onOverview = $derived(page.url.pathname === '/');
 
-	// Pages where the welcome tour never pops up on its own.
+	// Pages where the tour never pops up on its own (the welcome page `/` neither).
 	const QUIET = ['/about', '/privacy', '/terms'];
 	onMount(() => {
 		document.getElementById('seo')?.remove(); // crawler-only content (see scripts/seo.ts)
@@ -47,7 +47,15 @@
 		push.init();
 		// The home-screen app opens straight into Resorts, not the welcome page.
 		if (install.standalone && page.url.pathname === '/') goto('/resorts', { replaceState: true });
-		if (!onboarding.done && !QUIET.includes(page.url.pathname)) setTimeout(() => onboarding.show(), 700);
+	});
+	// New visitors get the tour once they're in the app (not on the welcome page, which
+	// is for reading and the waitlist, nor on About / Privacy / Terms). It lays itself
+	// over the app and starts on Resorts.
+	$effect(() => {
+		const path = page.url.pathname;
+		if (onboarding.done || onboarding.open || path === '/' || QUIET.includes(path)) return;
+		const t = setTimeout(() => onboarding.show(), 700);
+		return () => clearTimeout(t);
 	});
 	// Keep push notifications pointed at your current region.
 	$effect(() => {

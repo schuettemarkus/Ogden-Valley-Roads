@@ -134,6 +134,7 @@
 {:else}
 	<!-- Morning report hero -->
 	<section
+		data-tour="backcountry"
 		class="relative mt-4 overflow-hidden rounded-[32px] bg-gradient-to-b from-[#0b1c3d] to-[#071226] p-5 text-white shadow-[var(--shadow-lg)] lg:p-7"
 		aria-labelledby="report-title"
 	>

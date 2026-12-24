@@ -120,3 +120,29 @@ test('roads map loads and draws corridor lines', async ({ page }, info) => {
 	await page.waitForTimeout(4000); // tiles
 	await page.screenshot({ path: `test-results/screens/map-${info.project.name}.png` });
 });
+
+test.describe('first visit', () => {
+	test('the tour lays over the app and walks through each tab', async ({ browser }, info) => {
+		// A fresh context: no onboarded flag.
+		const ctx = await browser.newContext({ ...info.project.use, baseURL: info.project.use.baseURL });
+		const page = await ctx.newPage();
+		await page.goto('/resorts');
+		const dialog = page.getByRole('dialog');
+		await expect(dialog).toBeVisible({ timeout: 15_000 });
+		await dialog.getByRole('button', { name: /^(Next|Not now)$/ }).click();
+		for (const [path, name] of [
+			['/resorts', 'Resorts'],
+			['/backcountry', 'Backcountry'],
+			['/roads', 'Roads'],
+			['/cameras', 'Cameras']
+		]) {
+			await expect(page).toHaveURL(new RegExp(`${path}$`));
+			await expect(dialog.getByText(new RegExp(`^${name} · \\d of 4$`, 'i'))).toBeVisible();
+			await dialog.getByRole('button', { name: 'Next' }).click();
+		}
+		await dialog.getByRole('button', { name: 'Start exploring' }).click();
+		await expect(dialog).toHaveCount(0);
+		await expect(page).toHaveURL(/\/resorts$/);
+		await ctx.close();
+	});
+});
