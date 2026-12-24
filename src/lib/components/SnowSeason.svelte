@@ -44,7 +44,7 @@
 		{ k: 'seasonIn', label: 'Season', cls: 'px-1.5' },
 		{ k: 'baseIn', label: 'Base', cls: 'px-1.5 max-sm:hidden' },
 		{ k: 'depth', label: 'Depth', cls: 'px-1.5' },
-		{ k: 'diff', label: 'vs last season', cls: 'pr-4 pl-1.5' }
+		{ k: 'diff', label: 'vs last season', cls: 'w-[72px] pr-4 pl-1.5' }
 	];
 
 	const at = (xs: [number, number][], day: number) => xs.find(([d]) => d === day)?.[1] ?? null;
@@ -146,7 +146,7 @@
 							aria-sort={sortBy === c.k ? (desc ? 'descending' : 'ascending') : 'none'}
 						>
 							<button
-								class="-mr-1 ml-auto flex min-h-9 items-center justify-end gap-0.5 rounded-md px-1 text-right leading-[13px] uppercase hover:text-ink {sortBy ===
+								class="-mr-1 ml-auto flex min-h-9 items-center justify-end gap-0.5 rounded-md px-1 text-right leading-[13px] whitespace-normal uppercase hover:text-ink {sortBy ===
 								c.k
 									? 'text-ink'
 									: ''}"

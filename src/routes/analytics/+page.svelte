@@ -74,7 +74,8 @@
 	const nice = $derived.by(() => {
 		const raw = max / 3;
 		const mag = 10 ** Math.floor(Math.log10(raw || 1));
-		const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw;
+		// Whole numbers only: counts never need a 0.5 gridline.
+		const step = Math.max(1, [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw);
 		return { step, top: Math.max(step * 3, Math.ceil(max / step) * step) };
 	});
 	const plotW = $derived(Math.max(0, cw - PAD.l - PAD.r));

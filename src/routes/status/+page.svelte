@@ -214,12 +214,12 @@
 	</span>
 {/snippet}
 
-<div class="max-w-4xl">
+<div class="max-w-4xl min-w-0">
 	<h1 class="tight pt-2 text-[32px] leading-[36px] font-bold">Status</h1>
 
 	<!-- Overall -->
 	<section
-		class="mt-4 flex items-center gap-4 rounded-3xl p-5"
+		class="mt-4 flex flex-wrap items-center gap-4 rounded-3xl p-5"
 		style="background:color-mix(in srgb, {META[overall]
 			.color} 14%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, {META[overall]
 			.color} 40%, transparent)"
@@ -254,8 +254,7 @@
 			<p class="mt-0.5 text-[14px] text-ink-2">
 				{#if health}{counts.up} of {sources.length} sources fresh{counts.late
 						? `, ${counts.late} delayed`
-						: ''}{counts.down ? `, ${counts.down} down` : ''} ·
-				{/if}{checkedAt
+						: ''}{counts.down ? `, ${counts.down} down` : ''}{' · '}{/if}{checkedAt
 					? `checked ${new Date(checkedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}`
 					: 'checking'}
 			</p>
@@ -269,7 +268,7 @@
 		</button>
 	</section>
 
-	<div class="mt-4 grid gap-4 lg:grid-cols-2">
+	<div class="mt-4 grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
 		<!-- Endpoints -->
 		<section class="card rounded-3xl p-4 sm:p-5" aria-labelledby="ep">
 			<h2 id="ep" class="tight text-[19px] font-bold">API endpoints</h2>
@@ -277,14 +276,13 @@
 			<ul class="mt-2 divide-y divide-line">
 				{#each probes as p (p.path)}
 					<li class="flex items-center justify-between gap-3 py-2.5">
-						<span class="min-w-0">
+						<span class="min-w-0 flex-1">
 							<span class="block truncate text-[14px] font-semibold">{p.label}</span>
-							<code class="block truncate text-[12px] text-ink-3">{p.path.split('?')[0]}</code>
+							<span class="nums block truncate text-[12px] text-ink-3">
+								<code>{p.path.split('?')[0]}</code>{p.ms !== null ? ` · ${p.code} · ${p.ms} ms` : ''}
+							</span>
 						</span>
-						<span class="flex shrink-0 items-center gap-3">
-							{#if p.ms !== null}<span class="nums text-[12px] text-ink-3">{p.code} · {p.ms} ms</span>{/if}
-							{@render badge(p.state, true)}
-						</span>
+						{@render badge(p.state, true)}
 					</li>
 				{/each}
 			</ul>
