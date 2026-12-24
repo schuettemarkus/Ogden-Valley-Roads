@@ -9,8 +9,6 @@
 	import { region } from '#lib/app/region.svelte.ts';
 	import { favResorts } from '#lib/app/favorites.svelte.ts';
 	import StarButton from './StarButton.svelte';
-	import Freshness from './Freshness.svelte';
-	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import ResortDetail from './ResortDetail.svelte';
 	import { frac, reportFor, snow3d, statusColor, statusWord } from '#lib/resort-report.ts';
 	import type { Snapshot, Status } from '#lib/shared/types.ts';
@@ -342,9 +340,6 @@
 			{#if eta?.state === 'error'}Drive times unavailable right now.{:else}Times are the fastest no-traffic
 				route from your location (OpenStreetMap routing). A slower canyon is suggested only when UDOT reports
 				a closure or issue on the fast one. Times don't reflect weather or chain laws.{/if}
-		</p>
-		<p class="mt-1.5 px-1">
-			<Freshness {snap} offline={snapshot.offline} compact onDark />
 		</p>
 	</div>
 </section>

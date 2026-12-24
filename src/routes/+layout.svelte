@@ -112,19 +112,21 @@
 			pull = Math.max(0, Math.min(96, dy * 0.5));
 		}
 	}
+	async function refresh() {
+		if (refreshing) return;
+		refreshing = true;
+		try {
+			await snapshot.refresh();
+		} finally {
+			refreshing = false;
+		}
+	}
 	async function onTouchEnd() {
 		if (start?.mode === 'back' && swipe >= 90) {
 			if (history.length > 1) history.back();
 			else goto('/');
 		}
-		if (start?.mode === 'pull' && pull >= 60 && !refreshing) {
-			refreshing = true;
-			try {
-				await snapshot.refresh();
-			} finally {
-				refreshing = false;
-			}
-		}
+		if (start?.mode === 'pull' && pull >= 60) await refresh();
 		pull = 0;
 		swipe = 0;
 		start = null;
@@ -205,6 +207,22 @@
 	Skip to content
 </a>
 
+{#snippet updated(cls: string)}
+	<button
+		class="{cls} transition-colors disabled:opacity-60"
+		onclick={refresh}
+		disabled={refreshing}
+		title="{today} · tap to refresh"
+	>
+		{#if refreshing}<span class="text-[11px] text-ink-3">Refreshing…</span>{:else}<Freshness
+				snap={snapshot.data}
+				offline={snapshot.offline}
+				compact
+				title={today}
+			/><span class="sr-only">, tap to refresh</span>{/if}
+	</button>
+{/snippet}
+
 {#snippet sideLink(t: (typeof tabs)[number])}
 	<a
 		href={t.href}
@@ -276,13 +294,20 @@
 			{#if snapshot.data && page.url.pathname !== '/roads'}
 				<AlertBanner snap={snapshot.data} region={region.current} />
 			{/if}
-			{#if page.url.pathname !== '/roads' && page.url.pathname !== '/'}
-				<!-- Quiet data age, just under the top bar (on Resorts it sits under Heading to). -->
-				<p class="-mt-1 mb-1">
-					<Freshness snap={snapshot.data} offline={snapshot.offline} compact title={today} />
-				</p>
-			{/if}
 			{@render children()}
+			{#if page.url.pathname === '/roads'}
+				<!-- Over the map: a small pill above the tab bar. -->
+				<div
+					class="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+92px)] z-20 flex justify-center lg:bottom-5 lg:left-60"
+				>
+					{@render updated('glass pointer-events-auto rounded-full px-3 py-1.5 shadow-[var(--shadow-lg)]')}
+				</div>
+			{:else}
+				<!-- Every page ends with the data age; tap it to refresh. -->
+				<footer class="mt-10 flex justify-center">
+					{@render updated('rounded-full px-3 py-1.5 hover:bg-ink/5')}
+				</footer>
+			{/if}
 		</main>
 	</div>
 </div>
