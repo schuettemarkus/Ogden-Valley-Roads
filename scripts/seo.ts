@@ -117,28 +117,15 @@ const pages: Page[] = [
 		]
 	},
 	{
-		path: '/snowpack',
-		title: `Utah ski area snowpack — ${NAME}`,
-		description:
-			'Snowpack at every Utah ski area from its nearest NRCS SNOTEL station, deepest first: new snow in 24 hours and 7 days, snow water equivalent, percent of the NRCS median and this day last year.',
-		body: `<h1>Utah snowpack</h1><p>NRCS SNOTEL snow depth near every Utah ski area, compared with the median for the date and with the same day last year.</p>${SOURCES}`,
-		jsonld: [
-			crumbs([
-				[NAME, '/'],
-				['Snowpack', '/snowpack']
-			])
-		]
-	},
-	{
-		path: '/map',
-		title: `Map of Utah canyon roads — ${NAME}`,
+		path: '/roads',
+		title: `Utah canyon road map — ${NAME}`,
 		description:
 			'Live map of Utah canyon and ski-area roads: UDOT closures and events, road-condition colors, traffic cameras, snow plows, message signs and weather stations.',
 		body: `<h1>Map of Utah canyon roads</h1><p>Live UDOT closures, road conditions, cameras and snow plows on a map.</p>${regionList}`,
 		jsonld: [
 			crumbs([
 				[NAME, '/'],
-				['Map', '/map']
+				['Roads', '/roads']
 			])
 		]
 	},
@@ -219,7 +206,7 @@ function render(p: Page): string {
 		)
 	].join('\n\t\t');
 	// Crawler/no-JS content; hidden as soon as JS runs (see app.html), removed when the app mounts.
-	const body = `<div id="seo"><nav><a href="/utah">${NAME}</a> · <a href="/">Resorts</a> · <a href="/backcountry">Backcountry</a> · <a href="/snowpack">Snowpack</a> · <a href="/map">Map</a> · <a href="/cameras">Cameras</a> · <a href="/about">About</a></nav><main>${p.body}</main></div>`;
+	const body = `<div id="seo"><nav><a href="/utah">${NAME}</a> · <a href="/">Resorts</a> · <a href="/backcountry">Backcountry</a> · <a href="/roads">Roads</a> · <a href="/cameras">Cameras</a> · <a href="/about">About</a></nav><main>${p.body}</main></div>`;
 	return shell.replace('<!--seo:head-->', head).replace('<!--seo:body-->', body);
 }
 
@@ -308,8 +295,8 @@ ${ALL_CORRIDORS.filter((c) => !REGIONS.some((r) => r.corridorIds.includes(c.id))
 ## Pages
 
 - [Overview](${SITE}/utah): all regions, statewide issues, most snow coming, avalanche danger by zone
-- [Home](${SITE}/): your region — ski areas by drive time or snow, roads, backcountry, snowpack
-- [Backcountry](${SITE}/backcountry) · [Snowpack](${SITE}/snowpack) · [Map](${SITE}/map) · [Cameras](${SITE}/cameras) · [About & sources](${SITE}/about)
+- [Home](${SITE}/): your region — ski areas by drive time or snow, roads, backcountry
+- [Backcountry](${SITE}/backcountry) · [Roads map](${SITE}/roads) · [Cameras](${SITE}/cameras) · [About & sources](${SITE}/about)
 `
 );
 console.log(`seo: ${pages.length} pages, sitemap, robots.txt, llms.txt → ${SITE}`);

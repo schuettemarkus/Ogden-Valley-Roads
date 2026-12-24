@@ -12,8 +12,8 @@
 	});
 </script>
 
-<svelte:head><title>Map — UT Roads</title></svelte:head>
-<h1 class="sr-only">Map</h1>
+<svelte:head><title>Roads — UT Roads</title></svelte:head>
+<h1 class="sr-only">Roads</h1>
 
 <div class="h-full w-full">
 	{#if LiveMap}

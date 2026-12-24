@@ -105,18 +105,8 @@ test('backcountry page shows avalanche danger for every zone', async ({ page }, 
 	});
 });
 
-test('snowpack page lists ski areas deepest first', async ({ page }, info) => {
-	await page.goto('/snowpack');
-	await expect(page.getByRole('heading', { level: 1, name: 'Snowpack' })).toBeVisible();
-	await page.getByRole('button', { name: /^All/ }).click();
-	const rows = page.getByRole('list', { name: 'Ski areas by snow depth' }).getByRole('listitem');
-	expect(await rows.count()).toBeGreaterThan(5);
-	await expect(rows.first()).toContainText('SNOTEL');
-	await page.screenshot({ path: `test-results/screens/snowpack-${info.project.name}.png`, fullPage: true });
-});
-
-test('map loads and draws corridor lines', async ({ page }, info) => {
-	await page.goto('/map');
+test('roads map loads and draws corridor lines', async ({ page }, info) => {
+	await page.goto('/roads');
 	await expect(page.getByRole('region', { name: /^Map of .+ roads$/ })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Locate me' })).toBeVisible();
 	await page.waitForTimeout(4000); // tiles

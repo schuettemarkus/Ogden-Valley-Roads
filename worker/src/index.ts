@@ -105,6 +105,8 @@ export default {
 		if (url.pathname === '/api/route') return handleRoute(req, ctx);
 		if (url.pathname === '/api/eta') return handleEta(req, ctx);
 		if (url.pathname.startsWith('/api/')) return json({ error: 'not found' }, { status: 404 });
+		// The map page was renamed Roads (2026-12-24).
+		if (url.pathname === '/map') return Response.redirect(new URL('/roads', url).toString(), 301);
 		return env.ASSETS.fetch(req);
 	},
 	async scheduled(controller, env, ctx): Promise<void> {
