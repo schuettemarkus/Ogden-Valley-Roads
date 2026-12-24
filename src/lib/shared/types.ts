@@ -115,6 +115,7 @@ export interface CameraView {
 
 export interface Camera {
 	id: number;
+	/** '' for a resort camera that isn't on one of our corridors. */
 	corridorId: string;
 	name: string;
 	roadway: string | null;
@@ -276,14 +277,6 @@ export interface SnowStation {
 	depthChange7d: number | null;
 	/** Snow water equivalent, latest daily value. */
 	sweIn: number | null;
-	/** NRCS median SWE for the latest daily value's date (AWDB central tendency), if the station has one. */
-	sweMedianIn?: number | null;
-	/** NRCS median seasonal peak SWE and its date ("MM-DD"). */
-	medianPeak?: { sweIn: number; date: string } | null;
-	/** Same calendar date one year earlier (daily values). */
-	lastYear?: { date: string; depthIn: number | null; sweIn: number | null } | null;
-	/** Daily snow depth, oldest first (about 10 days). */
-	depthDaily?: { date: string; in: number }[];
 }
 
 /** Resort-reported conditions via the Ski Utah snow report. */
@@ -299,8 +292,9 @@ export interface ResortReport {
 	baseIn: number | null;
 	/** When the resort last updated its report. */
 	reportedAt: number | null;
-	lifts: { open: number; total: number } | null;
-	runs: { open: number; total: number } | null;
+	/** `total` is null when the source's total was below its open count (inconsistent). */
+	lifts: { open: number; total: number | null } | null;
+	runs: { open: number; total: number | null } | null;
 	new48In: number | null;
 	seasonIn: number | null;
 	/** When we last read the resort's own page (lifts / runs). */

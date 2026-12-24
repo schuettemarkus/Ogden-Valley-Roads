@@ -2,7 +2,8 @@
 // look in each live feed. It never states a road status.
 //
 // Every ID and name below was confirmed against the live UDOT API on
-// 2026-12-07 with scripts/inspect-udot.ts (see test/recorded/).
+// 2026-12-07 with scripts/inspect-udot.ts (see test/recorded/). Road-condition
+// segment names and the renumbered cameras were re-confirmed on 2026-12-24.
 
 /** [minLat, minLon, maxLat, maxLon] */
 export type BBox = [number, number, number, number];
@@ -24,8 +25,12 @@ export interface CorridorConfig {
 	bbox: BBox;
 	/** Optional wider box for approach signs (e.g. the canyon-mouth sign in Ogden). */
 	signBbox?: BBox;
-	/** UDOT v3 road-condition segments. Matched by id or exact name. */
-	roadConditionSegments: { id: number; name: string }[];
+	/**
+	 * UDOT v3 road-condition segments, by RoadwayName without the trailing direction
+	 * ("(NB)", "(EB)"…). UDOT renumbered and renamed every segment on ~2026-12-20 and
+	 * now splits each road by direction, so names, not ids, are the stable key.
+	 */
+	roadConditionSegments: string[];
 	/** UDOT forecast driving-condition segments (by Roadway name). */
 	forecastSegments: string[];
 	/** Camera IDs (from the official Ogden Valley page, reconciled with the API). */
@@ -60,9 +65,9 @@ export const CORRIDORS: CorridorConfig[] = [
 		// West edge at the canyon mouth: SR-39 events in Ogden city (12th St) fall outside.
 		bbox: [41.22, -111.925, 41.29, -111.774],
 		signBbox: [41.22, -111.945, 41.29, -111.774],
-		roadConditionSegments: [{ id: 333, name: 'SR-39 Ogden to Jct. SR-167 Trappers Loop' }],
+		roadConditionSegments: ['SR-39 (SR-203 Harrison Blvd to SR-167 Trappers Loop)'],
 		forecastSegments: [],
-		cameraIds: [179479, 178954, 178920],
+		cameraIds: [179479, 178954, 180077],
 		stationIds: [1650126, 1650186],
 		passIds: [6],
 		noticePatterns: ['ogden canyon'],
@@ -76,7 +81,7 @@ export const CORRIDORS: CorridorConfig[] = [
 		extent: 'Mountain Green to Huntsville',
 		routes: ['SR-167'],
 		bbox: [41.13, -111.84, 41.27, -111.74],
-		roadConditionSegments: [{ id: 335, name: 'SR-167 Trappers Loop I-84 to Huntsville' }],
+		roadConditionSegments: ['SR-167 Trappers Loop (I-84 Mountain Green to SR-39)'],
 		forecastSegments: [],
 		cameraIds: [178027],
 		stationIds: [1650142],
@@ -92,7 +97,7 @@ export const CORRIDORS: CorridorConfig[] = [
 		extent: 'Uintah to Mountain Green',
 		routes: ['I-84'],
 		bbox: [41.1, -111.945, 41.17, -111.78],
-		roadConditionSegments: [{ id: 338, name: 'I-84 Uintah Jct to Jct SR-167 at Mountain Green' }],
+		roadConditionSegments: ['I-84 (US-89 Uintah Junction to SR-167 Mountain Green)'],
 		forecastSegments: ['I-84 Uintah Jct to Jct SR-167 at Mountain Green'],
 		cameraIds: [177383, 180009, 178208, 178378, 178367, 179622],
 		stationIds: [1650062, 1650252],
@@ -108,7 +113,7 @@ export const CORRIDORS: CorridorConfig[] = [
 		extent: 'Trappers Loop to Snowbasin',
 		routes: ['SR-226'],
 		bbox: [41.19, -111.88, 41.235, -111.8],
-		roadConditionSegments: [{ id: 336, name: 'SR-226 to Snowbasin' }],
+		roadConditionSegments: ['SR-226 (SR-167 Trappers Loop to Snowbasin)'],
 		forecastSegments: [],
 		cameraIds: [179250],
 		stationIds: [],
@@ -124,7 +129,7 @@ export const CORRIDORS: CorridorConfig[] = [
 		extent: 'Eden to Powder Mountain',
 		routes: ['SR-158'],
 		bbox: [41.25, -111.87, 41.4, -111.76],
-		roadConditionSegments: [{ id: 334, name: 'SR-158 to Powder Mountain' }],
+		roadConditionSegments: ['SR-158 (SR-39 Pineview Dam to Powder Mountain)'],
 		forecastSegments: [],
 		cameraIds: [179759, 179677],
 		stationIds: [1650271],
@@ -144,7 +149,7 @@ export const CORRIDORS: CorridorConfig[] = [
 		// UDOT publishes no road-condition segment for this county road (confirmed 2026-12-07).
 		roadConditionSegments: [],
 		forecastSegments: [],
-		cameraIds: [178351],
+		cameraIds: [180079],
 		stationIds: [1650192],
 		passIds: [],
 		noticePatterns: ['north ogden divide', 'north ogden canyon'],
@@ -165,7 +170,7 @@ export const CORRIDORS: CorridorConfig[] = [
 		extent: 'Huntsville to Woodruff',
 		routes: ['SR-39'],
 		bbox: [41.24, -111.774, 41.6, -111.1],
-		roadConditionSegments: [{ id: 331, name: 'SR-39 Jct. SR-167 Trappers Loop to Monte Cristo Gate' }],
+		roadConditionSegments: ['SR-39 (SR-167 Trappers Loop to Monte Cristo Closure Gate)'],
 		forecastSegments: [],
 		cameraIds: [179675, 178262],
 		stationIds: [1650260],
@@ -209,10 +214,10 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		routes: ['SR-210'],
 		bbox: [40.55, -111.82, 40.63, -111.6],
 		roadConditionSegments: [
-			{ id: 398, name: 'SR-210 Mouth of Little Cottonwood to SR-190' },
-			{ id: 295, name: 'SR-210 Upper Little Cottonwood Canyon' }
+			'SR-210 (SR-209 Mouth of Little Cottonwood to White Pine)',
+			'SR-210 (White Pine to Alta)'
 		],
-		cameraIds: [178182, 179317, 178493, 178421],
+		cameraIds: [180376, 179317, 178493, 178421, 178136, 170413],
 		stationIds: [1650226, 1844865],
 		nwsPoint: 'alta'
 	}),
@@ -224,10 +229,10 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		routes: ['SR-190'],
 		bbox: [40.594, -111.8, 40.662, -111.57],
 		roadConditionSegments: [
-			{ id: 396, name: 'SR-190 Big Cottonwood Canyon Mouth to Spruces' },
-			{ id: 397, name: 'SR-190 Spruces and above' }
+			'SR-190 (SR-210 Mouth of Big Cottonwood to Cardiff Fork)',
+			'SR-190 (Cardiff Fork to Brighton)'
 		],
-		cameraIds: [177806, 177824, 179390, 177322],
+		cameraIds: [177806, 177824, 179390, 177322, 179316],
 		stationIds: [1650085, 1650206],
 		nwsPoint: 'brighton'
 	}),
@@ -238,11 +243,8 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		extent: 'Salt Lake City to Jeremy Ranch',
 		routes: ['I-80'],
 		bbox: [40.7, -111.818, 40.766, -111.572],
-		roadConditionSegments: [
-			{ id: 390, name: 'I-80 Parleys Canyon' },
-			{ id: 391, name: 'I-80 Parleys Summit' }
-		],
-		cameraIds: [179920, 179588, 179532, 179189],
+		roadConditionSegments: ["I-80 over Parley's Summit (I-215 Mouth of Parley's to SR-224 Kimball Junction)"],
+		cameraIds: [180184, 180229, 171859, 179362],
 		stationIds: [1650059, 1650136],
 		passIds: [9],
 		nwsPoint: 'park-city'
@@ -255,8 +257,11 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		extent: 'Jeremy Ranch to Silver Creek Junction',
 		routes: ['I-80'],
 		bbox: [40.712, -111.572, 40.764, -111.488],
-		roadConditionSegments: [{ id: 392, name: 'I-80 Jeremy Ranch to US 40 at Silver Ck Jct' }],
-		cameraIds: [179988, 179197, 179989],
+		roadConditionSegments: [
+			"I-80 over Parley's Summit (I-215 Mouth of Parley's to SR-224 Kimball Junction)",
+			'I-80 (SR-224 Kimball Junction to SR-32 Wanship)'
+		],
+		cameraIds: [180326, 180246, 180166, 180193],
 		stationIds: [1650060, 1650138],
 		nwsPoint: 'park-city'
 	}),
@@ -267,8 +272,8 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		extent: 'Kimball Junction to Park City',
 		routes: ['SR-224'],
 		bbox: [40.666, -111.557, 40.738, -111.512],
-		roadConditionSegments: [{ id: 360, name: 'SR-224 Kimball Jct to Park City' }],
-		cameraIds: [177721, 178084, 178479],
+		roadConditionSegments: ['SR-224 (I-80 Kimball Junction to Swede Alley Park City)'],
+		cameraIds: [177721, 178084, 178479, 172460, 177337, 179937],
 		stationIds: [1650052, 1650236],
 		nwsPoint: 'park-city'
 	}),
@@ -279,7 +284,7 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		extent: 'Park City to Empire Pass',
 		routes: ['SR-224'],
 		bbox: [40.596, -111.534, 40.666, -111.484],
-		roadConditionSegments: [{ id: 361, name: 'SR-224 Park City to Empire Pass' }],
+		roadConditionSegments: ['SR-224 (Swede Alley Park City to Empire Pass)'],
 		cameraIds: [179685, 178272, 177340],
 		stationIds: [1650114],
 		passIds: [74],
@@ -292,8 +297,8 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		extent: 'Silver Creek Junction to Mayflower Summit',
 		routes: ['US-40'],
 		bbox: [40.615, -111.509, 40.743, -111.431],
-		roadConditionSegments: [{ id: 359, name: 'US-40 Silver Ck Jct to Mayflower Summit' }],
-		cameraIds: [179612, 179815, 178964],
+		roadConditionSegments: ['US-40 (I-80 Silver Creek Junction to US-40 Heber)'],
+		cameraIds: [180220, 179815, 178964],
 		stationIds: [1650066],
 		passIds: [11],
 		nwsPoint: 'park-city'
@@ -305,7 +310,7 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		extent: 'Quinns Junction to Kamas',
 		routes: ['SR-248'],
 		bbox: [40.624, -111.472, 40.694, -111.271],
-		roadConditionSegments: [{ id: 364, name: 'SR-248 Quinns Jct to Kamas' }],
+		roadConditionSegments: ["SR-248 (US-40 Quinn's Junction to SR-32 Kamas)"],
 		cameraIds: [178042, 178744],
 		stationIds: [1650145],
 		passIds: [75],
@@ -319,7 +324,7 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		extent: 'Orem to Deer Creek Dam',
 		routes: ['US-189'],
 		bbox: [40.303, -111.666, 40.466, -111.462],
-		roadConditionSegments: [{ id: 373, name: 'US-189 Provo Canyon' }],
+		roadConditionSegments: ['US-189 Provo Canyon (SR-52 Orem to SR-113 Charleston)'],
 		cameraIds: [178579, 177938, 177604, 177619],
 		stationIds: [1650162, 1650069, 1650163],
 		passIds: [17],
@@ -332,8 +337,8 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		extent: 'Provo Canyon to Sundance',
 		routes: ['SR-92'],
 		bbox: [40.355, -111.592, 40.403, -111.546],
-		roadConditionSegments: [{ id: 389, name: 'SR-92 to Sundance' }],
-		cameraIds: [178717],
+		roadConditionSegments: ['SR-92 (US-191 Provo Canyon to Aspen Grove)'],
+		cameraIds: [178717, 178280],
 		nwsPoint: 'sundance'
 	}),
 	statewide({
@@ -343,7 +348,7 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		extent: 'Highland to Tibble Fork (Alpine Loop)',
 		routes: ['SR-92'],
 		bbox: [40.422, -111.762, 40.464, -111.631],
-		roadConditionSegments: [{ id: 371, name: 'SR-92 American Fork Canyon' }],
+		roadConditionSegments: ['SR-92 (Canyon Road Highland to Alpine Loop Closure Gate)'],
 		cameraIds: [179928, 178254, 178770],
 		stationIds: [1650253],
 		passIds: [15],
@@ -358,8 +363,8 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		routes: ['US-89', 'US-91'],
 		bbox: [41.476, -112.064, 41.735, -111.825],
 		roadConditionSegments: [
-			{ id: 352, name: 'US-89/91 I-15 to Wellsville via Sardine Summit' },
-			{ id: 346, name: 'US-89/91 Wellsville to Logan' }
+			'US-89/91 over Sardine Summit (I-15 Brigham City to SR-23 Wellsville)',
+			'US-89/91 (SR-23 Wellsville to SR-30 Logan)'
 		],
 		cameraIds: [177522, 178697, 178715],
 		stationIds: [1650064, 1650100],
@@ -373,11 +378,8 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		extent: 'Logan to Beaver Mountain & Bear Lake',
 		routes: ['US-89'],
 		bbox: [41.735, -111.82, 41.98, -111.4],
-		roadConditionSegments: [
-			{ id: 347, name: 'US-89 Lower Logan Canyon' },
-			{ id: 351, name: 'US-89 Upper Logan Canyon and Logan Summit' }
-		],
-		cameraIds: [178219, 177497],
+		roadConditionSegments: ['US-89 (US-91 Logan to SR-30 Garden City)'],
+		cameraIds: [178219, 177497, 179561],
 		passIds: [4],
 		nwsPoint: 'beaver-mountain'
 	}),
@@ -389,7 +391,8 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		extent: 'Parowan to Brian Head',
 		routes: ['SR-143'],
 		bbox: [37.65, -112.9, 37.88, -112.78],
-		roadConditionSegments: [{ id: 314, name: 'SR-143 Parowan to Brian Head' }],
+		roadConditionSegments: ['SR-143 (SR-274 Parowan to Brian Head)'],
+		cameraIds: [180236, 178742],
 		nwsPoint: 'brian-head'
 	}),
 	statewide({
@@ -399,7 +402,8 @@ export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		extent: 'Beaver to Elk Meadows',
 		routes: ['SR-153'],
 		bbox: [38.25, -112.66, 38.36, -112.35],
-		roadConditionSegments: [{ id: 405, name: 'SR-153 Beaver to Elk Meadows' }],
+		roadConditionSegments: [],
+		cameraIds: [180221],
 		nwsPoint: 'eagle-point'
 	})
 ];
@@ -477,29 +481,4 @@ export const SNOTEL_STATIONS: {
 	{ triplet: '820:UT:SNTL', name: 'Timpanogos Divide', elevationFt: 8180, lat: 40.42817, lon: -111.61633 },
 	{ triplet: '1154:UT:SNTL', name: 'Brian Head', elevationFt: 10040, lat: 37.67994, lon: -112.85674 },
 	{ triplet: '339:UT:SNTL', name: 'Big Flat', elevationFt: 10320, lat: 38.30183, lon: -112.35672 }
-];
-
-/** Valley / backcountry stations shown in the Ogden-area snowpack list. */
-export const VALLEY_SNOTEL = ['1300:UT:SNTL', '332:UT:SNTL', '582:UT:SNTL', '634:UT:SNTL', '533:UT:SNTL'];
-
-/**
- * Utah ski areas → nearest SNOTEL station (straight-line distance computed
- * 2026-12-07 from approximate base-area coordinates). Snowbasin is omitted:
- * no station within 15 km.
- */
-export const UTAH_RESORT_SNOW: { resort: string; region: string; triplet: string; km: number }[] = [
-	{ resort: 'Powder Mountain', region: 'Ogden Valley', triplet: '1300:UT:SNTL', km: 1.3 },
-	{ resort: 'Nordic Valley', region: 'Ogden Valley', triplet: '333:UT:SNTL', km: 9.5 },
-	{ resort: 'Alta', region: 'Little Cottonwood', triplet: '1308:UT:SNTL', km: 0.3 },
-	{ resort: 'Snowbird', region: 'Little Cottonwood', triplet: '766:UT:SNTL', km: 1.3 },
-	{ resort: 'Brighton', region: 'Big Cottonwood', triplet: '366:UT:SNTL', km: 0.2 },
-	{ resort: 'Solitude', region: 'Big Cottonwood', triplet: '366:UT:SNTL', km: 2.4 },
-	{ resort: 'Park City', region: 'Park City', triplet: '814:UT:SNTL', km: 3.8 },
-	{ resort: 'Deer Valley', region: 'Park City', triplet: '814:UT:SNTL', km: 4.9 },
-	{ resort: 'Woodward Park City', region: 'Park City', triplet: '684:UT:SNTL', km: 5.0 },
-	{ resort: 'Sundance', region: 'Provo Canyon', triplet: '820:UT:SNTL', km: 5.1 },
-	{ resort: 'Beaver Mountain', region: 'Logan Canyon', triplet: '1115:UT:SNTL', km: 4.4 },
-	{ resort: 'Cherry Peak', region: 'Cache Valley', triplet: '823:UT:SNTL', km: 10.9 },
-	{ resort: 'Brian Head', region: 'Southern Utah', triplet: '1154:UT:SNTL', km: 2.5 },
-	{ resort: 'Eagle Point', region: 'Southern Utah', triplet: '339:UT:SNTL', km: 3.1 }
 ];

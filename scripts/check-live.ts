@@ -10,6 +10,7 @@
 
 import { readFileSync } from 'node:fs';
 import { CORRIDORS } from '../src/lib/corridors';
+import { segmentBase } from '../worker/src/normalize';
 import { checkIntegrity } from '../src/lib/shared/integrity';
 import type { Snapshot } from '../src/lib/shared/types';
 
@@ -36,8 +37,7 @@ let failures = 0;
 const rows = CORRIDORS.map((cfg) => {
 	const c = snap.corridors.find((x) => x.id === cfg.id)!;
 	const raw = cfg.roadConditionSegments
-		.map((s) => (rc as any[]).find((r) => r.Id === s.id))
-		.filter(Boolean)
+		.flatMap((s) => (rc as any[]).filter((r) => segmentBase(String(r.RoadwayName ?? '')) === s))
 		.map((r: any) => `#${r.Id} ${r.RoadCondition}/${r.WeatherCondition}/restr=${r.Restriction}`);
 	const evRaw = c.sources
 		.filter((s) => s.source === 'udot-events')

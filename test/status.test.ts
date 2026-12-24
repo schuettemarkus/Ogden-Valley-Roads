@@ -173,29 +173,31 @@ describe('recorded 2026-12-07 snapshot', () => {
 		const snap = recordedSnapshot();
 		const by = Object.fromEntries(snap.corridors.map((c) => [c.id, c.status]));
 		expect(by).toEqual({
+			// Events / notices from 2026-12-07; road conditions re-recorded 2026-12-24 (each road
+			// now reports both directions, e.g. "(NB)" and "(SB)").
 			'ogden-canyon': 'DELAYS', // event 39014: one-way alternating traffic
-			'trappers-loop': 'OPEN', // segment 335 Dry
-			'weber-canyon': 'OPEN', // segment 338 Dry; bridge roadwork without lane-closure wording
-			snowbasin: 'OPEN', // segment 336 wet — routine, not a caution
-			'powder-mountain': 'OPEN', // segment 334 Dry
-			'north-ogden-divide': 'UNKNOWN', // no UDOT segment
+			'trappers-loop': 'OPEN', // Dry both ways
+			'weber-canyon': 'OPEN', // Dry; bridge roadwork without lane-closure wording
+			snowbasin: 'OPEN', // Dry
+			'powder-mountain': 'OPEN', // Dry
+			'north-ogden-divide': 'UNKNOWN', // county road: UDOT publishes no condition segment
 			'monte-cristo': 'CLOSED', // WordPress notice 12571
 			// Statewide resort access roads
-			'little-cottonwood': 'CAUTION', // segment 295 icy spots
-			'big-cottonwood': 'CAUTION', // segments 396/397 icy spots
+			'little-cottonwood': 'CAUTION', // icy spots to White Pine
+			'big-cottonwood': 'CAUTION', // patchy snow, Cardiff Fork to Brighton
 			parleys: 'DELAYS', // event 37264: Jeremy Ranch bridge work, lane closures
 			'sr-224': 'DELAYS', // event 39259: lane closures for transit work
-			'i80-kimball': 'OPEN', // segment 392 Dry
-			'deer-valley-dr': 'OPEN', // segment 361 Dry
-			'us-40-heber': 'OPEN', // segment 359 Dry
-			'sr-248': 'OPEN', // segment 364 Dry
-			'provo-canyon': 'OPEN', // segment 373 Dry
-			'sr-92-sundance': 'OPEN', // segment 389 Dry
-			'american-fork-canyon': 'CAUTION', // segment 371 icy spots
-			'sardine-canyon': 'OPEN', // segments 352/346 Dry
-			'logan-canyon': 'CAUTION', // segment 351 icy spots
-			'sr-143': 'OPEN', // segment 314 wet
-			'sr-153': 'OPEN'
+			'i80-kimball': 'OPEN',
+			'deer-valley-dr': 'OPEN',
+			'us-40-heber': 'OPEN',
+			'sr-248': 'OPEN',
+			'provo-canyon': 'CAUTION', // dense fog (road dry)
+			'sr-92-sundance': 'OPEN',
+			'american-fork-canyon': 'OPEN',
+			'sardine-canyon': 'OPEN',
+			'logan-canyon': 'OPEN',
+			'sr-143': 'OPEN',
+			'sr-153': 'UNKNOWN' // UDOT no longer publishes a segment for SR-153
 		});
 		expect(CAPTURED_AT).toBeGreaterThan(0);
 	});
@@ -234,5 +236,16 @@ describe('extractDelay', () => {
 			extractDelay('Day- and nighttime single lane closure with one-way alternating traffic.')
 		).toBeNull();
 		expect(extractDelay('Milepost 15 work zone')).toBeNull();
+	});
+});
+
+describe('road-condition segments', () => {
+	it('match by name without the direction, and fail loudly when nothing matches', async () => {
+		const { segmentBase, normalizeRoadConditions } = await import('../worker/src/normalize');
+		expect(segmentBase('SR-158 (SR-39 Pineview Dam to Powder Mountain) (SB)')).toBe(
+			'SR-158 (SR-39 Pineview Dam to Powder Mountain)'
+		);
+		const renamed = Array.from({ length: 60 }, (_, i) => ({ Id: i, RoadwayName: `Somewhere ${i} (NB)` }));
+		expect(() => normalizeRoadConditions(renamed, 0)).toThrow(/renamed/);
 	});
 });

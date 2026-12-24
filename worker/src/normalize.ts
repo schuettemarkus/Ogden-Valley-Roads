@@ -2,6 +2,7 @@
 // Pure functions: tested against recorded real responses in test/recorded/.
 
 import { ALL_CORRIDORS, CORRIDORS, VALLEY_BBOX, type BBox } from '../../src/lib/corridors';
+import { RESORTS } from '../../src/lib/resorts';
 import { inBBox, itemPoints, matchCorridor, normalizeRoadway } from '../../src/lib/shared/roadway';
 import type {
 	Camera,
@@ -14,6 +15,9 @@ import type {
 	RoadEvent,
 	WeatherStation
 } from '../../src/lib/shared/types';
+
+/** Cameras a resort lists, kept even when they sit off our corridors. */
+const RESORT_CAMERA_IDS = new Set(RESORTS.flatMap((r) => r.cameraIds));
 
 type Raw = Record<string, any>;
 
@@ -89,12 +93,16 @@ export function normalizeEvents(raw: unknown, now: number): RoadEvent[] {
 	return out;
 }
 
+/** "SR-158 (SR-39 Pineview Dam to Powder Mountain) (SB)" → without the direction. */
+export const segmentBase = (name: string) => name.replace(/\s*\((?:NB|SB|EB|WB)\)\s*$/i, '').replace(/\s+/g, ' ').trim();
+
 export function normalizeRoadConditions(raw: unknown, now: number): RoadCondition[] {
 	const out: RoadCondition[] = [];
 	for (const r of asArray(raw)) {
 		const id = Number(r.Id);
 		const name = String(r.RoadwayName ?? '').trim();
-		const c = ALL_CORRIDORS.find((c) => c.roadConditionSegments.some((s) => s.id === id || s.name === name));
+		const base = segmentBase(name);
+		const c = ALL_CORRIDORS.find((c) => c.roadConditionSegments.includes(base));
 		if (!c) continue;
 		out.push({
 			id,
@@ -111,6 +119,11 @@ export function normalizeRoadConditions(raw: unknown, now: number): RoadConditio
 					: []
 		});
 	}
+	// A full statewide feed that matches none of our segments means UDOT renamed them
+	// (it happened ~2026-12-20). Fail loudly so source health shows it, instead of
+	// every road quietly going to UNKNOWN.
+	if (out.length === 0 && asArray(raw).length >= 50)
+		throw new Error('UDOT road conditions: no covered segment matched (segments renamed?)');
 	return out;
 }
 
@@ -119,13 +132,14 @@ export function normalizeCameras(raw: unknown): Camera[] {
 	for (const cam of asArray(raw)) {
 		const id = Number(cam.Id);
 		const c = ALL_CORRIDORS.find((c) => c.cameraIds.includes(id));
-		if (!c) continue;
+		// Resort cameras off our corridors (e.g. US-91 for Cherry Peak) are kept with no corridor.
+		if (!c && !RESORT_CAMERA_IDS.has(id)) continue;
 		const lat = num(cam.Latitude);
 		const lon = num(cam.Longitude);
 		if (lat === null || lon === null) continue;
 		out.push({
 			id,
-			corridorId: c.id,
+			corridorId: c?.id ?? '',
 			name: String(cam.Location ?? '').trim(),
 			roadway: normalizeRoadway(cam.Roadway) ?? normalizeRoadway(cam.Location),
 			direction: str(cam.Direction),

@@ -16,7 +16,9 @@ describe('decodePolyline', () => {
 		expect(decodePolyline('_p~iF~ps|U_ulL')).toEqual([[38.5, -120.2]]);
 	});
 	it('decodes recorded SR-39 road-condition geometry inside Ogden Canyon', () => {
-		const seg = rec('roadconditions').data.find((r: any) => r.Id === 333);
+		const seg = rec('roadconditions').data.find((r: any) =>
+			r.RoadwayName.startsWith('SR-39 (SR-203 Harrison Blvd to SR-167 Trappers Loop)')
+		);
 		const pts = seg.EncodedPolyline.flatMap((p: string) => decodePolyline(p));
 		expect(pts.length).toBeGreaterThan(10);
 		for (const [lat, lon] of pts) {

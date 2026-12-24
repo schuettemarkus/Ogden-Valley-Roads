@@ -140,7 +140,8 @@ export function extractDelay(text: string): string | null {
 export function computeCorridorStatus(i: StatusInputs): CorridorStatus {
 	const { corridor, now } = i;
 	const active = i.events.filter((e) => isActive(e, now));
-	const seg = i.conditions[0] ?? null;
+	// Show the worst segment (roads now report each direction separately).
+	const seg = i.conditions.find((c) => !isDry(c.roadCondition)) ?? i.conditions[0] ?? null;
 	const condition = seg
 		? {
 				road: cap(seg.roadCondition),
