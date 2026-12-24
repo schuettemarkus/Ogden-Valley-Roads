@@ -186,12 +186,18 @@ export function normalizeSigns(raw: unknown, now: number): MessageSign[] {
 	return out;
 }
 
+const STATION_MAX_AGE_MS = 6 * 3_600_000;
+
 export function normalizeStations(raw: unknown, now: number): WeatherStation[] {
 	const out: WeatherStation[] = [];
 	for (const s of asArray(raw)) {
 		const id = Number(s.Id);
 		const c = ALL_CORRIDORS.find((c) => c.stationIds.includes(id));
 		if (!c) continue;
+		// A station that stopped reporting keeps serving its last values (North Ogden
+		// Divide's sat at Dec 13 for 11 days); readings over 6 h old aren't conditions.
+		const at = udotTime(s.LastUpdated, now);
+		if (at !== null && now - at > STATION_MAX_AGE_MS) continue;
 		out.push({
 			id,
 			corridorId: c.id,
@@ -204,7 +210,7 @@ export function normalizeStations(raw: unknown, now: number): WeatherStation[] {
 			windSpeed: num(s.WindSpeedAvg),
 			windGust: num(s.WindSpeedGust),
 			windDirection: str(s.WindDirection),
-			lastUpdated: udotTime(s.LastUpdated, now)
+			lastUpdated: at
 		});
 	}
 	return out;

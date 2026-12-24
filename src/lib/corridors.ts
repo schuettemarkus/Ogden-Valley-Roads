@@ -50,6 +50,8 @@ export interface CorridorConfig {
 	 * never implies a status. Encoded polyline (precision 5).
 	 */
 	geometry?: { polyline: string; source: string };
+	/** Why UDOT has no report here (shown instead of "No UDOT report"). Must quote a fact, not a status. */
+	noReport?: string;
 }
 
 /** Valley-wide filter box. Tuned against the 2026-12-07 recordings. */
@@ -147,6 +149,9 @@ export const CORRIDORS: CorridorConfig[] = [
 		roadwayPatterns: ['north ogden canyon', 'north ogden divide'],
 		bbox: [41.3, -111.94, 41.35, -111.85],
 		// UDOT publishes no road-condition segment for this county road (confirmed 2026-12-07).
+		// UDOT's Ogden Valley road page (2026-12-24): "this county road is a more difficult route
+		// than Ogden Canyon"; UDOT publishes no condition segment for it.
+		noReport: "Weber County road — UDOT doesn't report its conditions. Check the camera.",
 		roadConditionSegments: [],
 		forecastSegments: [],
 		cameraIds: [180079],

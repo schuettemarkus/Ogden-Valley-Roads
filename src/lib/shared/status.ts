@@ -245,7 +245,7 @@ export function computeCorridorStatus(i: StatusInputs): CorridorStatus {
 		return result('UNKNOWN', 'UDOT road-condition report is more than 24 h old', reported.map(conditionRef));
 	}
 
-	return result('UNKNOWN', 'No UDOT report for this road', []);
+	return result('UNKNOWN', corridor.noReport ?? 'No UDOT report for this road', []);
 }
 
 /** Corridors that are closed for the season are reported separately, not in the headline. */
