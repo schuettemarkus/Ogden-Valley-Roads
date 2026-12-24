@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ALL_CORRIDORS, CORRIDOR_BY_ID } from '#lib/corridors.ts';
+	import { RESORTS } from '#lib/resorts.ts';
 	import { region } from '#lib/app/region.svelte.ts';
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import { favorites } from '#lib/app/favorites.svelte.ts';
@@ -19,6 +20,13 @@
 		]
 			.map((c) => ({ c, cams: cams.filter((x) => x.corridorId === c.id) }))
 			.filter((g) => g.cams.length)
+	);
+	// Cameras a ski area lists that sit off our roads (e.g. US-91 for Cherry Peak).
+	const offRoad = $derived(
+		RESORTS.map((r) => ({
+			r,
+			cams: cams.filter((x) => !x.corridorId && r.cameraIds.includes(x.id))
+		})).filter((g) => g.cams.length)
 	);
 	let viewer = $state<{ list: Camera[]; start: number } | null>(null);
 </script>
@@ -64,6 +72,19 @@
 		<section class="mt-8">
 			<h2 class="tight text-[20px] font-semibold">
 				{g.c.name} <span class="nums text-[13px] font-normal text-ink-3">{g.c.route}</span>
+			</h2>
+			<div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{#each g.cams as cam, i (cam.id)}<CameraTile
+						{cam}
+						onopen={() => (viewer = { list: g.cams, start: i })}
+					/>{/each}
+			</div>
+		</section>
+	{/each}
+	{#each offRoad as g (g.r.id)}
+		<section class="mt-8">
+			<h2 class="tight text-[20px] font-semibold">
+				Near {g.r.name} <span class="text-[13px] font-normal text-ink-3">ski area</span>
 			</h2>
 			<div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each g.cams as cam, i (cam.id)}<CameraTile

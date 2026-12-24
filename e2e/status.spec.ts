@@ -1,14 +1,20 @@
 import { expect, test } from '@playwright/test';
 
+// Returning-visitor state: skip the first-visit welcome tour.
+test.beforeEach(async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem('ovroads:onboarded:v1', '1'));
+});
+
 // Live-data smoke test. Asserts structure and truth rules, not specific statuses.
 test('status board renders every corridor from the live snapshot', async ({ page }, info) => {
 	const snap = await (await page.request.get('/api/snapshot')).json();
-	await page.goto('/');
+	await page.goto('/resorts');
 	// No location and no saved choice: brand reads UT Roads and the region switcher asks for a region.
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Choose region');
 	await page.getByRole('button', { name: /change region/ }).click();
 	await page.getByRole('menuitemradio', { name: /Ogden Valley/ }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Ogden Valley');
+	await page.goto('/roads'); // the road list lives under the map
 	const words: Record<string, string> = {
 		CLOSED: 'Closed',
 		RESTRICTED: 'Restricted',
@@ -40,10 +46,11 @@ test('status board renders every corridor from the live snapshot', async ({ page
 
 test("switching region shows that region's roads", async ({ page }) => {
 	const snap = await (await page.request.get('/api/snapshot')).json();
-	await page.goto('/');
+	await page.goto('/resorts');
 	await page.getByRole('button', { name: /change region/ }).click();
 	await page.getByRole('menuitemradio', { name: /Park City/ }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Park City');
+	await page.goto('/roads');
 	for (const id of ['parleys', 'i80-kimball', 'sr-224', 'deer-valley-dr', 'us-40-heber', 'sr-248']) {
 		if (!snap.corridors.some((c: { id: string }) => c.id === id)) continue;
 		await expect(page.locator(`a[href="/corridor/${id}"]`).first()).toBeAttached();
@@ -55,7 +62,7 @@ test('logo menu opens the UT Roads overview with every region', async ({ page },
 	await page.goto('/corridor/parleys');
 	await page.getByRole('button', { name: /change region/ }).click();
 	await page.getByRole('link', { name: /UT Roads overview/ }).click();
-	await expect(page).toHaveURL(/\/utah$/);
+	await expect(page).toHaveURL(/\/$/);
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('UT Roads');
 	for (const name of ['Ogden Valley', 'Salt Lake', 'Park City', 'Provo & Sundance', 'Logan'])
 		await expect(page.getByRole('button', { name: new RegExp(name) }).first()).toBeVisible();
@@ -63,7 +70,7 @@ test('logo menu opens the UT Roads overview with every region', async ({ page },
 		.getByRole('button', { name: /Park City/ })
 		.first()
 		.click();
-	await expect(page).toHaveURL(/\/$/);
+	await expect(page).toHaveURL(/\/resorts$/);
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Park City');
 	await page.screenshot({ path: `test-results/screens/utah-${info.project.name}.png`, fullPage: true });
 });
@@ -89,7 +96,7 @@ test('cameras page lists UDOT cameras by corridor', async ({ page }, info) => {
 });
 
 test('mountain page shows route hint, parking rules and notices', async ({ page }, info) => {
-	await page.goto('/mountain'); // redirects to the combined home page
+	await page.goto('/mountain'); // the Worker redirects to /resorts
 	await expect(page.getByRole('heading', { name: 'Heading to' })).toBeVisible();
 	await expect(page.getByRole('button', { name: /Snowbasin/ }).first()).toBeVisible();
 	await page.screenshot({ path: `test-results/screens/mountain-${info.project.name}.png`, fullPage: true });
