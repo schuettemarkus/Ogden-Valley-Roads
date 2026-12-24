@@ -20,7 +20,7 @@ export interface Region {
 	/** Utah Avalanche Center zone name (avalanche.org map layer). */
 	avalanche: string;
 	avalancheUrl: string;
-	/** SNOTEL stations for the new-snow tile and the "snowpack nearby" list. */
+	/** SNOTEL stations for the new-snow chip in the top bar. */
 	snotel: string[];
 	/** Backcountry access roads: label + corridor id. */
 	access: { area: string; id: string }[];

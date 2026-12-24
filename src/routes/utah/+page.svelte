@@ -119,7 +119,7 @@
 				Roads near me
 			</button>
 			<a
-				href="/map"
+				href="/roads"
 				class="flex h-11 items-center rounded-full bg-white/15 px-5 text-[15px] font-bold ring-1 ring-white/25"
 			>
 				Statewide map
@@ -136,9 +136,7 @@
 	<!-- Regions -->
 	<section class="mt-8" aria-labelledby="regions">
 		<h2 id="regions" class="tight text-[22px] font-bold">Regions</h2>
-		<p class="mt-1 text-[14px] text-ink-2">
-			Tap a region for its roads, ski areas, backcountry and snowpack.
-		</p>
+		<p class="mt-1 text-[14px] text-ink-2">Tap a region for its roads, ski areas and backcountry.</p>
 		<ul class="mt-3 grid gap-3 lg:grid-cols-2">
 			{#each cards as { r, roads, statuses, avy, snow, wx } (r.id)}
 				{@const here = region.detected === r.id}
@@ -273,15 +271,11 @@
 				</section>
 			{/if}
 
-			<!-- Avalanche and snowpack live on their own pages -->
-			<div class="grid grid-cols-2 gap-3">
+			<!-- Avalanche lives on its own page -->
+			<div class="grid gap-3">
 				<a href="/backcountry" class="card rounded-3xl p-5">
 					<p class="tight text-[17px] font-bold">Backcountry ›</p>
 					<p class="mt-1 text-[13px] text-ink-2">Avalanche danger for every Utah zone</p>
-				</a>
-				<a href="/snowpack" class="card rounded-3xl p-5">
-					<p class="tight text-[17px] font-bold">Snowpack ›</p>
-					<p class="mt-1 text-[13px] text-ink-2">SNOTEL depth vs. median and last year</p>
 				</a>
 			</div>
 		</div>

@@ -45,8 +45,8 @@
 				target="_blank"
 			>
 				NRCS SNOTEL
-			</a> — snow depth, new snow, snow water vs. the NRCS median, and this day last year at the station nearest
-			each ski area.
+			</a> — snow depth and new snow at the stations near each region's ski areas (the new-snow figure in
+			the top bar).
 		</li>
 		<li>
 			<a class="underline" href="https://utahavalanchecenter.org" rel="noopener" target="_blank">
