@@ -114,7 +114,9 @@
 		const t = e.touches[0];
 		if (e.touches.length !== 1) return (start = null);
 		const back = t.clientX <= EDGE && page.url.pathname !== '/resorts';
-		const top = scrollY <= 0 && page.url.pathname !== '/roads';
+		// Not on the map, where dragging pans.
+		const onMap = !!(e.target as Element | null)?.closest?.('.maplibregl-map');
+		const top = scrollY <= 0 && !onMap;
 		start = back || top ? { x: t.clientX, y: t.clientY, mode: null } : null;
 		if (start && back) start.mode = 'back';
 	}
@@ -305,28 +307,14 @@
 			</div>
 		</header>
 
-		<main
-			id="main"
-			class={page.url.pathname === '/roads'
-				? 'h-[calc(100dvh-56px-env(safe-area-inset-top))] lg:h-[calc(100dvh-56px)]'
-				: 'px-4 pt-4 pb-[calc(112px+env(safe-area-inset-bottom))] lg:px-8 lg:pb-12'}
-		>
+		<main id="main" class="px-4 pt-4 pb-[calc(112px+env(safe-area-inset-bottom))] lg:px-8 lg:pb-12">
 			{#if snapshot.data && page.url.pathname !== '/roads' && !QUIET.includes(page.url.pathname)}
 				<StormBanner snap={snapshot.data} region={region.current} />
 				<AlertBanner snap={snapshot.data} region={region.current} />
 			{/if}
 			{@render children()}
-			{#if page.url.pathname === '/roads'}
-				<!-- Over the map: a small pill above the tab bar. -->
-				<div
-					class="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+92px)] z-20 flex justify-center lg:bottom-5 lg:left-60"
-				>
-					{@render updated('glass pointer-events-auto rounded-full px-3 py-1.5 shadow-[var(--shadow-lg)]')}
-				</div>
-			{:else}
-				<!-- Every page ends with the data age (tap to refresh) and the site links. -->
-				<SiteFooter>{@render updated('rounded-full px-3 py-1.5 hover:bg-ink/5')}</SiteFooter>
-			{/if}
+			<!-- Every page ends with the data age (tap to refresh) and the site links. -->
+			<SiteFooter>{@render updated('rounded-full px-3 py-1.5 hover:bg-ink/5')}</SiteFooter>
 		</main>
 	</div>
 </div>
@@ -386,13 +374,13 @@
 		backdrop-filter: blur(20px) saturate(1.6);
 		-webkit-backdrop-filter: blur(20px) saturate(1.6);
 		box-shadow:
-			0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent),
+			0 0 0 1px color-mix(in srgb, var(--color-ink) 12%, transparent),
 			0 10px 30px -6px rgb(15 23 42 / 0.28),
 			0 2px 6px rgb(15 23 42 / 0.1);
 	}
 	.tab-on {
 		background: color-mix(in srgb, var(--brand) 14%, transparent);
 		/* Darkened toward ink so 11.5 px labels keep AA contrast on the tint. */
-		color: color-mix(in srgb, var(--brand) 78%, var(--ink));
+		color: color-mix(in srgb, var(--brand) 78%, var(--color-ink));
 	}
 </style>

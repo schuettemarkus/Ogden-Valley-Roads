@@ -18,18 +18,39 @@
 	let selected = $state<{ kind: string; id: string | number } | null>(null);
 	let locateError = $state<string | null>(null);
 	const LAYERS = [
-		{ key: 'events', label: 'Closures & events', ids: ['events-line', 'events-point', 'detours'] },
+		{
+			key: 'events',
+			label: 'Closures & events',
+			icon: 'M12 3 2.5 20h19L12 3ZM12 10v4.5M12 17.2v.3',
+			ids: ['events-line', 'events-point', 'detours']
+		},
 		{
 			key: 'corridors',
 			label: 'Road conditions',
+			icon: 'M8 3 5 21M16 3l3 18M12 4v2.5M12 10.5v3M12 17.5V20',
 			ids: (['CLOSED', 'RESTRICTED', 'DELAYS', 'CAUTION', 'OPEN', 'UNKNOWN'] as Status[]).map(
 				(s) => `corr-${s}`
 			)
 		},
-		{ key: 'cameras', label: 'Cameras', ids: ['cameras'] },
-		{ key: 'plows', label: 'Snow plows', ids: ['plows'] },
-		{ key: 'signs', label: 'Message signs', ids: ['signs'] },
-		{ key: 'stations', label: 'Weather stations', ids: ['stations', 'stations-label'] }
+		{
+			key: 'cameras',
+			label: 'Cameras',
+			icon: 'M3 7h3l2-3h8l2 3h3v12H3V7ZM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z',
+			ids: ['cameras']
+		},
+		{
+			key: 'plows',
+			label: 'Snow plows',
+			icon: 'M3 15h10V8h4l3 4v3h1M6 18.5a1.5 1.5 0 1 0 0-.01M16 18.5a1.5 1.5 0 1 0 0-.01M3 15l-1 4h3',
+			ids: ['plows']
+		},
+		{ key: 'signs', label: 'Message signs', icon: 'M4 5h16v9H4zM12 14v6M8 20h8', ids: ['signs'] },
+		{
+			key: 'stations',
+			label: 'Weather stations',
+			icon: 'M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0Z',
+			ids: ['stations', 'stations-label']
+		}
 	];
 	let visible = $state<Record<string, boolean>>({
 		events: true,
@@ -295,25 +316,43 @@
 		aria-label="Map of {region.current.name} roads"
 	></div>
 
-	<div class="absolute top-3 left-3 flex max-w-[calc(100%-70px)] flex-wrap gap-2">
+	<!-- Layer toggles: one compact row of icons, so the map stays the main thing. -->
+	<div
+		class="glass absolute top-3 left-3 flex gap-0.5 rounded-full p-1 shadow-[var(--shadow)]"
+		role="group"
+		aria-label="Map layers"
+	>
 		{#each LAYERS as l (l.key)}
 			<button
-				class="h-10 rounded-full border px-3.5 text-[13px] font-semibold shadow-[var(--shadow)] {visible[
-					l.key
-				]
-					? 'border-ink bg-ink text-bg'
-					: 'chip border-transparent text-ink-2'}"
+				class="flex size-9 items-center justify-center rounded-full transition-colors {visible[l.key]
+					? 'bg-[color-mix(in_srgb,var(--brand)_16%,transparent)] text-[var(--brand)]'
+					: 'text-ink-3 hover:text-ink'}"
 				aria-pressed={visible[l.key]}
+				aria-label={l.label}
+				title={l.label}
 				onclick={() => (visible[l.key] = !visible[l.key])}
 			>
-				{l.label}
+				<svg
+					viewBox="0 0 24 24"
+					class="size-[19px]"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<path d={l.icon} />
+				</svg>
 			</button>
 		{/each}
 	</div>
 
 	<button
-		class="absolute right-3 bottom-[max(1.5rem,env(safe-area-inset-bottom))] flex h-12 items-center gap-2 glass rounded-full px-4 text-[15px] font-semibold shadow-[var(--shadow-lg)]"
+		class="glass absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full shadow-[var(--shadow-lg)]"
 		onclick={locate}
+		aria-label="Locate me"
+		title="Locate me"
 	>
 		<svg
 			viewBox="0 0 24 24"
@@ -326,17 +365,16 @@
 		>
 			<path d="M12 2v3M12 19v3M2 12h3M19 12h3M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z" />
 		</svg>
-		Locate me
 	</button>
 	{#if locateError}<p
-			class="absolute right-3 bottom-20 rounded-xl bg-surface px-3 py-2 text-[13px] shadow"
+			class="absolute right-3 bottom-16 rounded-xl bg-surface px-3 py-2 text-[13px] shadow"
 			role="alert"
 		>
 			{locateError}
 		</p>{/if}
 
 	<details
-		class="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-3 glass rounded-2xl px-4 py-2 text-[13px] shadow-[var(--shadow-lg)]"
+		class="glass absolute bottom-3 left-3 rounded-2xl px-3 py-1.5 text-[13px] shadow-[var(--shadow-lg)]"
 	>
 		<summary class="cursor-pointer py-1 font-semibold">Legend</summary>
 		<ul class="mt-2 space-y-1.5 pb-1">

@@ -9,6 +9,7 @@ import * as N from './normalize';
 import { alertsForZones, normalizeForecast, resolvePoint, snowfall7d } from './nws';
 import { parseParking } from './parking';
 import { normalizeSnotel, snotelUrls } from './snotel';
+import { normalizeSeason, SEASON_KEY, seasonUrls } from './season';
 import { NAC_MAP_LAYER, normalizeAvalanche } from './avalanche';
 import { normalizeOutlook, outlookUrl } from './outlook';
 import { SKI_UTAH, SKI_UTAH_MAIN, parseSkiUtahDetail, parseSkiUtahMain, skiUtahDetailUrl } from './skiutah';
@@ -100,6 +101,8 @@ function isDue(h: SourceHealth | undefined, every: number, now: number): boolean
 
 export interface PollEnv {
 	UDOT_API_KEY: string;
+	/** For data kept outside the snapshot (season snow depth). Optional in tests. */
+	SNAPSHOT?: KVNamespace;
 }
 
 export type HttpGet = (url: string, init?: { text?: boolean }) => Promise<unknown>;
@@ -219,6 +222,19 @@ export async function poll(
 					text: true
 				})) as string;
 				return (parts.parking = parseParking(html, now)).length;
+			})
+		);
+	}
+
+	// Season snow depth per ski area (this season + last), every 6 h, into its own KV key.
+	if (env.SNAPSHOT && isDue(sources['nrcs-season'], 360 * MIN, now)) {
+		tasks.push(
+			record('nrcs-season', async () => {
+				const u = seasonUrls(now);
+				const [a, b] = await Promise.all([get(u.now), get(u.last).catch(() => [])]);
+				const data = normalizeSeason(a, b, now);
+				await env.SNAPSHOT!.put(SEASON_KEY, JSON.stringify(data));
+				return Object.keys(data.stations).length;
 			})
 		);
 	}

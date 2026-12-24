@@ -6,6 +6,7 @@ import type { Snapshot } from '../../src/lib/shared/types';
 import { makeGet, poll, SNAPSHOT_KEY, UDOT_BUDGET_PER_RUN } from './poll';
 import { handleEta, handleRoute } from './route';
 import { changes } from './notify';
+import { SEASON_KEY } from './season';
 import { handleApp } from './app-api';
 import type { Store } from './store';
 
@@ -141,6 +142,12 @@ export default {
 		if (url.pathname === '/api/health') return handleHealth(env);
 		if (url.pathname === '/api/route') return handleRoute(req, ctx);
 		if (url.pathname === '/api/eta') return handleEta(req, ctx);
+		if (url.pathname === '/api/season') {
+			const text = await env.SNAPSHOT.get(SEASON_KEY);
+			return text
+				? json(text, { headers: { 'Cache-Control': 'public, max-age=1800' } })
+				: json({ error: 'not ready yet' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+		}
 		if (
 			url.pathname.startsWith('/api/push/') ||
 			url.pathname.startsWith('/api/signup') ||

@@ -93,6 +93,6 @@
 		}
 	}
 	a.nav-chip:hover {
-		background: color-mix(in srgb, var(--ink) 5%, transparent);
+		background: color-mix(in srgb, var(--color-ink) 5%, transparent);
 	}
 </style>

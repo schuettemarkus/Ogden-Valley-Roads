@@ -18,6 +18,7 @@
 		windSentence
 	} from '#lib/backcountry.ts';
 	import StatusInfo from '#lib/components/StatusInfo.svelte';
+	import AvalancheRose from '#lib/components/AvalancheRose.svelte';
 
 	const snap = $derived(snapshot.data);
 	const now = $derived(clockStore.now);
@@ -232,6 +233,10 @@
 				<span class="block text-[12px] text-white/55">National Weather Service</span>
 			</p>
 		{/each}
+
+		{#if zone?.rose && Object.keys(zone.rose).length}
+			<div class="mt-5"><AvalancheRose rose={zone.rose} label="{zone.name} mountains" /></div>
+		{/if}
 
 		{#if zone?.travelAdvice}
 			<p class="mt-4 text-[16px] leading-[23px] text-white/90">{zone.travelAdvice}</p>

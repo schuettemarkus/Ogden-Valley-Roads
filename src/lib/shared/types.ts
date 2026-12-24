@@ -24,7 +24,8 @@ export type SourceName =
 	| 'nac-avalanche'
 	| 'nws-snowfall'
 	| 'open-meteo'
-	| 'ski-utah';
+	| 'ski-utah'
+	| 'nrcs-season';
 
 export const SOURCE_LABELS: Record<SourceName, string> = {
 	'udot-events': 'UDOT Traffic — events',
@@ -41,6 +42,7 @@ export const SOURCE_LABELS: Record<SourceName, string> = {
 	'nws-forecast': 'National Weather Service — forecast',
 	'nws-alerts': 'National Weather Service — alerts',
 	'nrcs-snotel': 'NRCS SNOTEL — snow stations',
+	'nrcs-season': 'NRCS SNOTEL — season snow depth (this and last season)',
 	'nac-avalanche': 'Utah Avalanche Center via avalanche.org',
 	'nws-snowfall': 'National Weather Service — snowfall forecast',
 	'open-meteo': 'Open-Meteo — 16-day model outlook',
@@ -326,6 +328,11 @@ export interface AvalancheZone {
 	validUntil: number | null;
 	link: string;
 	warning: string | null;
+	/**
+	 * Danger by aspect and elevation ("N-upper" … "NW-lower" → 1–5), when the forecast
+	 * publishes it. avalanche.org's map layer doesn't; UAC's own API (token pending) does.
+	 */
+	rose?: Record<string, number> | null;
 }
 
 export interface CorridorStatus {
