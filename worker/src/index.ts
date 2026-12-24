@@ -2,11 +2,12 @@
 // SvelteKit app) are served by the ASSETS binding for every other path.
 
 import { checkIntegrity } from '../../src/lib/shared/integrity';
-import type { Snapshot } from '../../src/lib/shared/types';
+import type { Snapshot, SourceName } from '../../src/lib/shared/types';
 import { makeGet, poll, SNAPSHOT_KEY, UDOT_BUDGET_PER_RUN } from './poll';
 import { handleEta, handleRoute } from './route';
 import { changes } from './notify';
 import { SEASON_KEY } from './season';
+import { SOURCE_EVERY_MIN, sourceState } from '../../src/lib/shared/sources';
 import { handleApp } from './app-api';
 import type { Store } from './store';
 
@@ -80,7 +81,12 @@ async function handleHealth(env: Env): Promise<Response> {
 	const sources = Object.fromEntries(
 		Object.entries(s.snap.sources).map(([k, h]) => [
 			k,
-			{ ...h, ageSeconds: h?.fetchedAt ? Math.round((now - h.fetchedAt) / 1000) : null }
+			{
+				...h,
+				ageSeconds: h?.fetchedAt ? Math.round((now - h.fetchedAt) / 1000) : null,
+				everyMinutes: SOURCE_EVERY_MIN[k as SourceName] ?? null,
+				state: sourceState(h, SOURCE_EVERY_MIN[k as SourceName] ?? 30, now)
+			}
 		])
 	);
 	const core = ['udot-events', 'udot-roadconditions'] as const;
@@ -132,6 +138,15 @@ export async function runPoll(env: Env, now = Date.now()): Promise<Snapshot> {
 	} catch (e) {
 		console.log('notify failed', e instanceof Error ? e.message : e);
 	}
+	// Uptime history for /status: the sources this run tried, and whether each worked.
+	try {
+		const tried = Object.entries(snapshot.sources)
+			.filter(([, h]) => h?.attemptedAt === now)
+			.map(([k, h]): [string, boolean] => [k, !!h?.ok]);
+		await store(env).recordHealth(tried, now);
+	} catch (e) {
+		console.log('health record failed', e instanceof Error ? e.message : e);
+	}
 	return snapshot;
 }
 
@@ -151,7 +166,10 @@ export default {
 		if (
 			url.pathname.startsWith('/api/push/') ||
 			url.pathname.startsWith('/api/signup') ||
-			url.pathname.startsWith('/api/admin/')
+			url.pathname.startsWith('/api/admin/') ||
+			url.pathname === '/api/hit' ||
+			url.pathname === '/api/stats' ||
+			url.pathname === '/api/uptime'
 		)
 			return handleApp(req, env, ctx);
 		if (url.pathname.startsWith('/api/')) return json({ error: 'not found' }, { status: 404 });

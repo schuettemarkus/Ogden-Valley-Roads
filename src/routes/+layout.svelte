@@ -2,7 +2,7 @@
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import { clockStore } from '#lib/app/now.svelte.ts';
@@ -56,6 +56,30 @@
 		if (onboarding.done || onboarding.open || path === '/' || QUIET.includes(path)) return;
 		const t = setTimeout(() => onboarding.show(), 700);
 		return () => clearTimeout(t);
+	});
+	// Cookie-less page count for the public /analytics page: path only, plus the
+	// referring site on the first page of a visit. Skipped with Global Privacy Control
+	// or Do Not Track (the Worker drops those too).
+	let firstHit = true;
+	afterNavigate(({ to }) => {
+		if (!to) return;
+		const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+		if (nav.globalPrivacyControl || nav.doNotTrack === '1') return;
+		let ref: string | null = null;
+		if (firstHit && document.referrer) {
+			try {
+				ref = new URL(document.referrer).hostname;
+			} catch {
+				/* ignore */
+			}
+		}
+		firstHit = false;
+		fetch('/api/hit', {
+			method: 'POST',
+			keepalive: true,
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ path: to.url.pathname, ref, app: install.standalone })
+		}).catch(() => {});
 	});
 	// Keep push notifications pointed at your current region.
 	$effect(() => {

@@ -23,8 +23,8 @@
 	<h1 class="tight pt-2 text-[34px] leading-[38px] font-bold">Privacy</h1>
 	<p class="text-ink-2">Last updated December 24, 2026</p>
 	<p class="card rounded-3xl p-5 font-semibold">
-		UT Roads has no accounts, no ads, no analytics and no tracking cookies. It works without giving us
-		anything.
+		UT Roads has no accounts, no ads, no cookies and no third-party analytics or trackers. It works without
+		giving us anything.
 	</p>
 
 	<h2>Your location</h2>
@@ -34,6 +34,16 @@
 		grid. Our server asks the Valhalla routing service (OpenStreetMap data, run by FOSSGIS) for the drive time
 		and keeps the result — not who asked — for up to 6 hours. We don't store your location or link it to you.
 		Your region is worked out on your device.
+	</p>
+
+	<h2>Page counts</h2>
+	<p>
+		To publish our <a href="/analytics">open analytics</a>, each page you open sends the page's path, whether the
+		app was opened from your home screen, and, on the first page, the name of the site that linked you here.
+		To count visitors once a day, our server makes a one-way hash of your IP address and browser with a random
+		salt that is replaced every day; the IP isn't stored, and that day's hashes and salt are deleted the next
+		day, so visits can't be linked across days or to you. Only daily totals are kept. If your browser sends
+		Global Privacy Control or Do Not Track, nothing is counted.
 	</p>
 
 	<h2>Saved on your device</h2>

@@ -198,8 +198,8 @@ const pages: Page[] = [
 		path: '/privacy',
 		title: `Privacy — ${NAME}`,
 		description:
-			'What UT Roads collects (very little), why, and how to delete it. No accounts, ads, analytics or tracking.',
-		body: `<h1>Privacy</h1><p>No accounts, no ads, no analytics, no tracking cookies. Location is rounded to about 100 m and used only for drive times.</p>`,
+			'What UT Roads collects (very little), why, and how to delete it. No accounts, ads, cookies or third-party trackers.',
+		body: `<h1>Privacy</h1><p>No accounts, no ads, no cookies, no third-party trackers. Cookie-less daily page counts are published on /analytics. Location is rounded to about 100 m and used only for drive times.</p>`,
 		jsonld: [
 			crumbs([
 				[NAME, '/'],
@@ -217,6 +217,32 @@ const pages: Page[] = [
 			crumbs([
 				[NAME, '/'],
 				['Terms', '/terms']
+			])
+		]
+	},
+	{
+		path: '/analytics',
+		title: `Analytics — ${NAME}`,
+		description:
+			'UT Roads public analytics: daily visitors, page views, app waitlist sign-ups and notification subscribers, counted without cookies.',
+		body: `<h1>Analytics</h1><p>Open, cookie-less numbers for UT Roads: visitors, page views, waitlist sign-ups and notification subscribers. JSON at /api/stats.</p>`,
+		jsonld: [
+			crumbs([
+				[NAME, '/'],
+				['Analytics', '/analytics']
+			])
+		]
+	},
+	{
+		path: '/status',
+		title: `Status — ${NAME}`,
+		description:
+			'Live status of UT Roads: API endpoints, the 2-minute data poller and every data source (UDOT, NWS, NRCS SNOTEL, Utah Avalanche Center, Ski Utah) with 30-day uptime.',
+		body: `<h1>Status</h1><p>Live status of every UT Roads endpoint and data source, with 30-day uptime. JSON at /api/health and /api/uptime.</p>`,
+		jsonld: [
+			crumbs([
+				[NAME, '/'],
+				['Status', '/status']
 			])
 		]
 	},
@@ -341,6 +367,8 @@ ${NAME} is an independent web app (not affiliated with UDOT). The server checks 
   - \`corridors[]\`: \`id\`, \`name\`, \`status\` (CLOSED | RESTRICTED | DELAYS | CAUTION | OPEN | UNKNOWN), \`reason\`, \`sources\` (each with source, id and timestamp), \`lastUpdated\`, \`delayNote\`.
   - \`events\`, \`roadConditions\`, \`cameras\`, \`signs\`, \`stations\` (UDOT); \`weather\` (NWS forecast, alerts, 7-day snowfall by point); \`snow\` (NRCS SNOTEL); \`avalanche\` (Utah Avalanche Center danger by zone); \`parking\`, \`notices\` (UDOT Ogden Valley); \`resortReports\` (Ski Utah: open status, hours, lifts, runs, base, 24/48 h snow per resort); \`outlook\` (Open-Meteo 16-day model snowfall and highs per ski area — low confidence beyond day 7).
 - [Health JSON](${SITE}/api/health): source freshness and data-integrity checks.
+- [Uptime JSON](${SITE}/api/uptime): per-hour fetch success for every source, last 30 days. Human view: ${SITE}/status
+- [Stats JSON](${SITE}/api/stats): public, cookie-less daily visitors, page views, sign-ups. Human view: ${SITE}/analytics
 - Please cite the original sources (UDOT Traffic, NWS, Utah Avalanche Center, NRCS) and the snapshot time; tell users to check udottraffic.utah.gov and obey posted signs.
 
 ## Regions and roads

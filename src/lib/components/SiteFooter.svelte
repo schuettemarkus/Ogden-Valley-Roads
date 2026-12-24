@@ -14,6 +14,8 @@
 		['About & sources', '/about'],
 		['Privacy', '/privacy'],
 		['Terms', '/terms'],
+		['Analytics', '/analytics'],
+		['Status', '/status'],
 		['Get the app', '/#app']
 	];
 </script>
