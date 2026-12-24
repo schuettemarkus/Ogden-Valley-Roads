@@ -262,6 +262,10 @@
 			fadeDuration: reduce ? 0 : 300
 		});
 		map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+		// The compact attribution opens itself on load; keep it as the small ⓘ until tapped.
+		map.once('load', () =>
+			el.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')
+		);
 		framed = region.current.id; // the initial view already uses this region's bounds
 		map.on('load', () => install(map!));
 		const clickable = [
@@ -349,14 +353,14 @@
 	</div>
 
 	<button
-		class="glass absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full shadow-[var(--shadow-lg)]"
+		class="glass absolute top-[88px] right-[10px] flex size-[30px] items-center justify-center rounded-md shadow-[var(--shadow)]"
 		onclick={locate}
 		aria-label="Locate me"
 		title="Locate me"
 	>
 		<svg
 			viewBox="0 0 24 24"
-			class="size-5"
+			class="size-[18px]"
 			fill="none"
 			stroke="currentColor"
 			stroke-width="2"
@@ -367,7 +371,7 @@
 		</svg>
 	</button>
 	{#if locateError}<p
-			class="absolute right-3 bottom-16 rounded-xl bg-surface px-3 py-2 text-[13px] shadow"
+			class="absolute top-[126px] right-3 rounded-xl bg-surface px-3 py-2 text-[13px] shadow"
 			role="alert"
 		>
 			{locateError}
