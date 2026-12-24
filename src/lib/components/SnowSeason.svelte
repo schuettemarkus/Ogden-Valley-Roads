@@ -29,6 +29,24 @@
 			.catch(() => (failed = true));
 	});
 
+	// Sortable columns: tap a header to sort by it (most first), tap again to flip.
+	type SortKey = 'seasonIn' | 'baseIn' | 'depth' | 'diff';
+	let sortBy = $state<SortKey>('seasonIn');
+	let desc = $state(true);
+	function sortOn(k: SortKey) {
+		if (sortBy === k) desc = !desc;
+		else {
+			sortBy = k;
+			desc = true;
+		}
+	}
+	const COLS: { k: SortKey; label: string; cls: string }[] = [
+		{ k: 'seasonIn', label: 'Season', cls: 'px-1.5' },
+		{ k: 'baseIn', label: 'Base', cls: 'px-1.5 max-sm:hidden' },
+		{ k: 'depth', label: 'Depth', cls: 'px-1.5' },
+		{ k: 'diff', label: 'vs last season', cls: 'pr-4 pl-1.5' }
+	];
+
 	const at = (xs: [number, number][], day: number) => xs.find(([d]) => d === day)?.[1] ?? null;
 	const rows = $derived(
 		RESORTS.map((r) => {
@@ -45,12 +63,14 @@
 				depth,
 				diff: depth !== null && lastYear !== null ? depth - lastYear : null
 			};
-		}).sort(
-			(a, b) =>
-				(b.seasonIn ?? -1) - (a.seasonIn ?? -1) ||
-				(b.depth ?? -1) - (a.depth ?? -1) ||
-				a.r.name.localeCompare(b.r.name)
-		)
+		}).sort((a, b) => {
+			// Blank cells always sink to the bottom, whichever way the column is sorted.
+			const av = a[sortBy];
+			const bv = b[sortBy];
+			if (av === null || bv === null)
+				return av === bv ? a.r.name.localeCompare(b.r.name) : av === null ? 1 : -1;
+			return (desc ? bv - av : av - bv) || a.r.name.localeCompare(b.r.name);
+		})
 	);
 	const signed = (n: number) => (n > 0 ? `+${n}″` : n < 0 ? `−${Math.abs(n)}″` : '±0″');
 
@@ -109,25 +129,43 @@
 </script>
 
 <section class="mt-8" aria-labelledby="snow-title">
-	<div class="flex items-baseline justify-between gap-3">
-		<h2 id="snow-title" class="tight text-[22px] font-bold">Snow this season</h2>
-		<p class="text-[12px] text-ink-3">Most season snowfall first</p>
-	</div>
+	<h2 id="snow-title" class="tight text-[22px] font-bold">Snow this season</h2>
 
 	<div class="card mt-3 overflow-hidden rounded-3xl">
 		<table class="w-full text-[14px]">
 			<caption class="sr-only">
-				Utah ski areas ranked by season snowfall, with snow depth vs. the same day last season
+				Utah ski areas with season snowfall, base, snow depth and depth vs. the same day last season. Column
+				headers sort the table.
 			</caption>
 			<thead class="text-left text-[11px] tracking-wide text-ink-3 uppercase">
 				<tr class="border-b border-line">
 					<th class="py-2.5 pr-1 pl-4 font-semibold">Resort</th>
-					<th class="px-1.5 py-2.5 text-right font-semibold">Season</th>
-					<th class="px-1.5 py-2.5 text-right font-semibold max-sm:hidden">Base</th>
-					<th class="px-1.5 py-2.5 text-right font-semibold">Depth</th>
-					<th class="py-2.5 pr-4 pl-1.5 text-right leading-[13px] font-semibold">
-						vs last season
-					</th>
+					{#each COLS as c (c.k)}
+						<th
+							class="{c.cls} py-1 text-right font-semibold"
+							aria-sort={sortBy === c.k ? (desc ? 'descending' : 'ascending') : 'none'}
+						>
+							<button
+								class="-mr-1 ml-auto flex min-h-9 items-center justify-end gap-0.5 rounded-md px-1 text-right leading-[13px] uppercase hover:text-ink {sortBy ===
+								c.k
+									? 'text-ink'
+									: ''}"
+								onclick={() => sortOn(c.k)}
+							>
+								{c.label}
+								<svg
+									viewBox="0 0 12 12"
+									class="size-2.5 shrink-0 transition-transform {sortBy === c.k
+										? ''
+										: 'opacity-0'} {sortBy === c.k && !desc ? 'rotate-180' : ''}"
+									fill="currentColor"
+									aria-hidden="true"
+								>
+									<path d="M2 4h8L6 9Z" />
+								</svg>
+							</button>
+						</th>
+					{/each}
 				</tr>
 			</thead>
 			<tbody class="divide-y divide-line">
