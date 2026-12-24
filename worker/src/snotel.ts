@@ -2,7 +2,7 @@
 import { SNOTEL_STATIONS } from '../../src/lib/corridors';
 import type { SnowStation } from '../../src/lib/shared/types';
 
-export const AWDB = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data';
+const AWDB = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data';
 type Raw = Record<string, any>;
 
 /** AWDB reports station-local standard time ("2026-12-07 10:00"); Utah stations use MST (UTC−7). */
@@ -79,7 +79,7 @@ export function normalizeSnotel(daily: unknown, hourly: unknown, now: number): S
 					sweLast && swePrev && sweLast.t - swePrev.t <= 26 * 3_600_000
 						? Math.round((sweLast.v - swePrev.v) * 10) / 10
 						: null
-			},
+			}
 		};
 	});
 }

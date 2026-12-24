@@ -10,7 +10,7 @@ import type { ResortId } from '../../src/lib/shared/routes';
 import { USER_AGENT } from './poll';
 import { decodeShape, matchApproach } from './shape';
 
-export interface RouteResult {
+interface RouteResult {
 	resort: ResortId;
 	from: { lat: number; lon: number };
 	approaches: Record<string, { minutes: number; miles: number } | null>;
@@ -126,7 +126,7 @@ export async function handleRoute(req: Request, ctx: ExecutionContext): Promise<
 	return resp;
 }
 
-export interface EtaResult {
+interface EtaResult {
 	from: { lat: number; lon: number };
 	/** Typical no-traffic minutes / miles to each resort (direct route), null if unroutable. */
 	resorts: Record<string, { minutes: number; miles: number } | null>;

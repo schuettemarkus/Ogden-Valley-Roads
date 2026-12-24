@@ -5,12 +5,28 @@ import { checkIntegrity } from '../../src/lib/shared/integrity';
 import type { Snapshot } from '../../src/lib/shared/types';
 import { makeGet, poll, SNAPSHOT_KEY, UDOT_BUDGET_PER_RUN } from './poll';
 import { handleEta, handleRoute } from './route';
+import { changes } from './notify';
+import { handleApp } from './app-api';
+import type { Store } from './store';
+
+export { Store } from './store';
 
 export interface Env {
 	SNAPSHOT: KVNamespace;
 	ASSETS: Fetcher;
+	STORE: DurableObjectNamespace<Store>;
 	UDOT_API_KEY: string;
+	/** Web Push (VAPID). Public key is a plain var; the private JWK is a secret. */
+	VAPID_PUBLIC_KEY?: string;
+	VAPID_PRIVATE_JWK?: string;
+	/** Optional: forward app-waitlist sign-ups by email (Resend). Both are secrets. */
+	RESEND_API_KEY?: string;
+	NOTIFY_EMAIL?: string;
+	/** Optional: bearer token for GET /api/admin/signups (CSV export). Secret. */
+	ADMIN_TOKEN?: string;
 }
+
+export const store = (env: Env) => env.STORE.get(env.STORE.idFromName('ut-roads'));
 
 const STALE_MS = 15 * 60_000;
 
@@ -20,10 +36,17 @@ async function readSnapshot(env: Env): Promise<{ text: string; snap: Snapshot } 
 	return { text, snap: JSON.parse(text) as Snapshot };
 }
 
-function json(body: unknown, init: ResponseInit = {}): Response {
+/** Headers on every API response. */
+export const API_HEADERS = {
+	'X-Content-Type-Options': 'nosniff',
+	'Referrer-Policy': 'strict-origin-when-cross-origin',
+	'Cross-Origin-Resource-Policy': 'same-site'
+};
+
+export function json(body: unknown, init: ResponseInit = {}): Response {
 	return new Response(typeof body === 'string' ? body : JSON.stringify(body), {
 		...init,
-		headers: { 'Content-Type': 'application/json; charset=utf-8', ...(init.headers ?? {}) }
+		headers: { 'Content-Type': 'application/json; charset=utf-8', ...API_HEADERS, ...(init.headers ?? {}) }
 	});
 }
 
@@ -94,6 +117,20 @@ export async function runPoll(env: Env, now = Date.now()): Promise<Snapshot> {
 	const { snapshot, udotCalls } = await poll(env, prev, now, makeGet());
 	snapshot.run = { udotCalls, durationMs: Date.now() - start };
 	await env.SNAPSHOT.put(SNAPSHOT_KEY, JSON.stringify(snapshot));
+	// Push what changed (and anything still pending from a big batch). Never fails the poll.
+	try {
+		const vapid =
+			env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_JWK
+				? {
+						publicKey: env.VAPID_PUBLIC_KEY,
+						privateJwk: env.VAPID_PRIVATE_JWK,
+						subject: 'https://ovroads.schuette-markus.workers.dev/about'
+					}
+				: null;
+		await store(env).notify(changes(prev, snapshot, now), vapid, now);
+	} catch (e) {
+		console.log('notify failed', e instanceof Error ? e.message : e);
+	}
 	return snapshot;
 }
 
@@ -104,9 +141,16 @@ export default {
 		if (url.pathname === '/api/health') return handleHealth(env);
 		if (url.pathname === '/api/route') return handleRoute(req, ctx);
 		if (url.pathname === '/api/eta') return handleEta(req, ctx);
+		if (
+			url.pathname.startsWith('/api/push/') ||
+			url.pathname.startsWith('/api/signup') ||
+			url.pathname.startsWith('/api/admin/')
+		)
+			return handleApp(req, env, ctx);
 		if (url.pathname.startsWith('/api/')) return json({ error: 'not found' }, { status: 404 });
-		// The map page was renamed Roads (2026-12-24).
-		if (url.pathname === '/map') return Response.redirect(new URL('/roads', url).toString(), 301);
+		// Renamed pages (2026-12-24): keep old links and home-screen bookmarks working.
+		const moved: Record<string, string> = { '/map': '/roads', '/utah': '/', '/mountain': '/resorts' };
+		if (moved[url.pathname]) return Response.redirect(new URL(moved[url.pathname], url).toString(), 301);
 		return env.ASSETS.fetch(req);
 	},
 	async scheduled(controller, env, ctx): Promise<void> {

@@ -106,7 +106,7 @@ export interface RoadEvent {
 	trafficRestrictions: string[];
 }
 
-export interface CameraView {
+interface CameraView {
 	id: number;
 	url: string;
 	status: string;
@@ -246,7 +246,7 @@ export interface NwsPoint {
 	} | null;
 }
 
-export interface ParkingLot {
+interface ParkingLot {
 	name: string;
 	status: string;
 }

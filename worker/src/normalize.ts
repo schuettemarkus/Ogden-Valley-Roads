@@ -22,7 +22,7 @@ const RESORT_CAMERA_IDS = new Set(RESORTS.flatMap((r) => r.cameraIds));
 type Raw = Record<string, any>;
 
 /** UDOT timestamps are epoch seconds. Reject missing, zero and far-future values. */
-export function udotTime(v: unknown, now: number): number | null {
+function udotTime(v: unknown, now: number): number | null {
 	if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) return null;
 	const ms = v * 1000;
 	if (ms > now + 5 * 60 * 1000) return null; // implausible: in the future
@@ -94,7 +94,11 @@ export function normalizeEvents(raw: unknown, now: number): RoadEvent[] {
 }
 
 /** "SR-158 (SR-39 Pineview Dam to Powder Mountain) (SB)" → without the direction. */
-export const segmentBase = (name: string) => name.replace(/\s*\((?:NB|SB|EB|WB)\)\s*$/i, '').replace(/\s+/g, ' ').trim();
+export const segmentBase = (name: string) =>
+	name
+		.replace(/\s*\((?:NB|SB|EB|WB)\)\s*$/i, '')
+		.replace(/\s+/g, ' ')
+		.trim();
 
 export function normalizeRoadConditions(raw: unknown, now: number): RoadCondition[] {
 	const out: RoadCondition[] = [];
@@ -342,7 +346,7 @@ function wpTime(gmt: unknown): number | null {
  * sentence, so that decides; later sentences ("...was closed last week")
  * must not flip it.
  */
-export function classifyNotice(text: string): Notice['kind'] {
+function classifyNotice(text: string): Notice['kind'] {
 	const first = (/^[\s\S]+?[.!?](\s|$)/.exec(text.trim())?.[0] ?? text).toLowerCase();
 	if (/\bre-?open(?:s|ed|ing)?\b/.test(first)) return 'reopening';
 	if (/\bclos(?:ed|ure|ing)\b/.test(first)) return 'closure';

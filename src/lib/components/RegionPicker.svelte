@@ -8,12 +8,12 @@
 	import { location } from '#lib/app/location.svelte.ts';
 
 	let { heading = false, size = 20 }: { heading?: boolean; size?: number } = $props();
-	const onOverview = $derived(page.url.pathname === '/utah');
+	const onOverview = $derived(page.url.pathname === '/');
 	/** Picking a region from the overview opens that region's home. */
 	function pick(id: Parameters<typeof region.choose>[0]) {
 		region.choose(id);
 		open = false;
-		if (onOverview) goto('/');
+		if (onOverview) goto('/resorts');
 	}
 	let open = $state(false);
 	let root: HTMLDivElement;
@@ -106,7 +106,7 @@
 			{/each}
 			<div class="my-1 h-px bg-[var(--border)]"></div>
 			<a
-				href="/utah"
+				href="/"
 				class="flex h-12 items-center rounded-2xl px-3 text-[15px] font-semibold hover:bg-surface-2"
 				style="color:var(--brand)"
 				onclick={() => (open = false)}

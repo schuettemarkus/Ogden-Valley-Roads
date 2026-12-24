@@ -2,12 +2,12 @@ import type { Snapshot } from './types';
 
 export type Freshness = 'fresh' | 'delayed' | 'failing' | 'unavailable';
 
-export const FRESH_MS = 5 * 60_000;
-export const FAILING_MS = 15 * 60_000;
-export const UNAVAILABLE_MS = 30 * 60_000;
+const FRESH_MS = 5 * 60_000;
+const FAILING_MS = 15 * 60_000;
+const UNAVAILABLE_MS = 30 * 60_000;
 
 /** When the core UDOT feeds (events + road conditions) were last fetched OK. */
-export function coreFetchedAt(s: Snapshot): number | null {
+function coreFetchedAt(s: Snapshot): number | null {
 	const a = s.sources['udot-events']?.fetchedAt ?? null;
 	const b = s.sources['udot-roadconditions']?.fetchedAt ?? null;
 	if (a === null || b === null) return null;

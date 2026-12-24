@@ -10,5 +10,11 @@
 		"skipLibCheck": true,
 		"isolatedModules": true
 	},
-	"include": ["src", "../src/lib/shared", "../src/lib/corridors.ts", "../src/lib/resorts.ts"]
+	"include": [
+		"src",
+		"../src/lib/shared",
+		"../src/lib/corridors.ts",
+		"../src/lib/resorts.ts",
+		"../src/lib/regions.ts"
+	]
 }

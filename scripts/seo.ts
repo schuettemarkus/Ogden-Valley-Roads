@@ -6,6 +6,7 @@
 // Pages carry static facts only (road names, extents, regions, sources) —
 // never a road status, which is live and would go stale in a cached page.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname } from 'node:path';
 import { ALL_CORRIDORS, CORRIDOR_BY_ID } from '../src/lib/corridors';
 import { REGIONS } from '../src/lib/regions';
@@ -45,7 +46,7 @@ const regionList = REGIONS.map(
 			.join(', ')}.</p></section>`
 ).join('');
 
-const SOURCES = `<h2>Data sources</h2><ul><li>UDOT Traffic (events, road conditions, cameras, signs, weather stations, plows)</li><li>UDOT Ogden Valley closure notices and resort parking</li><li>National Weather Service forecasts, alerts and snowfall</li><li>Utah Avalanche Center danger ratings (avalanche.org)</li><li>NRCS SNOTEL snow depth, median and last year</li><li>Ski Utah snow report (resort status, lifts, runs, base)</li><li>Open-Meteo 15-day model outlook (days 8–15, low confidence)</li></ul><p>Not affiliated with or endorsed by UDOT. Always obey posted signs. Machine-readable live data: <a href="/api/snapshot">/api/snapshot</a> (JSON), described in <a href="/llms.txt">/llms.txt</a>.</p>`;
+const SOURCES = `<h2>Data sources</h2><ul><li>UDOT Traffic (events, road conditions, cameras, signs, weather stations, plows)</li><li>UDOT Ogden Valley closure notices and resort parking</li><li>National Weather Service forecasts, alerts and snowfall</li><li>Utah Avalanche Center danger ratings (avalanche.org)</li><li>NRCS SNOTEL snow depth and overnight readings</li><li>Ski Utah snow report (resort status, lifts, runs, base)</li><li>Open-Meteo 15-day model outlook (days 8–15, low confidence)</li></ul><p>Not affiliated with or endorsed by UDOT. Always obey posted signs. Machine-readable live data: <a href="/api/snapshot">/api/snapshot</a> (JSON), described in <a href="/llms.txt">/llms.txt</a>.</p>`;
 
 const org = {
 	'@context': 'https://schema.org',
@@ -71,6 +72,44 @@ const site = {
 	url: `${SITE}/`,
 	description: DESC
 };
+// Plain questions people (and AI assistants) ask, answered with what the app does.
+const FAQ: [string, string][] = [
+	[
+		'Is Little Cottonwood Canyon open right now?',
+		`${NAME} shows the live UDOT status of Little Cottonwood Canyon (SR-210) — closures, traction law, delays and road conditions — refreshed every 2 minutes, at ${SITE}/corridor/little-cottonwood.`
+	],
+	[
+		'How long is the drive to Snowbird, Alta, Snowbasin or Park City?',
+		`${NAME} ranks every Utah ski area by drive time from your location and opens directions in your maps app.`
+	],
+	[
+		"What's the avalanche danger in the Wasatch today?",
+		`The Backcountry page shows today's Utah Avalanche Center danger rating for every Utah zone, plus overnight snow, mountain weather and first light. Always read the full UAC forecast.`
+	],
+	[
+		'Which Utah ski resort is getting the most snow?',
+		`${NAME} sorts ski areas by National Weather Service forecast snow and alerts you when a big storm (12 inches or more) is coming to your region.`
+	],
+	[
+		'Is UT Roads free? Is there an app?',
+		`Yes, it's free with no account. It works like an app when added to your home screen; iPhone and Android apps are coming.`
+	],
+	[
+		'Is UT Roads affiliated with UDOT?',
+		'No. It is an independent app that shows public UDOT, NWS, Utah Avalanche Center, NRCS and Ski Utah data. Always obey posted signs.'
+	]
+];
+const faq = {
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	mainEntity: FAQ.map(([q, a]) => ({
+		'@type': 'Question',
+		name: q,
+		acceptedAnswer: { '@type': 'Answer', text: a }
+	}))
+};
+const faqHtml = `<h2>Questions</h2><dl>${FAQ.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>`;
+
 const crumbs = (items: [string, string][]) => ({
 	'@context': 'https://schema.org',
 	'@type': 'BreadcrumbList',
@@ -85,21 +124,21 @@ const crumbs = (items: [string, string][]) => ({
 const pages: Page[] = [
 	{
 		path: '/',
-		title: `${NAME} — ${TAGLINE}`,
+		title: `${NAME} — live Utah canyon & ski-area road status, snow and avalanche danger`,
 		description: DESC,
-		body: `<h1>${NAME} — ${TAGLINE}</h1><p>${esc(DESC)}</p>${regionList}${SOURCES}`,
-		jsonld: [site, org]
+		body: `<h1>${NAME} — ${TAGLINE}</h1><p>${esc(DESC)}</p><h2>What's inside</h2><ul><li><a href="/resorts">Resorts</a>: every Utah ski area by drive time, lifts and runs, forecast snow and the road to get there.</li><li><a href="/backcountry">Backcountry</a>: the morning report — avalanche danger, overnight snow, mountain weather, first light.</li><li><a href="/roads">Roads</a>: a live map of closures, chain laws, delays and road conditions.</li><li><a href="/cameras">Cameras</a>: UDOT traffic cameras on every canyon road.</li><li>Alerts for road closures and big storms (12″+).</li></ul>${regionList}${faqHtml}${SOURCES}`,
+		jsonld: [site, org, faq]
 	},
 	{
-		path: '/utah',
-		title: `${NAME} — Utah canyon & ski-area roads by region`,
+		path: '/resorts',
+		title: `Utah ski resorts — drive times, lifts, snow & road status — ${NAME}`,
 		description:
-			'Every UT Roads region at a glance — Ogden Valley, Salt Lake, Park City, Provo & Sundance and Logan: road status, closures and delays statewide, where the most snow is forecast, and avalanche danger by zone.',
-		body: `<h1>${NAME} — Utah roads by region</h1><p>${esc(DESC)}</p>${regionList}<h2>Also on this page</h2><ul><li>Statewide closures, restrictions, delays and slick roads</li><li>Ski areas with the most snow forecast in the next 7 days (NWS)</li><li>Avalanche danger for every Utah Avalanche Center zone</li></ul>${SOURCES}`,
+			'Every Utah ski area ranked by drive time from you: resort status, lifts and runs open, base and new snow (Ski Utah), NWS snow forecast and live UDOT status of the road there — Snowbird, Alta, Brighton, Solitude, Park City, Deer Valley, Snowbasin, Powder Mountain and more.',
+		body: `<h1>Utah ski resorts by drive time</h1><p>Drive time from your location, resort-reported lifts, runs and snow, the 7-day forecast and the canyon road status for every Utah ski area.</p><ul>${RESORTS.map((r) => `<li>${esc(r.name)}</li>`).join('')}</ul>${regionList}${SOURCES}`,
 		jsonld: [
 			crumbs([
 				[NAME, '/'],
-				['Utah overview', '/utah']
+				['Resorts', '/resorts']
 			])
 		]
 	},
@@ -107,7 +146,7 @@ const pages: Page[] = [
 		path: '/backcountry',
 		title: `Utah backcountry morning report — avalanche danger, overnight snow — ${NAME}`,
 		description:
-			'A morning report for Utah backcountry travel: today\'s Utah Avalanche Center danger rating and travel advice, overnight snow and temperatures from NRCS SNOTEL stations, the NWS mountain forecast, first light and sunset, and UDOT status for the trailhead roads.',
+			"A morning report for Utah backcountry travel: today's Utah Avalanche Center danger rating and travel advice, overnight snow and temperatures from NRCS SNOTEL stations, the NWS mountain forecast, first light and sunset, and UDOT status for the trailhead roads.",
 		body: `<h1>Utah backcountry morning report</h1><p>Avalanche danger for every Utah Avalanche Center zone, the night\'s snow and temperatures, today\'s mountain weather, daylight and the roads to the trailheads.</p>${regionList}${SOURCES}`,
 		jsonld: [
 			crumbs([
@@ -152,6 +191,32 @@ const pages: Page[] = [
 			crumbs([
 				[NAME, '/'],
 				['About', '/about']
+			])
+		]
+	},
+	{
+		path: '/privacy',
+		title: `Privacy — ${NAME}`,
+		description:
+			'What UT Roads collects (very little), why, and how to delete it. No accounts, ads, analytics or tracking.',
+		body: `<h1>Privacy</h1><p>No accounts, no ads, no analytics, no tracking cookies. Location is rounded to about 100 m and used only for drive times.</p>`,
+		jsonld: [
+			crumbs([
+				[NAME, '/'],
+				['Privacy', '/privacy']
+			])
+		]
+	},
+	{
+		path: '/terms',
+		title: `Terms of use — ${NAME}`,
+		description:
+			'UT Roads is an independent, informational app. Always obey posted signs and read the full avalanche forecast.',
+		body: `<h1>Terms of use</h1><p>Information for planning only. Not affiliated with UDOT. Always obey posted signs.</p>`,
+		jsonld: [
+			crumbs([
+				[NAME, '/'],
+				['Terms', '/terms']
 			])
 		]
 	},
@@ -201,12 +266,15 @@ function render(p: Page): string {
 		`<meta name="twitter:title" content="${esc(p.title)}" />`,
 		`<meta name="twitter:description" content="${esc(p.description)}" />`,
 		`<meta name="twitter:image" content="${SITE}/og.png" />`,
+		`<meta name="application-name" content="${NAME}" />`,
+		`<meta name="keywords" content="Utah road conditions, canyon road status, Little Cottonwood Canyon, Big Cottonwood Canyon, Parleys, Ogden Canyon, traction law, chain law, Utah ski resorts, drive times, avalanche forecast, Utah Avalanche Center, snow forecast, UDOT cameras" />`,
+		`<meta name="geo.region" content="US-UT" />`,
 		...p.jsonld.map(
 			(j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`
 		)
 	].join('\n\t\t');
 	// Crawler/no-JS content; hidden as soon as JS runs (see app.html), removed when the app mounts.
-	const body = `<div id="seo"><nav><a href="/utah">${NAME}</a> · <a href="/">Resorts</a> · <a href="/backcountry">Backcountry</a> · <a href="/roads">Roads</a> · <a href="/cameras">Cameras</a> · <a href="/about">About</a></nav><main>${p.body}</main></div>`;
+	const body = `<div id="seo"><nav><a href="/">${NAME}</a> · <a href="/resorts">Resorts</a> · <a href="/backcountry">Backcountry</a> · <a href="/roads">Roads</a> · <a href="/cameras">Cameras</a> · <a href="/about">About</a></nav><main>${p.body}</main><footer><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></footer></div>`;
 	return shell.replace('<!--seo:head-->', head).replace('<!--seo:body-->', body);
 }
 
@@ -294,9 +362,54 @@ ${ALL_CORRIDORS.filter((c) => !REGIONS.some((r) => r.corridorIds.includes(c.id))
 
 ## Pages
 
-- [Overview](${SITE}/utah): all regions, statewide issues, most snow coming, avalanche danger by zone
-- [Home](${SITE}/): your region — ski areas by drive time or snow, roads, backcountry
-- [Backcountry](${SITE}/backcountry) · [Roads map](${SITE}/roads) · [Cameras](${SITE}/cameras) · [About & sources](${SITE}/about)
+- [Welcome](${SITE}/): every region at a glance, statewide road updates, most snow coming, the app waitlist
+- [Resorts](${SITE}/resorts): your region — ski areas by drive time or snow, resort status, roads
+- [Backcountry](${SITE}/backcountry): morning report — avalanche danger, overnight snow, weather, daylight
+- [Roads map](${SITE}/roads) · [Cameras](${SITE}/cameras) · [About & sources](${SITE}/about) · [Privacy](${SITE}/privacy) · [Terms](${SITE}/terms)
+
+## Common questions
+
+${FAQ.map(([q, a]) => `- **${q}** ${a}`).join('\n')}
 `
 );
-console.log(`seo: ${pages.length} pages, sitemap, robots.txt, llms.txt → ${SITE}`);
+// Security headers for every static response (Workers static assets read build/_headers).
+// The CSP allows only the two inline scripts SvelteKit writes, by hash — every page shares them.
+const inline = [
+	...shell.matchAll(/<script(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g)
+].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
+const CSP = [
+	"default-src 'self'",
+	`script-src 'self' ${inline.join(' ')}`,
+	"style-src 'self' 'unsafe-inline'",
+	"img-src 'self' data: blob: https://www.udottraffic.utah.gov https://udottraffic.utah.gov https://tiles.openfreemap.org",
+	"connect-src 'self' https://tiles.openfreemap.org",
+	"font-src 'self'",
+	"worker-src 'self' blob:",
+	"manifest-src 'self'",
+	"object-src 'none'",
+	"base-uri 'self'",
+	"form-action 'self'",
+	"frame-ancestors 'none'",
+	'upgrade-insecure-requests'
+].join('; ');
+writeFileSync(
+	`${OUT}/_headers`,
+	`/*
+  Content-Security-Policy: ${CSP}
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+
+/_app/immutable/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/service-worker.js
+  Cache-Control: no-cache
+`
+);
+console.log(
+	`seo: ${pages.length} pages, sitemap, robots.txt, llms.txt, _headers (${inline.length} script hashes) → ${SITE}`
+);

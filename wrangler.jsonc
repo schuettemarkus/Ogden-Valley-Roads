@@ -9,13 +9,20 @@
 		"directory": "build",
 		"binding": "ASSETS",
 		"not_found_handling": "single-page-application",
-		"run_worker_first": ["/api/*", "/map"]
+		"run_worker_first": ["/api/*", "/map", "/utah", "/mountain"]
 	},
 	// 720 KV writes/day at a 2-minute interval (free tier: 1,000/day).
 	"triggers": { "crons": ["*/2 * * * *"] },
 	"kv_namespaces": [
 		// Created 2026-12-07 with `wrangler kv namespace create SNAPSHOT` (an ID, not a secret).
 		{ "binding": "SNAPSHOT", "id": "4305fed340404cb08c2ecb51549f2613" }
-	]
-	// Secrets (never in this file): UDOT_API_KEY — `wrangler secret put UDOT_API_KEY`.
+	],
+	// App state: waitlist sign-ups, push subscriptions, notification inbox, rate limits.
+	// A SQLite Durable Object (free plan) — KV's write budget is taken by the snapshot.
+	"durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+	// Public values. The VAPID public key is meant to be public (browsers need it to subscribe).
+	"vars": { "VAPID_PUBLIC_KEY": "BI7bMW6b2qNUW8rwOE7tj84q7ir9NttlsWOda12de_XxSEWhmZx8Fdvl72nhilgH91vjfG7AjioGY4EmtM8SE7E" }
+	// Secrets (never in this file): UDOT_API_KEY, VAPID_PRIVATE_JWK, and optionally
+	// RESEND_API_KEY + NOTIFY_EMAIL (email sign-ups) and ADMIN_TOKEN — `wrangler secret put <NAME>`.
 }

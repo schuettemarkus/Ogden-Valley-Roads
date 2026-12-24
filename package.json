@@ -20,11 +20,11 @@
 		"inspect": "tsx scripts/inspect-udot.ts",
 		"check:live": "tsx scripts/check-live.ts",
 		"deploy": "npm run build && wrangler deploy",
-		"icons": "tsx scripts/make-icons.ts"
+		"icons": "tsx scripts/make-icons.ts",
+		"record:snotel": "tsx scripts/record-snotel.ts"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^5.20261205.1",
-		"@fontsource-variable/geist-mono": "^5.3.1",
 		"@fontsource-variable/inter-tight": "^5.3.1",
 		"@playwright/test": "^1.65.2",
 		"@sveltejs/adapter-static": "^4.0.1",

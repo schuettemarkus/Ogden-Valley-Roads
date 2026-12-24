@@ -2,7 +2,7 @@
 	"name": "UT Roads — Utah canyon & ski-area road status",
 	"short_name": "UT Roads",
 	"description": "Live status of Utah's canyon and ski-area roads from UDOT Traffic, with snow, avalanche danger and drive times. Independent app.",
-	"start_url": "/",
+	"start_url": "/resorts",
 	"scope": "/",
 	"display": "standalone",
 	"background_color": "#f3f5f8",

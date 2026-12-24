@@ -19,7 +19,7 @@ export const SNAPSHOT_KEY = 'snapshot:v1';
 /** UDOT allows 10 calls / 60 s per key; the cron runs every 2 minutes. */
 export const UDOT_BUDGET_PER_RUN = 9;
 /** Pause between consecutive UDOT calls within a run. */
-export const UDOT_GAP_MS = 750;
+const UDOT_GAP_MS = 750;
 
 const MIN = 60_000;
 
@@ -91,7 +91,7 @@ const UDOT_JOBS: Job[] = [
 ];
 
 /** Due if never fetched, or the interval has elapsed. */
-export function isDue(h: SourceHealth | undefined, every: number, now: number): boolean {
+function isDue(h: SourceHealth | undefined, every: number, now: number): boolean {
 	if (!h?.attemptedAt) return true;
 	// After a failure, retry sooner for slow feeds (≤ 6 min) — never faster than the cron.
 	const wait = h.ok ? every : Math.min(every, 6 * MIN);

@@ -209,7 +209,7 @@ const statewide = (
 	...c
 });
 
-export const STATEWIDE_CORRIDORS: CorridorConfig[] = [
+const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 	// — Salt Lake: Cottonwood canyons and Parleys
 	statewide({
 		id: 'little-cottonwood',

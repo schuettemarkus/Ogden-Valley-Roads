@@ -13,6 +13,12 @@
 	import LocationChip from '#lib/components/LocationChip.svelte';
 	import NavConditions from '#lib/components/NavConditions.svelte';
 	import AlertBanner from '#lib/components/AlertBanner.svelte';
+	import StormBanner from '#lib/components/StormBanner.svelte';
+	import SiteFooter from '#lib/components/SiteFooter.svelte';
+	import Onboarding from '#lib/components/Onboarding.svelte';
+	import { onboarding } from '#lib/app/onboarding.svelte.ts';
+	import { install } from '#lib/app/install.svelte.ts';
+	import { push } from '#lib/app/push.svelte.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -26,17 +32,31 @@
 			timeZone: 'America/Denver'
 		})
 	);
-	const onOverview = $derived(page.url.pathname === '/utah');
+	const onOverview = $derived(page.url.pathname === '/');
 
+	// Pages where the welcome tour never pops up on its own.
+	const QUIET = ['/about', '/privacy', '/terms'];
 	onMount(() => {
 		document.getElementById('seo')?.remove(); // crawler-only content (see scripts/seo.ts)
 		snapshot.start();
 		clockStore.start();
-		location.start();
+		onboarding.start();
+		install.start();
+		// New visitors get the location prompt from onboarding, with an explanation.
+		location.start(!onboarding.done);
+		push.init();
+		// The home-screen app opens straight into Resorts, not the welcome page.
+		if (install.standalone && page.url.pathname === '/') goto('/resorts', { replaceState: true });
+		if (!onboarding.done && !QUIET.includes(page.url.pathname)) setTimeout(() => onboarding.show(), 700);
+	});
+	// Keep push notifications pointed at your current region.
+	$effect(() => {
+		void region.id;
+		push.syncRegion();
 	});
 
 	const tabs = [
-		{ href: '/', label: 'Resorts', icon: 'M2 20 9 8l4 6 3-4 6 10H2ZM9 8l2 3' },
+		{ href: '/resorts', label: 'Resorts', icon: 'M2 20 9 8l4 6 3-4 6 10H2ZM9 8l2 3' },
 		{
 			href: '/backcountry',
 			label: 'Backcountry',
@@ -51,8 +71,8 @@
 		{ href: '/about', label: 'About', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 11v6M12 7.5v.5' }
 	];
 	const active = (href: string) =>
-		href === '/'
-			? page.url.pathname === '/' || page.url.pathname.startsWith('/corridor')
+		href === '/resorts'
+			? page.url.pathname === '/resorts' || page.url.pathname.startsWith('/corridor')
 			: page.url.pathname.startsWith(href);
 
 	// Links to other sites always open in a new tab, with a short notice, so the app
@@ -93,7 +113,7 @@
 	function onTouchStart(e: TouchEvent) {
 		const t = e.touches[0];
 		if (e.touches.length !== 1) return (start = null);
-		const back = t.clientX <= EDGE && page.url.pathname !== '/';
+		const back = t.clientX <= EDGE && page.url.pathname !== '/resorts';
 		const top = scrollY <= 0 && page.url.pathname !== '/roads';
 		start = back || top ? { x: t.clientX, y: t.clientY, mode: null } : null;
 		if (start && back) start.mode = 'back';
@@ -124,7 +144,7 @@
 	async function onTouchEnd() {
 		if (start?.mode === 'back' && swipe >= 90) {
 			if (history.length > 1) history.back();
-			else goto('/');
+			else goto('/resorts');
 		}
 		if (start?.mode === 'pull' && pull >= 60) await refresh();
 		pull = 0;
@@ -255,7 +275,7 @@
 		aria-label="Main"
 	>
 		<div class="mb-6 px-3">
-			<RegionPicker size={26} heading={page.url.pathname === '/'} />
+			<RegionPicker size={26} heading={page.url.pathname === '/resorts'} />
 		</div>
 		{#each tabs.filter((t) => t.href !== '/about') as t (t.href)}
 			{@render sideLink(t)}
@@ -275,7 +295,7 @@
 		<header class="glass sticky top-0 z-30 !border-x-0 !border-t-0 pt-[env(safe-area-inset-top)] text-ink">
 			<div class="flex h-14 items-center gap-0.5 px-3 max-[380px]:px-2.5 sm:gap-1.5 sm:px-4 lg:px-8">
 				<div class="shrink-0 lg:hidden">
-					<RegionPicker size={17} heading={page.url.pathname === '/'} />
+					<RegionPicker size={17} heading={page.url.pathname === '/resorts'} />
 				</div>
 				{#if snapshot.data && !onOverview}
 					<NavConditions snap={snapshot.data} region={region.current} />
@@ -291,7 +311,8 @@
 				? 'h-[calc(100dvh-56px-env(safe-area-inset-top))] lg:h-[calc(100dvh-56px)]'
 				: 'px-4 pt-4 pb-[calc(112px+env(safe-area-inset-bottom))] lg:px-8 lg:pb-12'}
 		>
-			{#if snapshot.data && page.url.pathname !== '/roads'}
+			{#if snapshot.data && page.url.pathname !== '/roads' && !QUIET.includes(page.url.pathname)}
+				<StormBanner snap={snapshot.data} region={region.current} />
 				<AlertBanner snap={snapshot.data} region={region.current} />
 			{/if}
 			{@render children()}
@@ -303,14 +324,14 @@
 					{@render updated('glass pointer-events-auto rounded-full px-3 py-1.5 shadow-[var(--shadow-lg)]')}
 				</div>
 			{:else}
-				<!-- Every page ends with the data age; tap it to refresh. -->
-				<footer class="mt-10 flex justify-center">
-					{@render updated('rounded-full px-3 py-1.5 hover:bg-ink/5')}
-				</footer>
+				<!-- Every page ends with the data age (tap to refresh) and the site links. -->
+				<SiteFooter>{@render updated('rounded-full px-3 py-1.5 hover:bg-ink/5')}</SiteFooter>
 			{/if}
 		</main>
 	</div>
 </div>
+
+{#if onboarding.open}<Onboarding />{/if}
 
 {#if leaving}
 	<div

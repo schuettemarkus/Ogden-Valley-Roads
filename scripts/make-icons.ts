@@ -3,20 +3,39 @@
 import { chromium } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 
-// Mountain + road glyph on the brand gradient. No text, so it reads at 16 px.
-// `inner` shrinks the artwork about the centre (maskable icons keep it in the 80% safe zone).
+// The UT Roads mark: a snowy peak against a back range, and a golden canyon road
+// winding up into the pass — mountains + roads, the two things the app watches.
+// No text, so it still reads at 16 px. `inner` shrinks the artwork about the centre
+// (maskable icons keep it inside the 80% safe zone).
+const ROAD = 'M21 66c1-7 12-7 13-13s-4-7-1.5-12c1.2-2.4 3-3.6 4.5-5.5';
+const art = `
+  <path d="M30 50 45 23l17 27Z" fill="#c9d9fa"/>
+  <path d="M45 23l17 27H52Z" fill="#b3c9f5"/>
+  <path d="M3 50 26 14l17 36Z" fill="#fff"/>
+  <path d="M26 14l17 36H31Z" fill="#e3ecfc"/>
+  <path d="${ROAD}" fill="none" stroke="#0b1c3d" stroke-width="7.6" stroke-linecap="round" opacity=".22"/>
+  <path d="${ROAD}" fill="none" stroke="#ffc94a" stroke-width="5.6" stroke-linecap="round"/>
+  <path d="${ROAD}" fill="none" stroke="#0b1c3d" stroke-width="1.1" stroke-dasharray="2.4 2.8" stroke-linecap="round"/>`;
 const glyph = (rx: number, inner = 1) => `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#0e2a5c"/><stop offset=".55" stop-color="#1f4fbf"/><stop offset="1" stop-color="#3f86f5"/>
-  </linearGradient></defs>
-  <rect width="64" height="64" rx="${rx}" fill="url(#g)"/>
-  <g transform="translate(${32 - 32 * inner} ${32 - 32 * inner}) scale(${inner})">
-  <path d="M8 44 24 20l8 11 6-7 18 20Z" fill="#fff"/>
-  <path d="M24 20l-4.5 6.7 3-1.6 2 2.2 2.3-3.3Z M38 24l-3.2 3.8 2.2-.9 1.6 1.6 1.6-1.5Z" fill="#cfe0ff"/>
-  <path d="M26 58c2-6 10-6 12-11s-1-8 4-11" fill="none" stroke="#ffd466" stroke-width="4.5" stroke-linecap="round"/>
-  <path d="M26 58c2-6 10-6 12-11s-1-8 4-11" fill="none" stroke="#0e2a5c" stroke-width="1" stroke-dasharray="2.5 3" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2=".6" y2="1">
+      <stop offset="0" stop-color="#0b1c3d"/><stop offset=".6" stop-color="#1b4fcf"/><stop offset="1" stop-color="#3f86f5"/>
+    </linearGradient>
+    <clipPath id="c"><rect width="64" height="64" rx="${rx}"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="64" height="64" fill="url(#g)"/>
+    <circle cx="50" cy="13" r="3" fill="#fff" opacity=".85"/>
+    <!-- back range runs edge to edge so masked / scaled icons never show its end -->
+    <path d="M-2 46l12-12 8 6 14-16 10 11 9-7 20 18V66H-2Z" transform="translate(0 ${(1 - inner) * 14})" fill="#7aa4f8" opacity=".32"/>
+    <g transform="translate(${32 - 32 * inner} ${32 - 32 * inner}) scale(${inner})">${art}</g>
   </g>
+</svg>`;
+/** Notification badge: one-colour silhouette on transparent (Android tints it). */
+const badge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path d="M4 52 27 14l7 10 5-6 22 34Z" fill="#fff"/>
+  <path d="M20 64c1-7 13-7 14-13s-5-7-2-12" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/>
 </svg>`;
 
 const og = `<!doctype html><html><body style="margin:0">
@@ -47,6 +66,7 @@ await png(square(512, 14), 512, 512, 'static/icons/icon-512.png');
 await png(square(512, 0, 0, 0.72), 512, 512, 'static/icons/icon-maskable-512.png');
 await png(square(192, 0, 0, 0.72), 192, 192, 'static/icons/icon-maskable-192.png');
 await png(og, 1200, 630, 'static/og.png');
+await png(`<!doctype html><body style="margin:0;background:transparent"><div style="width:96px;height:96px">${badge}</div></body>`, 96, 96, 'static/icons/badge-96.png');
 await b.close();
 writeFileSync('src/lib/assets/favicon.svg', glyph(14).trim() + '\n');
 console.log('icons written');

@@ -1,8 +1,15 @@
 <script lang="ts">
 	import Wordmark from '#lib/components/Wordmark.svelte';
+	import AppSettings from '#lib/components/AppSettings.svelte';
 </script>
 
-<svelte:head><title>About — UT Roads</title></svelte:head>
+<svelte:head>
+	<title>About UT Roads — sources, notifications & the app</title>
+	<meta
+		name="description"
+		content="How UT Roads works, where every number comes from, notification settings and how to install it."
+	/>
+</svelte:head>
 
 <article class="max-w-2xl space-y-5 text-[17px] leading-[26px]">
 	<h1 class="pt-2"><Wordmark size={36} /></h1>
@@ -15,7 +22,8 @@
 		UT Roads is an independent app and is not affiliated with or endorsed by the Utah Department of
 		Transportation. Data from UDOT Traffic and the National Weather Service. Always obey posted signs.
 	</p>
-	<h2 class="tight pt-2 text-[24px] font-semibold">Where the data comes from</h2>
+	<AppSettings />
+	<h2 id="sources" class="tight scroll-mt-20 pt-2 text-[24px] font-semibold">Where the data comes from</h2>
 	<ul class="list-disc space-y-2 pl-5">
 		<li>
 			<a class="underline" href="https://udottraffic.utah.gov" rel="noopener" target="_blank">UDOT Traffic</a> —
@@ -64,18 +72,16 @@
 			every 30 minutes; a resort's own update time is shown with its numbers.
 		</li>
 	</ul>
-	<h2 class="tight pt-2 text-[24px] font-semibold">Your location</h2>
+	<h2 class="tight pt-2 text-[24px] font-semibold">Your location &amp; privacy</h2>
 	<p>
-		Your region (Ogden Valley, Salt Lake, Park City, Provo &amp; Sundance or Logan) is worked out on your
-		device from the nearest town; that never leaves your phone.
-	</p>
-	<p>
-		If you share your location (or pick a town), the app rounds it to about 100 m and sends it to our server
-		only to estimate drive times; for longer drives our server snaps it to a ~2 km grid. Our server asks the
-		Valhalla routing service (OpenStreetMap data, run by FOSSGIS) and keeps the result for up to 6 hours. We
-		don't store your location or link it to you. Your phone keeps your last rounded position and recent drive
-		times for a day so the app opens with times already filled in. Drive times are typical no-traffic
-		estimates — they don't account for closures, weather or chain laws.
+		Your location is rounded to about 100 m and used only for drive times; your region is worked out on your
+		device. Drive times are typical no-traffic estimates from OpenStreetMap routing — they don't account for
+		traffic, closures, weather or chain laws. The full details are in the <a
+			class="underline"
+			href="/privacy"
+		>
+			privacy policy
+		</a>.
 	</p>
 	<p>
 		Our server checks these sources every 2 minutes. Every status shows the source and time it came from. When

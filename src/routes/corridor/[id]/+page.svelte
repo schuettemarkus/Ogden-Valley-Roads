@@ -44,7 +44,7 @@
 <svelte:head><title>{cfg ? `${cfg.name} — UT Roads` : 'UT Roads'}</title></svelte:head>
 
 <a
-	href="/"
+	href="/resorts"
 	class="-ml-2 inline-flex h-12 items-center gap-1 rounded-xl px-2 text-[15px] font-semibold text-ink-2 hover:text-ink"
 >
 	<svg

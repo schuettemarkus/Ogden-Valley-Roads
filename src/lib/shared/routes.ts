@@ -3,7 +3,7 @@
 
 import type { CorridorStatus, Status } from './types';
 
-export interface Approach {
+interface Approach {
 	id: string;
 	name: string;
 	/** Corridors driven, in order. Every leg must be reported for the route to count. */
@@ -16,7 +16,7 @@ export type ResortId = string;
  * Inside the valley (Huntsville / Eden / Liberty / Pineview) none of the canyon
  * approaches apply: you drive straight there. [minLat, minLon, maxLat, maxLon]
  */
-export const VALLEY_FLOOR: [number, number, number, number] = [41.22, -111.875, 41.42, -111.7];
+const VALLEY_FLOOR: [number, number, number, number] = [41.22, -111.875, 41.42, -111.7];
 export const inValley = (p: { lat: number; lon: number } | null) =>
 	!!p &&
 	p.lat >= VALLEY_FLOOR[0] &&
@@ -106,7 +106,7 @@ const STATEWIDE_RESORTS: Record<ResortId, ResortRoutes> = {
 	'eagle-point': direct('Eagle Point', 'SR-153 from Beaver', ['sr-153'])
 };
 
-export const RESORT_APPROACHES: Record<ResortId, ResortRoutes> = { ...VALLEY_RESORTS, ...STATEWIDE_RESORTS };
+const RESORT_APPROACHES: Record<ResortId, ResortRoutes> = { ...VALLEY_RESORTS, ...STATEWIDE_RESORTS };
 
 /**
  * Route ranking. Unreported roads are treated as passable (they rank with OPEN)

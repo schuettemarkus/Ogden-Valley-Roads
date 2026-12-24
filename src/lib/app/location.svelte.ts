@@ -48,7 +48,7 @@ export const PLACES: Place[] = [
 	P('smithfield', 'Smithfield', 41.8383, -111.8327, 'logan')
 ];
 
-export function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
 	const R = 6371;
 	const dLat = ((b.lat - a.lat) * Math.PI) / 180;
 	const dLon = ((b.lon - a.lon) * Math.PI) / 180;
@@ -112,7 +112,8 @@ class LocationStore {
 		return nearestPlace(this.coords).place.name;
 	}
 
-	start() {
+	/** `deferPrompt`: don't trigger the browser's location prompt unless permission is already granted. */
+	start(deferPrompt = false) {
 		if (this.#started) return;
 		this.#started = true;
 		try {
@@ -134,8 +135,17 @@ class LocationStore {
 				/* ignore */
 			}
 		}
-		// Always look for your exact position on open (unless you picked a town this visit).
-		if (!this.manual) this.detect();
+		// Look for your exact position on open (unless you picked a town this visit). A
+		// first-time visitor gets the permission prompt from onboarding instead, so it
+		// arrives with an explanation rather than out of nowhere on page load.
+		if (!this.manual) {
+			if (deferPrompt) {
+				navigator.permissions
+					?.query({ name: 'geolocation' })
+					.then((p) => p.state === 'granted' && this.detect())
+					.catch(() => {});
+			} else this.detect();
+		}
 		// Following your location: refresh it when the app comes back to the foreground
 		// and every 5 minutes, so drive times update as you move. Moves under ~100 m
 		// round to the same point and don't trigger a new routing request.

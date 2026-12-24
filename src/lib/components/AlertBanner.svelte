@@ -4,17 +4,16 @@
 	// sideways (or tap ×) to dismiss; more alerts wait underneath as a stack. Seasonal
 	// winter closures (Monte Cristo) are left out: they're expected, not news. A
 	// dismissed alert stays hidden until UDOT reports something different for that road.
-	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
+	import { roadAlerts } from '#lib/shared/alerts.ts';
 	import { STATUS_META } from '#lib/app/status-meta.ts';
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import { timeAgo } from '#lib/app/format.ts';
 	import type { Region } from '#lib/regions.ts';
-	import type { Snapshot, Status } from '#lib/shared/types.ts';
+	import type { Snapshot } from '#lib/shared/types.ts';
 
 	let { snap, region }: { snap: Snapshot; region: Region } = $props();
 
 	const KEY = 'ovroads:dismissed-alerts:v1';
-	const RANK: Partial<Record<Status, number>> = { CLOSED: 0, RESTRICTED: 1, DELAYS: 2 };
 
 	let dismissed = $state<string[]>([]);
 	$effect(() => {
@@ -25,23 +24,13 @@
 		}
 	});
 
-	/** Same road + status + reason = same alert. */
-	const keyOf = (id: string, status: string, reason: string) => `${id}|${status}|${reason}`;
-
-	const alerts = $derived(
-		snap.corridors
-			.filter((c) => region.corridorIds.includes(c.id) && c.status in RANK)
-			.filter((c) => !(c.status === 'CLOSED' && CORRIDOR_BY_ID[c.id]?.seasonal))
-			.map((c) => ({ ...c, key: keyOf(c.id, c.status, c.reason), cfg: CORRIDOR_BY_ID[c.id] }))
-			.filter((c) => c.cfg && !dismissed.includes(c.key))
-			.sort((a, b) => RANK[a.status]! - RANK[b.status]!)
-	);
+	const alerts = $derived(roadAlerts(snap, region).filter((a) => !dismissed.includes(a.key)));
 	const top = $derived(alerts[0] ?? null);
 	const m = $derived(top ? STATUS_META[top.status] : null);
 
 	function dismiss(keys: string[]) {
 		// Keep only keys that are still live, so the list never grows without bound.
-		const live = new Set(snap.corridors.map((c) => keyOf(c.id, c.status, c.reason)));
+		const live = new Set(roadAlerts(snap, region).map((a) => a.key));
 		dismissed = [...new Set([...dismissed, ...keys])].filter((k) => live.has(k));
 		try {
 			localStorage.setItem(KEY, JSON.stringify(dismissed));
@@ -152,8 +141,8 @@
 					}}
 				>
 					<span class="block">
-						<span class="tight text-[18px] leading-[23px] font-bold text-ink">{top.cfg.name}</span>
-						<span class="ml-1.5 text-[13px] whitespace-nowrap text-ink-3">{top.cfg.route}</span>
+						<span class="tight text-[18px] leading-[23px] font-bold text-ink">{top.name}</span>
+						<span class="ml-1.5 text-[13px] whitespace-nowrap text-ink-3">{top.route}</span>
 					</span>
 					<span class="mt-0.5 block text-[16px] leading-[22px] font-bold" style="color:{m.color}">
 						{m.word}
@@ -168,7 +157,7 @@
 				<div class="flex shrink-0 flex-col items-end gap-1">
 					<button
 						class="flex size-9 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-ink/5 hover:text-ink"
-						aria-label="Dismiss alert for {top.cfg.name}"
+						aria-label="Dismiss alert for {top.name}"
 						onclick={() => fly(1)}
 					>
 						<svg

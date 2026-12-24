@@ -9,12 +9,12 @@
 import type { CorridorConfig } from '../corridors';
 import type { CorridorStatus, Notice, RoadCondition, RoadEvent, SourceRef, Status } from './types';
 
-export const STATUS_ORDER: Status[] = ['CLOSED', 'RESTRICTED', 'DELAYS', 'CAUTION', 'OPEN', 'UNKNOWN'];
+const STATUS_ORDER: Status[] = ['CLOSED', 'RESTRICTED', 'DELAYS', 'CAUTION', 'OPEN', 'UNKNOWN'];
 
 /** A road-condition report older than this cannot make a corridor OPEN. */
-export const CONDITION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const CONDITION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 /** A non-seasonal closure notice only counts for this long after it was posted. */
-export const NOTICE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
+const NOTICE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 const DELAY_RE =
 	/\b(lane closures?|lanes? (?:closed|blocked)|alternating|flagg(?:ing|er)|one[- ]way|delays?|blocked|pilot car|stopped traffic|lane restrictions?)\b/i;
@@ -46,11 +46,11 @@ export function isActive(e: RoadEvent, now: number): boolean {
 }
 
 /** Pavement reports that still mean a normal, open road. "Wet" is routine in the canyons. */
-export function isPassable(road: string): boolean {
+function isPassable(road: string): boolean {
 	return /^\s*(dry|wet)\s*$/i.test(road);
 }
 
-export function isDry(road: string): boolean {
+function isDry(road: string): boolean {
 	return /^\s*dry\s*$/i.test(road);
 }
 
@@ -62,7 +62,7 @@ function hasConditionReport(road: string): boolean {
 	return !/^\s*(|unknown|n\/a|no report|none)\s*$/i.test(road);
 }
 
-export function cap(s: string): string {
+function cap(s: string): string {
 	const t = s.trim();
 	return t ? t[0].toUpperCase() + t.slice(1) : t;
 }
