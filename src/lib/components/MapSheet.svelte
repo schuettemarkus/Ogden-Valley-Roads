@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { agencyName } from '#lib/shared/agency.ts';
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import { clock, eventTypeLabel, timeAgo } from '#lib/app/format.ts';
@@ -73,7 +74,8 @@
 		<p class="mt-2 whitespace-pre-line">{event.description}</p>
 		{#if event.detourInstructions}<p class="mt-2"><b>Detour:</b> {event.detourInstructions}</p>{/if}
 		<p class="nums mt-2 text-[12px] text-ink-3">
-			{event.location ?? event.roadway} · UDOT event #{event.id} · updated {clock(event.lastUpdated)}
+			{event.location ?? event.roadway} · {agencyName(CORRIDOR_BY_ID[event.corridorId] ?? {})} report · updated
+			{clock(event.lastUpdated)}
 		</p>
 	{:else if cam}
 		<p class="tight pr-10 text-[17px] font-semibold">Camera</p>

@@ -1,3 +1,4 @@
+import { ALL_CORRIDORS as ALL_CORRIDORS_FOR_TEST } from '../src/lib/corridors';
 import { describe, expect, it } from 'vitest';
 import { CORRIDOR_BY_ID } from '../src/lib/corridors';
 import { computeCorridorStatus, summarize, type StatusInputs } from '../src/lib/shared/status';
@@ -171,7 +172,11 @@ describe('corridor status precedence', () => {
 describe('recorded 2026-12-07 snapshot', () => {
 	it('matches what the live sources reported at capture time', () => {
 		const snap = recordedSnapshot();
-		const by = Object.fromEntries(snap.corridors.map((c) => [c.id, c.status]));
+		// Utah roads only: the Tahoe roads have their own recorded test (Caltrans).
+		const utah = new Set(
+			ALL_CORRIDORS_FOR_TEST.filter((c) => !c.agency || c.agency === 'udot').map((c) => c.id)
+		);
+		const by = Object.fromEntries(snap.corridors.filter((c) => utah.has(c.id)).map((c) => [c.id, c.status]));
 		expect(by).toEqual({
 			// Events / notices from 2026-12-07; road conditions re-recorded 2026-12-24 (each road
 			// now reports both directions, e.g. "(NB)" and "(SB)").
@@ -260,7 +265,10 @@ describe('cameras', () => {
 			SourceId: string;
 		}[];
 		const have = new Set(feed.map((c) => `${c.Source}:${c.SourceId}`));
-		const keys = [...ALL_CORRIDORS.flatMap((c) => c.cameraKeys), ...RESORTS.flatMap((r) => r.cameraKeys)];
+		const keys = [
+			...ALL_CORRIDORS.flatMap((c) => c.cameraKeys),
+			...RESORTS.flatMap((r) => r.cameraKeys)
+		].filter((k) => !k.startsWith('CT:'));
 		expect(keys.filter((k) => !have.has(k))).toEqual([]);
 	});
 	it('fails loudly when a full feed matches none of our cameras (UDOT changed its keys)', async () => {

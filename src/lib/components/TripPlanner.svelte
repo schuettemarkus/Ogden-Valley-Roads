@@ -7,6 +7,7 @@
 	import { location } from '#lib/app/location.svelte.ts';
 	import { etas, trips } from '#lib/app/trip.svelte.ts';
 	import { region } from '#lib/app/region.svelte.ts';
+	import { areaResortIds } from '#lib/regions.ts';
 	import { favResorts } from '#lib/app/favorites.svelte.ts';
 	import StarButton from './StarButton.svelte';
 	import ResortDetail from './ResortDetail.svelte';
@@ -69,25 +70,28 @@
 	});
 	const eta = $derived(etas.get(location.point));
 
+	const inArea = $derived(areaResortIds(region.current.area));
 	const rows = $derived(
-		RESORTS.map((r, i) => {
-			const trip = r.valley ? trips.get(location.point, r.id) : null;
-			const hint = routeHint(r.id, snap.corridors, { inValley: valley, fastest: trip?.fastest });
-			const pick = pickTrip(hint, trip?.times ?? null);
-			// Time/miles of the recommended route; statewide resorts have one route = the direct drive.
-			const t = (pick && trip?.times?.[pick.approach.id]) || (eta?.resorts?.[r.id] ?? null);
-			return { r, i, hint, trip, pick, t };
-		}).sort(
-			(a, b) =>
-				// Starred ski areas stay on top.
-				Number(!favResorts.has(a.r.id)) - Number(!favResorts.has(b.r.id)) ||
-				(sortBy === 'snow' ? (snow7(b.r.id) ?? -1) - (snow7(a.r.id) ?? -1) : 0) ||
-				(a.t?.minutes ?? Infinity) - (b.t?.minutes ?? Infinity) ||
-				// No drive times yet: this region's ski areas first.
-				Number(!region.current.resortIds.includes(a.r.id)) -
-					Number(!region.current.resortIds.includes(b.r.id)) ||
-				a.i - b.i
-		)
+		RESORTS.filter((r) => inArea.has(r.id))
+			.map((r, i) => {
+				const trip = r.valley ? trips.get(location.point, r.id) : null;
+				const hint = routeHint(r.id, snap.corridors, { inValley: valley, fastest: trip?.fastest });
+				const pick = pickTrip(hint, trip?.times ?? null);
+				// Time/miles of the recommended route; statewide resorts have one route = the direct drive.
+				const t = (pick && trip?.times?.[pick.approach.id]) || (eta?.resorts?.[r.id] ?? null);
+				return { r, i, hint, trip, pick, t };
+			})
+			.sort(
+				(a, b) =>
+					// Starred ski areas stay on top.
+					Number(!favResorts.has(a.r.id)) - Number(!favResorts.has(b.r.id)) ||
+					(sortBy === 'snow' ? (snow7(b.r.id) ?? -1) - (snow7(a.r.id) ?? -1) : 0) ||
+					(a.t?.minutes ?? Infinity) - (b.t?.minutes ?? Infinity) ||
+					// No drive times yet: this region's ski areas first.
+					Number(!region.current.resortIds.includes(a.r.id)) -
+						Number(!region.current.resortIds.includes(b.r.id)) ||
+					a.i - b.i
+			)
 	);
 	// Default list: starred ski areas plus everything within a 2-hour drive.
 	// Before drive times load, show the first few (this region's first).

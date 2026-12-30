@@ -56,6 +56,14 @@
 		// Location is detected right away, first visit included (the browser asks once).
 		location.start();
 		push.init();
+		// A reload restores the old scroll position before the banners above the page
+		// (storm, road alerts, start guide) load and push it down, which left page
+		// headings under the top bar. A reload without an #anchor starts at the top.
+		const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+		if (nav?.type === 'reload' && !window.location.hash) {
+			history.scrollRestoration = 'manual';
+			requestAnimationFrame(() => window.scrollTo(0, 0));
+		}
 		// The home-screen app opens straight into Resorts, not the welcome page.
 		if (install.standalone && page.url.pathname === '/') goto('/resorts', { replaceState: true });
 	});
@@ -327,7 +335,8 @@
 		<div class="mt-auto">
 			{@render sideLink(tabs.find((t) => t.href === '/about')!)}
 			<p class="mt-2 px-3 text-[12px] leading-[17px] text-ink-3">
-				Independent app. Not affiliated with or endorsed by UDOT. Always obey posted signs.
+				Independent app. Not affiliated with or endorsed by UDOT, Caltrans or any road agency. Always obey
+				posted signs.
 			</p>
 		</div>
 	</nav>

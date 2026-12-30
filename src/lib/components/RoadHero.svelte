@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Image-led card for a starred road: live UDOT camera behind the status.
+	import { cameraAgency } from '#lib/shared/agency.ts';
 	import type { CorridorConfig } from '#lib/corridors.ts';
 	import type { Camera, CorridorStatus } from '#lib/shared/types.ts';
 	import { camTick, camUrl } from '#lib/app/camtick.svelte.ts';
@@ -55,7 +56,7 @@
 		<p class="mt-2.5 line-clamp-2 text-[15px] leading-[21px] text-white/90">{c.reason}</p>
 		<p class="nums mt-2 text-[12px] text-white/70">
 			{c.lastUpdated ? `Updated ${timeAgo(c.lastUpdated, clockStore.now)}` : 'No source time'}{view && !failed
-				? ' · live UDOT camera'
+				? ` · live ${cameraAgency(cam?.key ?? '')} camera`
 				: ''}
 		</p>
 	</div>

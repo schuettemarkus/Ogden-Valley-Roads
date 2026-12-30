@@ -14,14 +14,17 @@ export const SOURCE_EVERY_MIN: Record<SourceName, number> = {
 	'udot-futuredrivingconditions': 30,
 	'ov-notices': 2,
 	'ov-parking': 2,
-	'nws-forecast': 30,
+	'nws-forecast': 2,
 	'nws-alerts': 2,
 	'nws-snowfall': 10,
 	'nrcs-snotel': 30,
 	'nrcs-season': 360,
 	'nac-avalanche': 30,
 	'open-meteo': 180,
-	'ski-utah': 30
+	'ski-utah': 30,
+	'caltrans-cc': 4,
+	'caltrans-lcs': 10,
+	'caltrans-cctv': 60
 };
 
 export type SourceState = 'up' | 'late' | 'down' | 'idle';

@@ -2,6 +2,7 @@
 	import WxIcon from '#lib/components/WxIcon.svelte';
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import { clock, timeAgo } from '#lib/app/format.ts';
+	import { AREAS, areaResortIds } from '#lib/regions.ts';
 	import { RESORTS } from '#lib/resorts.ts';
 	import { inValley, pickTrip, routeHint, snowSentence } from '#lib/shared/routes.ts';
 	import { location } from '#lib/app/location.svelte.ts';
@@ -22,10 +23,11 @@
 	// All ski areas, fastest first once we know where you are.
 	const eta = $derived(etas.get(location.point));
 	$effect(() => etas.ensure(location.point));
+	const inArea = $derived(areaResortIds(region.current.area));
 	const ordered = $derived(
-		RESORTS.map((r, i) => ({ r, i, e: eta?.resorts?.[r.id] ?? null })).sort(
-			(a, b) => (a.e?.minutes ?? Infinity) - (b.e?.minutes ?? Infinity) || a.i - b.i
-		)
+		RESORTS.filter((r) => inArea.has(r.id))
+			.map((r, i) => ({ r, i, e: eta?.resorts?.[r.id] ?? null }))
+			.sort((a, b) => (a.e?.minutes ?? Infinity) - (b.e?.minutes ?? Infinity) || a.i - b.i)
 	);
 	let showAllResorts = $state(false);
 	const shownResorts = $derived(showAllResorts ? ordered : ordered.slice(0, 5));
@@ -300,7 +302,9 @@
 				class="chip mt-3 h-11 w-full rounded-2xl text-[14px] font-semibold"
 				onclick={() => (showAllResorts = !showAllResorts)}
 			>
-				{showAllResorts ? 'Show fewer' : `Show all ${ordered.length} Utah ski areas`}
+				{showAllResorts
+					? 'Show fewer'
+					: `Show all ${ordered.length} ${AREAS[region.current.area].name} ski areas`}
 			</button>
 		{/if}
 	</section>

@@ -1,6 +1,8 @@
 <script lang="ts">
 	// A status label that explains itself: hover (mouse) or tap (touch) opens a
 	// card with what the status means, why this road has it, and its sources.
+	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
+	import { agencyName } from '#lib/shared/agency.ts';
 	import type { CorridorStatus } from '#lib/shared/types.ts';
 	import { SOURCE_LABELS } from '#lib/shared/types.ts';
 	import { STATUS_META } from '#lib/app/status-meta.ts';
@@ -128,7 +130,9 @@
 		</p>
 		{#if c.status === 'DELAYS'}
 			<p class="mt-1 text-[15px] font-bold" style="color:var(--delays)">
-				{c.delayNote ? `Delay: ${c.delayNote} (UDOT)` : 'No delay estimate published by UDOT'}
+				{c.delayNote
+					? `Delay: ${c.delayNote} (${agencyName(CORRIDOR_BY_ID[c.id] ?? {})})`
+					: `No delay estimate published by ${agencyName(CORRIDOR_BY_ID[c.id] ?? {})}`}
 			</p>
 		{/if}
 		{#if c.condition}

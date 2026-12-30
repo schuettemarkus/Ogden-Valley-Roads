@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { cameraAgency } from '#lib/shared/agency.ts';
 	import { camTick, camUrl } from '#lib/app/camtick.svelte.ts';
 	import { favorites } from '#lib/app/favorites.svelte.ts';
 	import { clockStore } from '#lib/app/now.svelte.ts';
@@ -27,7 +28,7 @@
 		{#if enabled && !failed}
 			<img
 				src={camUrl(v.url, camTick.value)}
-				alt="UDOT camera: {cam.name}"
+				alt="{cameraAgency(cam.key)} camera: {cam.name}"
 				loading="lazy"
 				decoding="async"
 				width="400"
@@ -79,7 +80,7 @@
 				? loadedAt
 					? `Image loaded ${timeAgo(loadedAt, clockStore.now)}`
 					: 'Loading…'
-				: `UDOT status: ${v?.status ?? 'no view'}`}
+				: `${cameraAgency(cam.key)} status: ${v?.status ?? 'no view'}`}
 		</p>
 	</figcaption>
 </figure>

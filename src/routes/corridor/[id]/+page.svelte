@@ -122,7 +122,14 @@
 					{c.condition.segment} · <span class="nums">{clock(c.condition.lastUpdated)}</span>
 				</p>
 			{:else}
-				<p class="mt-3 text-ink-2">No UDOT road-condition report for this road.</p>
+				<p class="mt-3 text-ink-2">
+					{cfg.noReport ?? `No ${agencyName(cfg)} road-condition report for this road.`}
+					{#if cfg.infoUrl}
+						<a class="font-semibold underline" href={cfg.infoUrl} target="_blank" rel="noopener">
+							Open {cfg.infoUrl.replace(/^https?:\/\/(www\.)?/, '')}
+						</a>
+					{/if}
+				</p>
 			{/if}
 			{#if stations.length}
 				<ul class="mt-4 divide-y divide-line border-t border-line">

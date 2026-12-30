@@ -177,7 +177,10 @@ export async function handleEta(req: Request, ctx: ExecutionContext): Promise<Re
 			headers: { 'Content-Type': 'application/json' }
 		});
 	}
-	const pending = scope === 'near' ? RESORTS.filter((r) => !resorts[r.id]).map((r) => r.id) : [];
+	const pending =
+		scope === 'near'
+			? RESORTS.filter((r) => !resorts[r.id] && kmBetween(from, r.dest) <= FAR_KM).map((r) => r.id)
+			: [];
 	return new Response(
 		JSON.stringify({
 			from,
@@ -210,6 +213,9 @@ async function cached(
 	return v;
 }
 
+/** Single routes reach this far (all of Utah from anywhere in it; Tahoe from Reno or Sacramento). */
+const FAR_KM = 550;
+
 /** One matrix call; resorts out of matrix range or unreached are null. */
 async function matrixEta(from: Pt): Promise<EtaResult['resorts']> {
 	const resorts: EtaResult['resorts'] = Object.fromEntries(RESORTS.map((r) => [r.id, null]));
@@ -234,7 +240,8 @@ async function matrixEta(from: Pt): Promise<EtaResult['resorts']> {
 async function farEta(from: Pt): Promise<EtaResult['resorts']> {
 	const resorts = await matrixEta(from);
 	for (const r of RESORTS) {
-		if (resorts[r.id]) continue;
+		// Other areas (Tahoe from Utah, ~830 km) aren't routed: no one is driving there today.
+		if (resorts[r.id] || kmBetween(from, r.dest) > FAR_KM) continue;
 		await sleep(GAP_MS);
 		const t = await routeTime(from, [], r.dest);
 		resorts[r.id] = t && { minutes: t.minutes, miles: t.miles };

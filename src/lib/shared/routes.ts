@@ -80,7 +80,7 @@ const direct = (name: string, road: string, legs: string[], note?: string): Reso
 	note
 });
 
-/** Ski areas outside the valley: one approach, judged on their UDOT access roads. */
+/** Ski areas outside the valley: one approach, judged on their access roads (UDOT, Caltrans, NDOT). */
 const STATEWIDE_RESORTS: Record<ResortId, ResortRoutes> = {
 	alta: direct('Alta', 'Little Cottonwood Canyon', ['little-cottonwood']),
 	snowbird: direct('Snowbird', 'Little Cottonwood Canyon', ['little-cottonwood']),
@@ -103,7 +103,25 @@ const STATEWIDE_RESORTS: Record<ResortId, ResortRoutes> = {
 		'Cherry Peak is reached on local roads UDOT does not report on.'
 	),
 	'brian-head': direct('Brian Head', 'SR-143 from Parowan', ['sr-143']),
-	'eagle-point': direct('Eagle Point', 'SR-153 from Beaver', ['sr-153'])
+	'eagle-point': direct('Eagle Point', 'SR-153 from Beaver', ['sr-153']),
+	// Lake Tahoe: the last state highway into each resort.
+	palisades: direct('Palisades Tahoe', 'SR-89 from Truckee or Tahoe City', ['sr-89-north']),
+	northstar: direct('Northstar', 'SR-267 Brockway Summit', ['sr-267']),
+	'sugar-bowl': direct('Sugar Bowl', 'I-80 Donner Summit', ['i80-donner']),
+	boreal: direct('Boreal', 'I-80 Donner Summit', ['i80-donner']),
+	'donner-ski-ranch': direct('Donner Ski Ranch', 'I-80 Donner Summit', ['i80-donner']),
+	'tahoe-donner': direct(
+		'Tahoe Donner',
+		'Local roads in Truckee',
+		[],
+		'Tahoe Donner is reached on Truckee town roads Caltrans does not report on.'
+	),
+	homewood: direct('Homewood', 'SR-89 West Shore', ['sr-89-west']),
+	'mt-rose': direct('Mt Rose', 'Mt Rose Highway (SR-431)', ['nv-431']),
+	'diamond-peak': direct('Diamond Peak', 'SR-28 to Incline Village', ['sr-28-north', 'nv-28']),
+	heavenly: direct('Heavenly', 'Kingsbury Grade or US-50 in town', ['nv-207']),
+	kirkwood: direct('Kirkwood', 'Luther Pass + Carson Pass', ['sr-89-luther', 'sr-88-carson']),
+	'sierra-at-tahoe': direct('Sierra-at-Tahoe', 'US-50 Echo Summit', ['us-50-echo'])
 };
 
 const RESORT_APPROACHES: Record<ResortId, ResortRoutes> = { ...VALLEY_RESORTS, ...STATEWIDE_RESORTS };

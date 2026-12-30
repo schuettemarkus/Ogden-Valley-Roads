@@ -409,7 +409,7 @@ const CSP = [
 	"default-src 'self'",
 	`script-src 'self' ${inline.join(' ')}`,
 	"style-src 'self' 'unsafe-inline'",
-	"img-src 'self' data: blob: https://www.udottraffic.utah.gov https://udottraffic.utah.gov https://tiles.openfreemap.org",
+	"img-src 'self' data: blob: https://www.udottraffic.utah.gov https://udottraffic.utah.gov https://tiles.openfreemap.org https://cwwp2.dot.ca.gov",
 	"connect-src 'self' https://tiles.openfreemap.org",
 	"font-src 'self'",
 	"worker-src 'self' blob:",

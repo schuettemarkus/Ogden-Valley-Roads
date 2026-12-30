@@ -33,7 +33,7 @@
 		</ul>
 	</nav>
 	<p class="mx-auto mt-4 max-w-md text-center text-[12px] leading-[17px]">
-		UT Roads is an independent app, not affiliated with or endorsed by UDOT. Always obey posted signs and
-		check the Utah Avalanche Center before backcountry travel. © {year} UT Roads.
+		UT Roads is an independent app, not affiliated with or endorsed by UDOT, Caltrans or any road agency.
+		Always obey posted signs and check your local avalanche center before backcountry travel. © {year} UT Roads.
 	</p>
 </footer>

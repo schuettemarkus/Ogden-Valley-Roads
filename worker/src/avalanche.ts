@@ -1,5 +1,5 @@
 // Avalanche danger from the National Avalanche Center's public map layer
-// (api.avalanche.org, no key). Ratings are the Utah Avalanche Center's own.
+// (api.avalanche.org, no key). Ratings are each center's own (UAC, Sierra Avalanche Center).
 import type { AvalancheZone } from '../../src/lib/shared/types';
 
 export const NAC_MAP_LAYER = 'https://api.avalanche.org/v2/public/products/map-layer';
@@ -23,18 +23,22 @@ export function nacTime(s: unknown): number | null {
 export function normalizeAvalanche(raw: unknown): AvalancheZone[] {
 	const features = (raw as Raw)?.features;
 	if (!Array.isArray(features)) throw new Error('avalanche.org: no features');
-	return features
-		.map((f: Raw) => f.properties ?? {})
-		.filter((p: Raw) => p.center_id === 'UAC' && typeof p.name === 'string')
-		.map((p: Raw) => ({
-			name: p.name,
-			danger: String(p.danger ?? 'no rating'),
-			level: typeof p.danger_level === 'number' ? p.danger_level : -1,
-			color: typeof p.color === 'string' ? p.color : null,
-			travelAdvice: String(p.travel_advice ?? ''),
-			validFrom: nacTime(p.start_date),
-			validUntil: nacTime(p.end_date),
-			link: String(p.link ?? 'https://utahavalanchecenter.org'),
-			warning: p.warning?.product ? String(p.warning.product) : null
-		}));
+	return (
+		features
+			.map((f: Raw) => f.properties ?? {})
+			// Utah Avalanche Center and Sierra Avalanche Center (Lake Tahoe).
+			.filter((p: Raw) => (p.center_id === 'UAC' || p.center_id === 'SAC') && typeof p.name === 'string')
+			.map((p: Raw) => ({
+				name: p.name,
+				center: String(p.center_id),
+				danger: String(p.danger ?? 'no rating'),
+				level: typeof p.danger_level === 'number' ? p.danger_level : -1,
+				color: typeof p.color === 'string' ? p.color : null,
+				travelAdvice: String(p.travel_advice ?? ''),
+				validFrom: nacTime(p.start_date),
+				validUntil: nacTime(p.end_date),
+				link: String(p.link ?? 'https://utahavalanchecenter.org'),
+				warning: p.warning?.product ? String(p.warning.product) : null
+			}))
+	);
 }

@@ -2,7 +2,7 @@
 // normalize, merge with the previous snapshot's last good data, compute
 // corridor statuses and write one snapshot to KV.
 
-import { NWS_POINTS } from '../../src/lib/corridors';
+import { ALL_CORRIDORS, NWS_POINTS } from '../../src/lib/corridors';
 import type { NwsPoint, Snapshot, SourceHealth, SourceName } from '../../src/lib/shared/types';
 import { buildSnapshot, emptyParts, type Parts } from './build';
 import * as N from './normalize';
@@ -13,6 +13,14 @@ import { normalizeSeason, SEASON_KEY, seasonUrls } from './season';
 import { NAC_MAP_LAYER, normalizeAvalanche } from './avalanche';
 import { normalizeOutlook, outlookUrl } from './outlook';
 import { SKI_UTAH, SKI_UTAH_MAIN, parseSkiUtahDetail, parseSkiUtahMain, skiUtahDetailUrl } from './skiutah';
+import {
+	caltransUrls,
+	isCaltrans,
+	normalizeCaltransCameras,
+	normalizeChainControls,
+	normalizeLaneClosures
+} from './caltrans';
+import { RESORTS } from '../../src/lib/resorts';
 
 export const USER_AGENT = 'UTRoads/1.0 (+https://github.com/schuettemarkus/Ogden-Valley-Roads)';
 export const UDOT_BASE = 'https://www.udottraffic.utah.gov/api/';
@@ -38,13 +46,13 @@ const UDOT_JOBS: Job[] = [
 		source: 'udot-events',
 		every: 2 * MIN,
 		udot: 'v2/get/event',
-		apply: (r, p, n) => (p.events = N.normalizeEvents(r, n)).length
+		apply: (r, p, n) => keepOthers(p, 'events', N.normalizeEvents(r, n))
 	},
 	{
 		source: 'udot-roadconditions',
 		every: 2 * MIN,
 		udot: 'v3/get/roadconditions',
-		apply: (r, p, n) => (p.roadConditions = N.normalizeRoadConditions(r, n)).length
+		apply: (r, p, n) => keepOthers(p, 'roadConditions', N.normalizeRoadConditions(r, n))
 	},
 	{
 		source: 'udot-messagesigns',
@@ -81,7 +89,7 @@ const UDOT_JOBS: Job[] = [
 		source: 'udot-cameras',
 		every: 30 * MIN,
 		udot: 'v2/get/cameras',
-		apply: (r, p) => (p.cameras = N.normalizeCameras(r)).length
+		apply: (r, p) => keepOthers(p, 'cameras', N.normalizeCameras(r))
 	},
 	{
 		source: 'udot-futuredrivingconditions',
@@ -90,6 +98,19 @@ const UDOT_JOBS: Job[] = [
 		apply: (r, p, n) => (p.drivingForecasts = N.normalizeDrivingForecasts(r, n)).length
 	}
 ];
+
+/**
+ * UDOT and Caltrans share the events / road-condition / camera lists: each feed
+ * replaces only its own entries (Caltrans cameras are "CT:…", its roads are tagged).
+ */
+type Shared = 'events' | 'roadConditions' | 'cameras';
+const fromCaltrans = (x: { corridorId: string | null; key?: string }) =>
+	x.key ? x.key.startsWith('CT:') : isCaltrans(x.corridorId ?? '');
+function keepOthers<K extends Shared>(p: Parts, k: K, fresh: Parts[K], caltrans = false): number {
+	const others = (p[k] as Parts[K][number][]).filter((x) => fromCaltrans(x) !== caltrans);
+	(p[k] as Parts[K][number][]) = [...fresh, ...others];
+	return fresh.length;
+}
 
 /** Due if never fetched, or the interval has elapsed. */
 function isDue(h: SourceHealth | undefined, every: number, now: number): boolean {
@@ -226,6 +247,52 @@ export async function poll(
 		);
 	}
 
+	// Caltrans (Lake Tahoe): chain controls every 4 min (they change through a storm),
+	// lane closures every 10, cameras every 60 (large files; images update on their own).
+	if (isDue(sources['caltrans-cc'], 4 * MIN, now)) {
+		tasks.push(
+			record('caltrans-cc', async () => {
+				const { conditions, closures } = normalizeChainControls(
+					await Promise.all(caltransUrls('cc').map((u) => get(u)))
+				);
+				keepOthers(parts, 'roadConditions', conditions, true);
+				// Chain-control closures sit with the lane-closure events (both Caltrans).
+				parts.events = [
+					...parts.events.filter((e) => !(isCaltrans(e.corridorId) && e.subType === 'chain control')),
+					...closures
+				];
+				return conditions.length + closures.length;
+			})
+		);
+	}
+	if (isDue(sources['caltrans-lcs'], 10 * MIN, now)) {
+		tasks.push(
+			record('caltrans-lcs', async () => {
+				const fresh = normalizeLaneClosures(await Promise.all(caltransUrls('lcs').map((u) => get(u))), now);
+				parts.events = [
+					...parts.events.filter((e) => !(isCaltrans(e.corridorId) && e.subType !== 'chain control')),
+					...fresh
+				];
+				return fresh.length;
+			})
+		);
+	}
+	if (isDue(sources['caltrans-cctv'], 60 * MIN, now) && !isDue(sources['udot-cameras'], 30 * MIN, now)) {
+		tasks.push(
+			record('caltrans-cctv', async () => {
+				const wanted = new Set([
+					...ALL_CORRIDORS.flatMap((c) => c.cameraKeys),
+					...RESORTS.flatMap((r) => r.cameraKeys)
+				]);
+				const cams = normalizeCaltransCameras(
+					await Promise.all(caltransUrls('cctv').map((u) => get(u))),
+					wanted
+				);
+				return keepOthers(parts, 'cameras', cams, true);
+			})
+		);
+	}
+
 	// Season snow depth per ski area (this season + last), every 6 h, into its own KV key.
 	if (env.SNAPSHOT && isDue(sources['nrcs-season'], 360 * MIN, now)) {
 		tasks.push(
@@ -331,13 +398,23 @@ export async function poll(
 			alertsFetchedAt: null
 		};
 	}
-	if (isDue(sources['nws-forecast'], 30 * MIN, now)) {
+	if (isDue(sources['nws-forecast'], 2 * MIN, now)) {
 		tasks.push(
 			record('nws-forecast', async () => {
 				let ok = 0;
 				const errors: string[] = [];
+				// At most 10 points a run, stalest first: keeps each run under the
+				// Workers subrequest limit now that there are 30+ points.
+				const due = NWS_POINTS.filter((p) => p.periods !== false)
+					.filter(
+						(p) => !weather[p.key].forecast || now - weather[p.key].forecast!.fetchedAt >= 30 * MIN - 20_000
+					)
+					.sort(
+						(a, b) => (weather[a.key].forecast?.fetchedAt ?? 0) - (weather[b.key].forecast?.fetchedAt ?? 0)
+					)
+					.slice(0, 10);
 				await Promise.all(
-					NWS_POINTS.filter((p) => p.periods !== false).map(async (p) => {
+					due.map(async (p) => {
 						try {
 							const w = weather[p.key];
 							if (!w.forecastUrl || w.zones.length === 0) Object.assign(w, await resolvePoint(get, p));
@@ -348,8 +425,10 @@ export async function poll(
 						}
 					})
 				);
+				const have = Object.values(weather).filter((w) => w.forecast).length;
+				if (due.length === 0) return have;
 				if (ok === 0) throw new Error(errors.join('; ') || 'no forecasts');
-				return ok;
+				return have;
 			})
 		);
 	}
@@ -388,7 +467,7 @@ export async function poll(
 
 	tasks.push(
 		record('nws-alerts', async () => {
-			const raw = await get('https://api.weather.gov/alerts/active?area=UT');
+			const raw = await get('https://api.weather.gov/alerts/active?area=UT,CA,NV');
 			let n = 0;
 			for (const w of Object.values(weather)) {
 				if (w.zones.length === 0) continue; // zones resolve with the first forecast fetch

@@ -27,7 +27,8 @@
 	const now = $derived(clockStore.now);
 	const stale = $derived(freshness(snap, now) === 'unavailable');
 
-	const TZ = $derived(AREAS[region.current.area].tz);
+	const AREA = $derived(AREAS[region.current.area]);
+	const TZ = $derived(AREA.tz);
 	const hm = (t: number | null | undefined) =>
 		t ? new Date(t).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }) : '—';
 	const dayName = (t: number) =>
@@ -87,12 +88,14 @@
 
 	// Zones: yours first, then rated zones, then those without a rating.
 	const zones = $derived(
-		[...(snap?.avalanche ?? [])].sort(
-			(a, b) =>
-				Number(b.name === region.current.avalanche) - Number(a.name === region.current.avalanche) ||
-				Number(b.level >= 0) - Number(a.level >= 0) ||
-				a.name.localeCompare(b.name)
-		)
+		(snap?.avalanche ?? [])
+			.filter((z) => (z.center ?? 'UAC') === AREA.avalancheCenterId)
+			.sort(
+				(a, b) =>
+					Number(b.name === region.current.avalanche) - Number(a.name === region.current.avalanche) ||
+					Number(b.level >= 0) - Number(a.level >= 0) ||
+					a.name.localeCompare(b.name)
+			)
 	);
 	const ZONE_KEY = 'ovroads:bc-zone:v1';
 	let picked = $state<string | null>(null);
@@ -141,14 +144,15 @@
 		snap && zr
 			? [
 					...new Map(
-						[zr.weather, ...zr.storm]
-							.flatMap((k) => snap.weather[k]?.alerts ?? [])
-							.map((a) => [a.event + (a.headline ?? ''), a])
+						[zr.weather, ...zr.storm].flatMap((k) => snap.weather[k]?.alerts ?? []).map((a) => [a.event, a])
 					).values()
 				]
 			: []
 	);
 	const sun = $derived(wx ? daylight(now, wx.lat, wx.lon) : null);
+	/** "Wed 5 AM" in the region's time zone. */
+	const untilText = (iso: string) =>
+		new Date(iso).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', timeZone: TZ });
 	const roads = $derived(
 		snap && zr
 			? zr.access
@@ -173,7 +177,7 @@
 </script>
 
 <svelte:head>
-	<title>Utah backcountry morning report — avalanche danger, overnight snow — UT Roads</title>
+	<title>{AREA.name} backcountry morning report — avalanche danger, overnight snow — UT Roads</title>
 </svelte:head>
 
 <h1 class="tight mt-4 text-[32px] leading-[36px] font-bold">Backcountry</h1>
@@ -258,21 +262,23 @@
 		{:else}
 			<p class="tight mt-6 text-[28px] font-extrabold">No rating issued</p>
 			<p class="mt-1 text-[14px] text-white/70">
-				{zone?.name ?? zoneName} has no danger rating today. Watch for signs of unstable snow, and check the Utah
-				Avalanche Center before you go.
+				{zone?.name ?? zoneName} has no danger rating today. Watch for signs of unstable snow, and check the
+				{AREA.avalancheCenter} before you go.
 			</p>
 		{/if}
 
 		{#if issue.state === 'today'}
 			<p class="mt-4 text-[13px] text-white/60">
-				Utah Avalanche Center · issued {when(issue.issuedAt)}{issue.until
+				{AREA.avalancheCenter} · issued {when(issue.issuedAt)}{issue.until
 					? ` · good until ${when(issue.until)}`
 					: ''}
 			</p>
 		{:else if issue.state === 'earlier'}
 			<p class="mt-4 rounded-2xl bg-[#f7c948]/15 px-4 py-3 text-[14px] leading-[19px] text-[#ffe08a]">
-				<b>Today's forecast isn't out yet.</b> This is the rating issued {when(issue.issuedAt)}. UAC usually
-				posts the new one between 6 and 7:30 AM — we check every 10 minutes.
+				<b>Today's forecast isn't out yet.</b> This is the rating issued {when(issue.issuedAt)}.
+				{AREA.id === 'utah'
+					? 'UAC usually posts the new one between 6 and 7:30 AM — we check every 10 minutes.'
+					: 'The new one usually posts in the early morning — we check every 10 to 30 minutes.'}
 			</p>
 		{/if}
 
@@ -281,10 +287,15 @@
 				⚠ {zone.warning} in effect — read it before you go.
 			</p>
 		{/if}
+		<!-- NWS alerts, one line each: what it is and when it ends (the full text is on weather.gov). -->
 		{#each alerts as a (a.id)}
-			<p class="mt-3 rounded-2xl bg-white/10 px-4 py-3 text-[14px] leading-[19px]">
-				<b>{a.event}</b>{a.headline ? ` — ${a.headline}` : ''}
-				<span class="block text-[12px] text-white/55">National Weather Service</span>
+			<p
+				class="mt-3 flex items-center gap-2 rounded-2xl bg-white/10 px-4 py-2.5 text-[14px] leading-[19px]"
+				title={a.headline ?? a.event}
+			>
+				<span aria-hidden="true">⚠</span>
+				<b>{a.event}</b>
+				{#if a.ends}<span class="nums text-white/70">· until {untilText(a.ends)}</span>{/if}
 			</p>
 		{/each}
 
@@ -302,7 +313,7 @@
 				data-plain
 				class="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-white/12 px-5 text-[15px] font-semibold ring-1 ring-white/20 hover:bg-white/18"
 			>
-				Read the full UAC forecast
+				Read the full forecast
 				<svg
 					viewBox="0 0 24 24"
 					class="size-4"
@@ -597,8 +608,7 @@
 	</section>
 
 	<p class="mt-6 text-[12px] leading-[17px] text-ink-3">
-		Danger ratings and travel advice: Utah Avalanche Center via avalanche.org. Snow: NRCS SNOTEL. Weather:
-		National Weather Service. Roads: UDOT. UT Roads is an independent app — the forecast, not this summary, is
-		the authority.
+		Danger ratings and travel advice: {AREA.avalancheCenter} via avalanche.org. Snow: NRCS SNOTEL. Weather: National
+		Weather Service. Roads: UDOT. UT Roads is an independent app — the forecast, not this summary, is the authority.
 	</p>
 {/if}

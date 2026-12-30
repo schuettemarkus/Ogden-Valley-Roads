@@ -25,7 +25,10 @@ export type SourceName =
 	| 'nws-snowfall'
 	| 'open-meteo'
 	| 'ski-utah'
-	| 'nrcs-season';
+	| 'nrcs-season'
+	| 'caltrans-cc'
+	| 'caltrans-lcs'
+	| 'caltrans-cctv';
 
 export const SOURCE_LABELS: Record<SourceName, string> = {
 	'udot-events': 'UDOT Traffic — events',
@@ -46,7 +49,10 @@ export const SOURCE_LABELS: Record<SourceName, string> = {
 	'nac-avalanche': 'Utah Avalanche Center via avalanche.org',
 	'nws-snowfall': 'National Weather Service — snowfall forecast',
 	'open-meteo': 'Open-Meteo — 16-day model outlook',
-	'ski-utah': 'Ski Utah — resort snow report (lifts, runs, base)'
+	'ski-utah': 'Ski Utah — resort snow report (lifts, runs, base)',
+	'caltrans-cc': 'Caltrans — chain controls (Lake Tahoe)',
+	'caltrans-lcs': 'Caltrans — lane closures (Lake Tahoe)',
+	'caltrans-cctv': 'Caltrans — cameras (Lake Tahoe)'
 };
 
 export interface SourceHealth {
@@ -321,6 +327,8 @@ export interface ResortReport {
 
 export interface AvalancheZone {
 	name: string;
+	/** avalanche.org center id ("UAC", "SAC"); missing on snapshots from before Tahoe = UAC. */
+	center?: string;
 	/** "low" | "moderate" | "considerable" | "high" | "extreme" | "no rating" — as published. */
 	danger: string;
 	level: number;

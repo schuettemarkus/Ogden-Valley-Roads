@@ -12,3 +12,6 @@ export const AGENCY_NAME: Record<Agency, string> = {
 
 /** "UDOT", "Caltrans"… for a corridor config (UDOT when unset). */
 export const agencyName = (c: { agency?: Agency }) => AGENCY_NAME[c.agency ?? 'udot'];
+
+/** Camera owner from its key: Caltrans cameras are "CT:…", the rest are UDOT's. */
+export const cameraAgency = (key: string) => (key.startsWith('CT:') ? 'Caltrans' : 'UDOT');

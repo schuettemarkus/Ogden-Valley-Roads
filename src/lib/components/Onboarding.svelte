@@ -4,6 +4,7 @@
 	// ask), then walks through the four tabs: each step switches to that tab and spotlights its main
 	// feature and its tab button. Last: notifications and "add to home screen".
 	// Every number shown is live data; nothing is a mock-up.
+	import { AREAS } from '#lib/regions.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
@@ -150,23 +151,24 @@
 	});
 
 	// Copy for the four tab steps, each with one live fact.
+	const A = $derived(AREAS[region.current.area]);
 	const copy = $derived(
 		{
 			resorts: {
 				title: 'Heading to the hill?',
-				text: 'Every Utah ski area by drive time from you, with lifts, runs, new snow and the road to get there. Tap a time to start navigation.'
+				text: `Every ${A.name} ski area by drive time from you, with lifts, runs, new snow and the road to get there. Tap a time to start navigation.`
 			},
 			backcountry: {
 				title: 'The morning report',
-				text: "Today's avalanche danger from the Utah Avalanche Center, what the snow stations saw overnight, mountain weather and first light."
+				text: `Today's avalanche danger from the ${A.avalancheCenter}, what the snow stations saw overnight, mountain weather and first light.`
 			},
 			roads: {
 				title: 'Know before you drive',
-				text: `Closures, chain laws and delays from UDOT for the ${R.corridorIds.length} canyon and access roads near you, on a live map. Refreshed every 2 minutes.`
+				text: `Closures, chain laws and delays from ${A.roads} for the ${R.corridorIds.length} canyon and access roads near you, on a live map. Refreshed every 2 minutes.`
 			},
 			cameras: {
 				title: 'See it for yourself',
-				text: `${camCount || 'Every'} UDOT camera${camCount === 1 ? '' : 's'} on your roads and at the resorts, refreshed every minute. Star the ones you check most.`
+				text: `${camCount || 'Every'} ${A.roads} camera${camCount === 1 ? '' : 's'} on your roads and at the resorts, refreshed every minute. Star the ones you check most.`
 			}
 		}[cur.target ?? 'resorts']!
 	);

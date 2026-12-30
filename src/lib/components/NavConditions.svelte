@@ -3,7 +3,7 @@
 	// SNOTEL depth gain; settling reads as 0″), the storm watch (NWS forecast snow,
 	// next 7 days), then avalanche danger (UAC).
 	import type { Snapshot } from '#lib/shared/types.ts';
-	import type { Region } from '#lib/regions.ts';
+	import { AREAS, type Region } from '#lib/regions.ts';
 
 	let { snap, region }: { snap: Snapshot; region: Region } = $props();
 
@@ -58,8 +58,8 @@
 	target="_blank"
 	rel="noopener"
 	class="nav-chip"
-	title="Avalanche danger, {region.avalanche}: {avyText} · Utah Avalanche Center"
-	aria-label="Avalanche danger: {avyText} (Utah Avalanche Center)"
+	title="Avalanche danger, {region.avalanche}: {avyText} · {AREAS[region.area].avalancheCenter}"
+	aria-label="Avalanche danger: {avyText} ({AREAS[region.area].avalancheCenter})"
 >
 	<span class="text-ink-3">
 		<span class="max-sm:hidden">Avalanche</span><span class="sm:hidden">Avy</span>

@@ -2,6 +2,7 @@
 	import { tz } from '#lib/tz.ts';
 	import { ALL_CORRIDORS, CORRIDOR_BY_ID } from '#lib/corridors.ts';
 	import { RESORTS } from '#lib/resorts.ts';
+	import { AREAS, areaCorridorIds, areaResortIds } from '#lib/regions.ts';
 	import { region } from '#lib/app/region.svelte.ts';
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import { favorites } from '#lib/app/favorites.svelte.ts';
@@ -13,21 +14,25 @@
 	const mine = $derived(
 		favorites.ids.map((k) => cams.find((c) => c.key === k)).filter((c): c is Camera => !!c)
 	);
+	const inArea = $derived(areaCorridorIds(region.current.area));
+	const resortsHere = $derived(areaResortIds(region.current.area));
 	const groups = $derived(
 		// This region's roads first, then every other covered road.
 		[
 			...region.current.corridorIds.map((id) => CORRIDOR_BY_ID[id]),
-			...ALL_CORRIDORS.filter((c) => !region.current.corridorIds.includes(c.id))
+			...ALL_CORRIDORS.filter((c) => !region.current.corridorIds.includes(c.id) && inArea.has(c.id))
 		]
 			.map((c) => ({ c, cams: cams.filter((x) => x.corridorId === c.id) }))
 			.filter((g) => g.cams.length)
 	);
 	// Cameras a ski area lists that sit off our roads (e.g. US-91 for Cherry Peak).
 	const offRoad = $derived(
-		RESORTS.map((r) => ({
-			r,
-			cams: cams.filter((x) => !x.corridorId && r.cameraKeys.includes(x.key))
-		})).filter((g) => g.cams.length)
+		RESORTS.filter((r) => resortsHere.has(r.id))
+			.map((r) => ({
+				r,
+				cams: cams.filter((x) => !x.corridorId && r.cameraKeys.includes(x.key))
+			}))
+			.filter((g) => g.cams.length)
 	);
 	let viewer = $state<{ list: Camera[]; start: number } | null>(null);
 </script>
@@ -36,7 +41,8 @@
 
 <h1 class="tight text-[32px] leading-[36px] font-bold">Cameras</h1>
 <p class="mt-1 text-ink-2">
-	UDOT traffic cameras, refreshed every 60 seconds. Tap to enlarge; star to pin to your status screen.
+	{AREAS[region.current.area].roads} traffic cameras, refreshed every 60 seconds. Tap to enlarge; star to pin to
+	your status screen.
 </p>
 
 {#if !snapshot.data}

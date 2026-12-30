@@ -48,7 +48,7 @@ export function isActive(e: RoadEvent, now: number): boolean {
 
 /** Pavement reports that still mean a normal, open road. "Wet" is routine in the canyons. */
 function isPassable(road: string): boolean {
-	return /^\s*(dry|wet)\s*$/i.test(road);
+	return /^\s*(dry|wet|no chain controls)\s*$/i.test(road);
 }
 
 function isDry(road: string): boolean {
@@ -231,19 +231,26 @@ export function computeCorridorStatus(i: StatusInputs): CorridorStatus {
 			return result('UNKNOWN', 'Seasonal closure notices unavailable — cannot confirm the road is open', []);
 		}
 		if (fresh.length === reported.length && i.eventsAvailable) {
+			const chains = reported.every((c) => /no chain controls/i.test(c.roadCondition));
 			const wet = reported.some((c) => !isDry(c.roadCondition));
 			return result(
 				'OPEN',
-				wet
-					? 'Open — wet pavement reported, no restrictions or closures'
-					: 'Dry, no restrictions or closures reported',
+				chains
+					? 'No chain controls or closures reported'
+					: wet
+						? 'Open — wet pavement reported, no restrictions or closures'
+						: 'Dry, no restrictions or closures reported',
 				reported.map(conditionRef)
 			);
 		}
 		if (!i.eventsAvailable) {
 			return result('UNKNOWN', 'Closure feed unavailable — cannot confirm the road is open', []);
 		}
-		return result('UNKNOWN', 'UDOT road-condition report is more than 24 h old', reported.map(conditionRef));
+		return result(
+			'UNKNOWN',
+			`${agencyName(corridor)} road-condition report is more than 24 h old`,
+			reported.map(conditionRef)
+		);
 	}
 
 	return result('UNKNOWN', corridor.noReport ?? `No ${agencyName(corridor)} report for this road`, []);

@@ -11,7 +11,7 @@ export function outlookUrl(): string {
 	u.searchParams.set('longitude', RESORTS.map((r) => r.dest.lon).join(','));
 	u.searchParams.set('daily', 'snowfall_sum,temperature_2m_max,weather_code');
 	u.searchParams.set('forecast_days', '16');
-	u.searchParams.set('timezone', 'America/Denver');
+	u.searchParams.set('timezone', 'auto'); // each ski area's own (Utah: Mountain, Tahoe: Pacific)
 	u.searchParams.set('temperature_unit', 'fahrenheit');
 	u.searchParams.set('precipitation_unit', 'inch');
 	return u.toString();

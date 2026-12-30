@@ -5,6 +5,8 @@
 	//    season vs. the same date last season, and the whole season as a chart.
 	// SNOTEL measures depth on the ground (it settles), not snowfall.
 	import { onMount } from 'svelte';
+	import { AREAS, areaResortIds } from '#lib/regions.ts';
+	import { region } from '#lib/app/region.svelte.ts';
 	import { RESORTS } from '#lib/resorts.ts';
 	import { reportFor } from '#lib/resort-report.ts';
 	import type { Snapshot } from '#lib/shared/types.ts';
@@ -57,30 +59,33 @@
 	];
 
 	const at = (xs: [number, number][], day: number) => xs.find(([d]) => d === day)?.[1] ?? null;
+	const inArea = $derived(areaResortIds(region.current.area));
 	const rows = $derived(
-		RESORTS.map((r) => {
-			const rep = reportFor(snap, r.id);
-			const st = r.snotel ? season?.stations[r.snotel] : undefined;
-			const latest = st?.now.at(-1) ?? null;
-			const depth = latest?.[1] ?? null;
-			const lastYear = latest && st ? at(st.last, latest[0]) : null;
-			return {
-				r,
-				st,
-				seasonIn: rep?.seasonIn ?? null,
-				baseIn: rep?.baseIn ?? null,
-				depth,
-				expected: snap.weather[r.nws]?.snow7d?.inches ?? null,
-				diff: depth !== null && lastYear !== null ? depth - lastYear : null
-			};
-		}).sort((a, b) => {
-			// Blank cells always sink to the bottom, whichever way the column is sorted.
-			const av = a[sortBy];
-			const bv = b[sortBy];
-			if (av === null || bv === null)
-				return av === bv ? a.r.name.localeCompare(b.r.name) : av === null ? 1 : -1;
-			return (desc ? bv - av : av - bv) || a.r.name.localeCompare(b.r.name);
-		})
+		RESORTS.filter((r) => inArea.has(r.id))
+			.map((r) => {
+				const rep = reportFor(snap, r.id);
+				const st = r.snotel ? season?.stations[r.snotel] : undefined;
+				const latest = st?.now.at(-1) ?? null;
+				const depth = latest?.[1] ?? null;
+				const lastYear = latest && st ? at(st.last, latest[0]) : null;
+				return {
+					r,
+					st,
+					seasonIn: rep?.seasonIn ?? null,
+					baseIn: rep?.baseIn ?? null,
+					depth,
+					expected: snap.weather[r.nws]?.snow7d?.inches ?? null,
+					diff: depth !== null && lastYear !== null ? depth - lastYear : null
+				};
+			})
+			.sort((a, b) => {
+				// Blank cells always sink to the bottom, whichever way the column is sorted.
+				const av = a[sortBy];
+				const bv = b[sortBy];
+				if (av === null || bv === null)
+					return av === bv ? a.r.name.localeCompare(b.r.name) : av === null ? 1 : -1;
+				return (desc ? bv - av : av - bv) || a.r.name.localeCompare(b.r.name);
+			})
 	);
 	const signed = (n: number) => (n > 0 ? `+${n}″` : n < 0 ? `−${Math.abs(n)}″` : '±0″');
 
@@ -145,8 +150,8 @@
 		<!-- Fixed layout: number columns keep their width and long names truncate. -->
 		<table class="w-full table-fixed text-[14px]">
 			<caption class="sr-only">
-				Utah ski areas with season snowfall, base, snow depth and forecast snow for the next 7 days. Column
-				headers sort the table.
+				{AREAS[region.current.area].name} ski areas with season snowfall, base, snow depth and forecast snow for
+				the next 7 days. Column headers sort the table.
 			</caption>
 			<thead class="text-left text-[11px] tracking-wide text-ink-3 uppercase">
 				<tr class="border-b border-line">
@@ -221,8 +226,9 @@
 		</table>
 	</div>
 	<p class="mt-2 text-[12px] leading-[17px] text-ink-3">
-		Season and base: reported by each resort (Ski Utah). Depth: snow on the ground at the nearest NRCS SNOTEL
-		station{season
+		Season and base: reported by each resort{region.current.area === 'utah'
+			? ' (Ski Utah)'
+			: ' (none published for this area yet)'}. Depth: snow on the ground at the nearest NRCS SNOTEL station{season
 			? `, ${new Date(season.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
 			: ''}. Next 7 days: National Weather Service forecast snow. {failed
 			? 'SNOTEL season data is unavailable right now.'

@@ -60,6 +60,8 @@ export interface CorridorConfig {
 	geometry?: { polyline: string; source: string };
 	/** Why UDOT has no report here (shown instead of "No UDOT report"). Must quote a fact, not a status. */
 	noReport?: string;
+	/** Where to check this road yourself when we have no feed (shown as a link). */
+	infoUrl?: string;
 }
 
 /** Valley-wide filter box. Tuned against the 2026-12-07 recordings. */
@@ -421,8 +423,190 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 	})
 ];
 
-/** Every corridor the poller resolves: the valley roads plus statewide access roads. */
-export const ALL_CORRIDORS: CorridorConfig[] = [...CORRIDORS, ...STATEWIDE_CORRIDORS];
+/**
+ * Lake Tahoe roads (California + Nevada). California roads come from Caltrans CWWP2
+ * (chain controls, lane closures, cameras), matched by route + box; boxes were drawn
+ * around the live chain-control points on 2026-12-29 so each point lands on one road.
+ * Cameras are "CT:<Caltrans image name>" (the name in the image URL is stable).
+ * Nevada roads have no feed we may use (NDOT isn't issuing API keys; nvroads.com's
+ * robots.txt disallows its data endpoints), so they say so and link to nvroads.com.
+ */
+type TahoeInput = Omit<Parameters<typeof statewide>[0], 'roadConditionSegments'>;
+const caltrans = (c: TahoeInput): CorridorConfig =>
+	statewide({ agency: 'caltrans', roadConditionSegments: [], ...c });
+const NDOT_NO_FEED = "NDOT isn't sharing live road data with apps right now. Check nvroads.com.";
+const ndot = (c: Omit<TahoeInput, 'bbox'>): CorridorConfig =>
+	statewide({
+		agency: 'ndot',
+		roadConditionSegments: [],
+		bbox: [0, 0, 0, 0],
+		noReport: NDOT_NO_FEED,
+		infoUrl: 'https://www.nvroads.com',
+		...c
+	});
+
+const TAHOE_CORRIDORS: CorridorConfig[] = [
+	caltrans({
+		id: 'i80-donner',
+		name: 'I-80 Donner Summit',
+		route: 'I-80',
+		extent: 'Baxter to Truckee',
+		routes: ['I-80'],
+		bbox: [39.19, -120.8, 39.36, -120.175],
+		cameraKeys: [
+			'CT:hwy80atwhitmoregrade',
+			'CT:hwy80atkingvalewb',
+			'CT:hwy80atsodaspringseb',
+			'CT:hwy80atcastlepeak',
+			'CT:hwy80atdonnersummit',
+			'CT:hwy80atdonnerlake'
+		],
+		nwsPoint: 'sugar-bowl'
+	}),
+	caltrans({
+		id: 'i80-truckee-reno',
+		name: 'I-80 Truckee to Reno',
+		route: 'I-80',
+		extent: 'Truckee to the Nevada line',
+		routes: ['I-80'],
+		bbox: [39.31, -120.175, 39.53, -119.9],
+		cameraKeys: [
+			'CT:hwy80atoldagsta',
+			'CT:hwy80athwy89',
+			'CT:hwy80at267',
+			'CT:hwy80attruckeescales',
+			'CT:hwy80atfloriston'
+		],
+		nwsPoint: 'truckee'
+	}),
+	caltrans({
+		id: 'sr-89-north',
+		name: 'SR-89 Truckee to Tahoe City',
+		route: 'SR-89',
+		extent: 'Truckee to Tahoe City',
+		routes: ['SR-89'],
+		// North edge below Prosser Dam Rd (SR-89 north to Sierraville is another road).
+		bbox: [39.16, -120.215, 39.33, -120.14],
+		cameraKeys: [
+			'CT:hwy89atwestriver',
+			'CT:hwy89atolympicvalley',
+			'CT:hwy89atalpinemeadows',
+			'CT:hwy89atrampart',
+			'CT:hwy89athwy28'
+		],
+		nwsPoint: 'palisades'
+	}),
+	caltrans({
+		id: 'sr-267',
+		name: 'SR-267 Brockway Summit',
+		route: 'SR-267',
+		extent: 'Truckee to Kings Beach',
+		routes: ['SR-267'],
+		bbox: [39.24, -120.18, 39.345, -120.03],
+		cameraKeys: ['CT:hwy267attruckeebypass', 'CT:hwy267atnorthstar', 'CT:hwy267atbrockwaysummit'],
+		nwsPoint: 'northstar'
+	}),
+	caltrans({
+		id: 'sr-28-north',
+		name: 'SR-28 North Shore',
+		route: 'SR-28',
+		extent: 'Tahoe City to the Nevada line',
+		routes: ['SR-28'],
+		bbox: [39.16, -120.15, 39.245, -120.0],
+		cameraKeys: ['CT:hwy28atdollar', 'CT:hwy28athwy267kingsbeach'],
+		nwsPoint: 'truckee'
+	}),
+	caltrans({
+		id: 'sr-89-west',
+		name: 'SR-89 West Shore',
+		route: 'SR-89',
+		extent: 'Tahoe City to South Lake Tahoe via Emerald Bay',
+		routes: ['SR-89'],
+		// South of Tahoe City's chain-control points (39.166), which belong to SR-89 north.
+		bbox: [38.92, -120.16, 39.164, -120.06],
+		cameraKeys: ['CT:hwy89atfairwaydr', 'CT:hwy89atgranlibakken'],
+		nwsPoint: 'homewood'
+	}),
+	caltrans({
+		id: 'us-50-echo',
+		name: 'US-50 Echo Summit',
+		route: 'US-50',
+		extent: 'Placerville to Meyers',
+		routes: ['US-50'],
+		bbox: [38.72, -120.8, 38.86, -120.0],
+		cameraKeys: [
+			'CT:hwy50atwrightslake1',
+			'CT:hwy50attwinbridges',
+			'CT:hwy50atsierraeb',
+			'CT:hwy50atechosummit',
+			'CT:hwy50atmeyers'
+		],
+		nwsPoint: 'sierra-at-tahoe'
+	}),
+	caltrans({
+		id: 'sr-89-luther',
+		name: 'SR-89 Luther Pass',
+		route: 'SR-89',
+		extent: 'Meyers to Picketts Junction',
+		routes: ['SR-89'],
+		// Stops at Picketts Junction: Woodfords, Markleeville and Monitor Pass are further south.
+		bbox: [38.775, -120.03, 38.83, -119.915],
+		nwsPoint: 'kirkwood'
+	}),
+	caltrans({
+		id: 'sr-88-carson',
+		name: 'SR-88 Carson Pass',
+		route: 'SR-88',
+		extent: 'Picketts Junction to Kirkwood',
+		routes: ['SR-88'],
+		bbox: [38.69, -120.085, 38.78, -119.92],
+		nwsPoint: 'kirkwood'
+	}),
+	caltrans({
+		id: 'sr-88-west',
+		name: 'SR-88 Carson Spur',
+		route: 'SR-88',
+		extent: 'Jackson side to Kirkwood',
+		routes: ['SR-88'],
+		bbox: [38.5, -120.5, 38.71, -120.085],
+		nwsPoint: 'kirkwood'
+	}),
+	ndot({
+		id: 'nv-431',
+		name: 'Mt Rose Highway',
+		route: 'SR-431',
+		extent: 'Reno to Incline Village',
+		routes: [],
+		nwsPoint: 'mt-rose'
+	}),
+	ndot({
+		id: 'nv-28',
+		name: 'SR-28 Incline Village',
+		route: 'SR-28',
+		extent: 'Crystal Bay to Incline Village',
+		routes: [],
+		nwsPoint: 'diamond-peak'
+	}),
+	ndot({
+		id: 'nv-207',
+		name: 'Kingsbury Grade',
+		route: 'SR-207',
+		extent: 'Stateline to Heavenly (Stagecoach, Boulder)',
+		routes: [],
+		nwsPoint: 'heavenly'
+	}),
+	ndot({
+		id: 'nv-50',
+		name: 'US-50 Spooner Summit',
+		route: 'US-50',
+		extent: 'Carson City to Stateline',
+		routes: [],
+		nwsPoint: 'heavenly'
+	})
+];
+
+/** Every corridor the poller resolves: valley roads, Utah statewide access roads, Lake Tahoe. */
+export const ALL_CORRIDORS: CorridorConfig[] = [...CORRIDORS, ...STATEWIDE_CORRIDORS, ...TAHOE_CORRIDORS];
 
 export const CORRIDOR_BY_ID: Record<string, CorridorConfig> = Object.fromEntries(
 	ALL_CORRIDORS.map((c) => [c.id, c])
@@ -467,7 +651,22 @@ export const NWS_POINTS: {
 	},
 	{ key: 'cherry-peak', name: 'Cherry Peak', lat: 41.927, lon: -111.756, grid: true },
 	{ key: 'brian-head', name: 'Brian Head', lat: 37.702, lon: -112.85, grid: true },
-	{ key: 'eagle-point', name: 'Eagle Point', lat: 38.32, lon: -112.384, grid: true }
+	{ key: 'eagle-point', name: 'Eagle Point', lat: 38.32, lon: -112.384, grid: true },
+	// Lake Tahoe: towns for the region forecast, resorts at their base (OpenStreetMap, 2026-12-29).
+	{ key: 'truckee', name: 'Truckee', lat: 39.328, lon: -120.183 },
+	{ key: 'south-lake-tahoe', name: 'South Lake Tahoe', lat: 38.933, lon: -119.984 },
+	{ key: 'palisades', name: 'Palisades Tahoe', lat: 39.1966, lon: -120.2345, grid: true },
+	{ key: 'northstar', name: 'Northstar', lat: 39.2749, lon: -120.1197, grid: true },
+	{ key: 'heavenly', name: 'Heavenly', lat: 38.9362, lon: -119.939, grid: true },
+	{ key: 'kirkwood', name: 'Kirkwood', lat: 38.6758, lon: -120.0616, grid: true },
+	{ key: 'sierra-at-tahoe', name: 'Sierra-at-Tahoe', lat: 38.8004, lon: -120.0808, grid: true },
+	{ key: 'sugar-bowl', name: 'Sugar Bowl', lat: 39.3006, lon: -120.3355, grid: true },
+	{ key: 'boreal', name: 'Boreal', lat: 39.3361, lon: -120.3502, grid: true },
+	{ key: 'donner-ski-ranch', name: 'Donner Ski Ranch', lat: 39.3189, lon: -120.3311, grid: true },
+	{ key: 'tahoe-donner', name: 'Tahoe Donner', lat: 39.3508, lon: -120.2636, grid: true },
+	{ key: 'homewood', name: 'Homewood', lat: 39.0856, lon: -120.1613, grid: true },
+	{ key: 'mt-rose', name: 'Mt Rose', lat: 39.3192, lon: -119.8837, grid: true },
+	{ key: 'diamond-peak', name: 'Diamond Peak', lat: 39.2547, lon: -119.9141, grid: true }
 ];
 
 /** NRCS SNOTEL stations (confirmed in the AWDB station list 2026-12-07): the valley plus the nearest station to each Utah ski area. */
@@ -493,5 +692,16 @@ export const SNOTEL_STATIONS: {
 	{ triplet: '823:UT:SNTL', name: 'Tony Grove Lake', elevationFt: 8450, lat: 41.89833, lon: -111.62957 },
 	{ triplet: '820:UT:SNTL', name: 'Timpanogos Divide', elevationFt: 8180, lat: 40.42817, lon: -111.61633 },
 	{ triplet: '1154:UT:SNTL', name: 'Brian Head', elevationFt: 10040, lat: 37.67994, lon: -112.85674 },
-	{ triplet: '339:UT:SNTL', name: 'Big Flat', elevationFt: 10320, lat: 38.30183, lon: -112.35672 }
+	{ triplet: '339:UT:SNTL', name: 'Big Flat', elevationFt: 10320, lat: 38.30183, lon: -112.35672 },
+	// Lake Tahoe (AWDB station list, 2026-12-29): the nearest active SNOTEL to each resort.
+	{ triplet: '784:CA:SNTL', name: 'Palisades Tahoe', elevationFt: 8010, lat: 39.18986, lon: -120.26576 },
+	{ triplet: '834:CA:SNTL', name: 'Truckee #2', elevationFt: 6500, lat: 39.30087, lon: -120.18407 },
+	{ triplet: '518:CA:SNTL', name: 'Heavenly Valley', elevationFt: 8540, lat: 38.92431, lon: -119.91641 },
+	{ triplet: '1067:CA:SNTL', name: 'Carson Pass', elevationFt: 8360, lat: 38.6927, lon: -120.0022 },
+	{ triplet: '463:CA:SNTL', name: 'Echo Peak', elevationFt: 7650, lat: 38.849, lon: -120.0795 },
+	{ triplet: '428:CA:SNTL', name: 'CSS Lab', elevationFt: 6890, lat: 39.32565, lon: -120.36807 },
+	{ triplet: '848:CA:SNTL', name: 'Ward Creek #3', elevationFt: 6750, lat: 39.13545, lon: -120.21865 },
+	{ triplet: '652:NV:SNTL', name: 'Mt Rose Ski Area', elevationFt: 8810, lat: 39.31573, lon: -119.89473 },
+	{ triplet: '1242:NV:SNTL', name: 'Little Valley', elevationFt: 6500, lat: 39.25259, lon: -119.8771 },
+	{ triplet: '809:CA:SNTL', name: 'Tahoe City Cross', elevationFt: 6760, lat: 39.17162, lon: -120.15362 }
 ];

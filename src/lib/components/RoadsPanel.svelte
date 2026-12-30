@@ -116,6 +116,11 @@
 <MountainSections {snap} {stale} part="rest" />
 
 <p class="mt-6 text-[12px] leading-[17px] text-ink-3">
-	Roads from UDOT Traffic{region.id === 'ogden-valley' ? ' and UDOT Ogden Valley' : ''}. "No UDOT report"
-	never means open.
+	{#if region.current.area === 'tahoe'}
+		Roads from Caltrans (chain controls, closures, cameras). Nevada roads have no live feed we can use: check
+		nvroads.com. "No report" never means open.
+	{:else}
+		Roads from UDOT Traffic{region.id === 'ogden-valley' ? ' and UDOT Ogden Valley' : ''}. "No UDOT report"
+		never means open.
+	{/if}
 </p>

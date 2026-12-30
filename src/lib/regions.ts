@@ -1,7 +1,8 @@
 // UT Roads regions. Config only: which roads, resorts, weather point,
 // avalanche zone and snow stations belong to each region. Never a status.
 
-export type RegionId = 'ogden-valley' | 'salt-lake' | 'park-city' | 'provo' | 'logan';
+export type RegionId =
+	'ogden-valley' | 'salt-lake' | 'park-city' | 'provo' | 'logan' | 'tahoe-north' | 'tahoe-south';
 
 /** Regions group into areas (a state or a ski region); each has its timezone and units. */
 export type AreaId = 'utah' | 'tahoe' | 'bc';
@@ -11,11 +12,44 @@ export interface Area {
 	tz: string;
 	/** Metric shows km, cm and °C (Canada); imperial shows mi, inches and °F. */
 	units: 'imperial' | 'metric';
+	/** Who reports most roads here, for "from UDOT" style copy. */
+	roads: string;
+	/** Avalanche forecast center (avalanche.org center id), and its home page. */
+	avalancheCenterId: string;
+	avalancheCenter: string;
+	avalancheSite: string;
 }
 export const AREAS: Record<AreaId, Area> = {
-	utah: { id: 'utah', name: 'Utah', tz: 'America/Denver', units: 'imperial' },
-	tahoe: { id: 'tahoe', name: 'Lake Tahoe', tz: 'America/Los_Angeles', units: 'imperial' },
-	bc: { id: 'bc', name: 'British Columbia', tz: 'America/Vancouver', units: 'metric' }
+	utah: {
+		id: 'utah',
+		name: 'Utah',
+		tz: 'America/Denver',
+		units: 'imperial',
+		roads: 'UDOT',
+		avalancheCenterId: 'UAC',
+		avalancheCenter: 'Utah Avalanche Center',
+		avalancheSite: 'https://utahavalanchecenter.org'
+	},
+	tahoe: {
+		id: 'tahoe',
+		name: 'Lake Tahoe',
+		tz: 'America/Los_Angeles',
+		units: 'imperial',
+		roads: 'Caltrans',
+		avalancheCenterId: 'SAC',
+		avalancheCenter: 'Sierra Avalanche Center',
+		avalancheSite: 'https://www.sierraavalanchecenter.org'
+	},
+	bc: {
+		id: 'bc',
+		name: 'British Columbia',
+		tz: 'America/Vancouver',
+		units: 'metric',
+		roads: 'DriveBC',
+		avalancheCenterId: 'AVCAN',
+		avalancheCenter: 'Avalanche Canada',
+		avalancheSite: 'https://avalanche.ca'
+	}
 };
 
 export interface Region {
@@ -167,8 +201,92 @@ export const REGIONS: Region[] = [
 			[-112.08, 41.47],
 			[-111.38, 41.99]
 		]
+	},
+	// Lake Tahoe (California + Nevada). Avalanche: Sierra Avalanche Center's one zone.
+	{
+		id: 'tahoe-north',
+		area: 'tahoe',
+		name: 'North Lake Tahoe & Truckee',
+		short: 'North Tahoe',
+		corridorIds: [
+			'i80-donner',
+			'i80-truckee-reno',
+			'sr-89-north',
+			'sr-267',
+			'sr-28-north',
+			'sr-89-west',
+			'nv-431',
+			'nv-28'
+		],
+		resortIds: [
+			'palisades',
+			'northstar',
+			'sugar-bowl',
+			'boreal',
+			'donner-ski-ranch',
+			'tahoe-donner',
+			'homewood',
+			'mt-rose',
+			'diamond-peak'
+		],
+		weather: 'truckee',
+		weatherName: 'Truckee',
+		storm: ['palisades', 'northstar', 'sugar-bowl', 'mt-rose', 'homewood'],
+		avalanche: 'Central Sierra Nevada',
+		avalancheUrl: 'https://www.sierraavalanchecenter.org/forecasts/avalanche/central-sierra-nevada',
+		snotel: ['784:CA:SNTL', '834:CA:SNTL', '428:CA:SNTL', '652:NV:SNTL'],
+		access: [
+			{ area: 'Donner Summit', id: 'i80-donner' },
+			{ area: 'Mt Rose & Tamarack Peak', id: 'nv-431' },
+			{ area: 'West Shore peaks', id: 'sr-89-west' },
+			{ area: 'Brockway Summit', id: 'sr-267' }
+		],
+		bounds: [
+			[-120.45, 39.05],
+			[-119.8, 39.45]
+		]
+	},
+	{
+		id: 'tahoe-south',
+		area: 'tahoe',
+		name: 'South Lake Tahoe',
+		short: 'South Tahoe',
+		corridorIds: [
+			'us-50-echo',
+			'sr-89-luther',
+			'sr-88-carson',
+			'sr-88-west',
+			'sr-89-west',
+			'nv-207',
+			'nv-50'
+		],
+		resortIds: ['heavenly', 'kirkwood', 'sierra-at-tahoe'],
+		weather: 'south-lake-tahoe',
+		weatherName: 'South Lake Tahoe',
+		storm: ['heavenly', 'kirkwood', 'sierra-at-tahoe'],
+		avalanche: 'Central Sierra Nevada',
+		avalancheUrl: 'https://www.sierraavalanchecenter.org/forecasts/avalanche/central-sierra-nevada',
+		snotel: ['518:CA:SNTL', '463:CA:SNTL', '1067:CA:SNTL'],
+		access: [
+			{ area: 'Echo Summit', id: 'us-50-echo' },
+			{ area: 'Carson Pass', id: 'sr-88-carson' },
+			{ area: 'Luther Pass', id: 'sr-89-luther' },
+			{ area: 'Emerald Bay & Desolation', id: 'sr-89-west' }
+		],
+		bounds: [
+			[-120.25, 38.62],
+			[-119.85, 39.0]
+		]
 	}
 ];
 
 export const REGION_BY_ID = Object.fromEntries(REGIONS.map((r) => [r.id, r])) as Record<RegionId, Region>;
 export const DEFAULT_REGION: RegionId = 'ogden-valley';
+
+/** Ski areas in an area's regions (resort lists show the area you're in, not every state). */
+export const areaResortIds = (area: AreaId): Set<string> =>
+	new Set(REGIONS.filter((r) => r.area === area).flatMap((r) => r.resortIds));
+
+/** Corridors in an area's regions. */
+export const areaCorridorIds = (area: AreaId): Set<string> =>
+	new Set(REGIONS.filter((r) => r.area === area).flatMap((r) => r.corridorIds));

@@ -45,7 +45,17 @@ export const PLACES: Place[] = [
 	P('provo', 'Provo', 40.2338, -111.6585, 'provo'),
 	P('brigham-city', 'Brigham City', 41.5102, -112.0155, 'logan'),
 	P('logan', 'Logan', 41.737, -111.8338, 'logan'),
-	P('smithfield', 'Smithfield', 41.8383, -111.8327, 'logan')
+	P('smithfield', 'Smithfield', 41.8383, -111.8327, 'logan'),
+	P('truckee', 'Truckee', 39.328, -120.183, 'tahoe-north'),
+	P('tahoe-city', 'Tahoe City', 39.1677, -120.1452, 'tahoe-north'),
+	P('olympic-valley', 'Olympic Valley', 39.1971, -120.2357, 'tahoe-north'),
+	P('kings-beach', 'Kings Beach', 39.2377, -120.0266, 'tahoe-north'),
+	P('incline-village', 'Incline Village', 39.2513, -119.973, 'tahoe-north'),
+	P('reno', 'Reno', 39.5296, -119.8138, 'tahoe-north'),
+	P('south-lake-tahoe', 'South Lake Tahoe', 38.9332, -119.9844, 'tahoe-south'),
+	P('stateline', 'Stateline', 38.9599, -119.9407, 'tahoe-south'),
+	P('meyers', 'Meyers', 38.8566, -120.0135, 'tahoe-south'),
+	P('carson-city', 'Carson City', 39.1638, -119.7674, 'tahoe-south')
 ];
 
 function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {

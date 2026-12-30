@@ -207,6 +207,136 @@ export const RESORTS: Resort[] = [
 		nws: 'eagle-point',
 		snotel: '339:UT:SNTL',
 		site: 'https://www.eaglepointresort.com'
+	}),
+	// Lake Tahoe. Base areas from OpenStreetMap (2026-12-29); snow from the nearest
+	// active SNOTEL; cameras are Caltrans ("CT:"). Soda Springs is left out: it isn't
+	// mapped in OpenStreetMap, so we couldn't place it.
+	r({
+		id: 'palisades',
+		name: 'Palisades Tahoe',
+		area: 'Olympic Valley',
+		dest: { lat: 39.1966, lon: -120.2345 },
+		nws: 'palisades',
+		snotel: '784:CA:SNTL',
+		cameraKeys: ['CT:hwy89atolympicvalley', 'CT:hwy89atalpinemeadows'],
+		site: 'https://www.palisadestahoe.com'
+	}),
+	r({
+		id: 'northstar',
+		name: 'Northstar',
+		area: 'Truckee',
+		dest: { lat: 39.2749, lon: -120.1197 },
+		nws: 'northstar',
+		snotel: '834:CA:SNTL',
+		snotelNote: 'nearest station, Truckee #2',
+		cameraKeys: ['CT:hwy267atnorthstar', 'CT:hwy267atbrockwaysummit'],
+		site: 'https://www.northstarcalifornia.com'
+	}),
+	r({
+		id: 'sugar-bowl',
+		name: 'Sugar Bowl',
+		area: 'Donner Summit',
+		dest: { lat: 39.3006, lon: -120.3355 },
+		nws: 'sugar-bowl',
+		snotel: '428:CA:SNTL',
+		snotelNote: 'nearest station, CSS Lab',
+		cameraKeys: ['CT:hwy80atsodaspringseb', 'CT:hwy80atdonnersummit'],
+		site: 'https://www.sugarbowl.com'
+	}),
+	r({
+		id: 'boreal',
+		name: 'Boreal',
+		area: 'Donner Summit',
+		dest: { lat: 39.3361, lon: -120.3502 },
+		nws: 'boreal',
+		snotel: '428:CA:SNTL',
+		snotelNote: 'nearest station, CSS Lab',
+		cameraKeys: ['CT:hwy80atcastlepeak', 'CT:hwy80atdonnersummit'],
+		site: 'https://www.rideboreal.com'
+	}),
+	r({
+		id: 'donner-ski-ranch',
+		name: 'Donner Ski Ranch',
+		area: 'Donner Summit',
+		dest: { lat: 39.3189, lon: -120.3311 },
+		nws: 'donner-ski-ranch',
+		snotel: '428:CA:SNTL',
+		snotelNote: 'nearest station, CSS Lab',
+		cameraKeys: ['CT:hwy80atdonnersummit', 'CT:hwy80atsodaspringseb'],
+		site: 'https://www.donnerskiranch.com'
+	}),
+	r({
+		id: 'tahoe-donner',
+		name: 'Tahoe Donner',
+		area: 'Truckee',
+		dest: { lat: 39.3508, lon: -120.2636 },
+		nws: 'tahoe-donner',
+		snotel: '834:CA:SNTL',
+		snotelNote: 'nearest station, Truckee #2',
+		cameraKeys: ['CT:hwy80atdonnerlake', 'CT:hwy89atwestriver'],
+		site: 'https://www.tahoedonner.com/amenities/downhill-ski-resort/'
+	}),
+	r({
+		id: 'homewood',
+		name: 'Homewood',
+		area: 'West Shore',
+		dest: { lat: 39.0856, lon: -120.1613 },
+		nws: 'homewood',
+		snotel: '848:CA:SNTL',
+		snotelNote: 'nearest station, Ward Creek #3',
+		cameraKeys: ['CT:hwy89atgranlibakken', 'CT:hwy89athwy28'],
+		site: 'https://www.skihomewood.com'
+	}),
+	r({
+		id: 'mt-rose',
+		name: 'Mt Rose',
+		area: 'Reno',
+		dest: { lat: 39.3192, lon: -119.8837 },
+		nws: 'mt-rose',
+		snotel: '652:NV:SNTL',
+		site: 'https://skirose.com'
+	}),
+	r({
+		id: 'diamond-peak',
+		name: 'Diamond Peak',
+		area: 'Incline Village',
+		dest: { lat: 39.2547, lon: -119.9141 },
+		nws: 'diamond-peak',
+		snotel: '1242:NV:SNTL',
+		snotelNote: 'nearest station, Little Valley',
+		cameraKeys: ['CT:hwy28athwy267kingsbeach'],
+		site: 'https://www.diamondpeak.com'
+	}),
+	r({
+		id: 'heavenly',
+		name: 'Heavenly',
+		area: 'South Lake Tahoe',
+		dest: { lat: 38.9362, lon: -119.939 },
+		nws: 'heavenly',
+		snotel: '518:CA:SNTL',
+		cameraKeys: ['CT:hwy50atskirun', 'CT:hwy50athwy89'],
+		site: 'https://www.skiheavenly.com'
+	}),
+	r({
+		id: 'kirkwood',
+		name: 'Kirkwood',
+		area: 'Carson Pass',
+		dest: { lat: 38.6758, lon: -120.0616 },
+		nws: 'kirkwood',
+		snotel: '1067:CA:SNTL',
+		snotelNote: 'nearest station, Carson Pass',
+		site: 'https://www.kirkwood.com'
+	}),
+	r({
+		id: 'sierra-at-tahoe',
+		name: 'Sierra-at-Tahoe',
+		area: 'Echo Summit',
+		dest: { lat: 38.8004, lon: -120.0808 },
+		nws: 'sierra-at-tahoe',
+		snotel: '463:CA:SNTL',
+		snotelNote: 'nearest station, Echo Peak',
+		cameraKeys: ['CT:hwy50atsierraeb', 'CT:hwy50attwinbridges'],
+		site: 'https://www.sierraattahoe.com'
 	})
 ];
 
@@ -223,8 +353,13 @@ export const roundCoord = (v: number) => Math.round(v * 1000) / 1000;
  */
 export type Pass = 'epic' | 'ikon';
 export const PASSES: Record<Pass, { name: string; resortIds: string[] }> = {
-	epic: { name: 'Epic', resortIds: ['park-city'] },
-	ikon: { name: 'Ikon', resortIds: ['alta', 'snowbird', 'brighton', 'solitude', 'deer-valley', 'snowbasin'] }
+	// Tahoe: Vail's resorts are on Epic and Alterra's Palisades is on Ikon (owner pass
+	// products); other Tahoe areas are left off until checked against the pass sites.
+	epic: { name: 'Epic', resortIds: ['park-city', 'heavenly', 'northstar', 'kirkwood'] },
+	ikon: {
+		name: 'Ikon',
+		resortIds: ['alta', 'snowbird', 'brighton', 'solitude', 'deer-valley', 'snowbasin', 'palisades']
+	}
 };
 export const passesFor = (id: string) =>
 	(Object.keys(PASSES) as Pass[]).filter((p) => PASSES[p].resortIds.includes(id));

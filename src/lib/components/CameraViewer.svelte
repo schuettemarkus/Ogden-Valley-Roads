@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Full-screen viewer: swipe between cameras (scroll-snap), pinch or double-tap to zoom.
+	import { cameraAgency } from '#lib/shared/agency.ts';
 	import { camTick, camUrl } from '#lib/app/camtick.svelte.ts';
 	import type { Camera } from '#lib/shared/types.ts';
 	import { onMount, tick } from 'svelte';
@@ -123,7 +124,7 @@
 				{#if Math.abs(i - index) <= 1 && cam.views[0]}
 					<img
 						src={camUrl(cam.views[0].url, camTick.value)}
-						alt="UDOT camera: {cam.name}"
+						alt="{cameraAgency(cam.key)} camera: {cam.name}"
 						class="max-h-full max-w-full touch-none select-none"
 						style={i === index ? `transform:scale(${scale}) translate(${tx}px,${ty}px)` : ''}
 						draggable="false"

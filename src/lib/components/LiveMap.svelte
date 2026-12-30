@@ -400,7 +400,7 @@
 				</li>
 			{/each}
 			<li class="text-ink-3">
-				Red marks: closures · dark marks: other UDOT events · grey dots: cameras · arrows: plows
+				Red marks: closures · dark marks: other road events · grey dots: cameras · arrows: plows
 			</li>
 		</ul>
 	</details>

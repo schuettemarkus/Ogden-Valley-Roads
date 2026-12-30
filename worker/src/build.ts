@@ -36,14 +36,16 @@ export function buildSnapshot(
 	sources: Partial<Record<SourceName, SourceHealth>>,
 	now: number
 ): Snapshot {
-	const eventsAvailable = !!sources['udot-events']?.fetchedAt;
+	const udotEvents = !!sources['udot-events']?.fetchedAt;
+	// Caltrans roads: closures come from both chain controls (RC) and lane closures.
+	const caltransEvents = !!sources['caltrans-cc']?.fetchedAt && !!sources['caltrans-lcs']?.fetchedAt;
 	const noticesAvailable = !!sources['ov-notices']?.fetchedAt;
 	const corridors = ALL_CORRIDORS.map((c) =>
 		computeCorridorStatus({
 			corridor: c,
 			now,
 			events: parts.events.filter((e) => e.corridorId === c.id),
-			eventsAvailable,
+			eventsAvailable: c.agency === 'caltrans' ? caltransEvents : udotEvents,
 			conditions: parts.roadConditions.filter((r) => r.corridorId === c.id),
 			notices: parts.notices.filter((n) => n.corridorIds.includes(c.id)),
 			noticesAvailable
