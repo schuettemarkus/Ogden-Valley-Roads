@@ -2,7 +2,7 @@
 	// "Heading to" — every Utah ski area ranked by the drive time of its
 	// recommended route. The time opens the trip in the device's navigation app;
 	// tap the name to expand forecast, snow outlook, parking and cameras.
-	import { RESORTS, RESORT_BY_ID } from '#lib/resorts.ts';
+	import { PASSES, RESORTS, RESORT_BY_ID, passesFor, type Pass } from '#lib/resorts.ts';
 	import { inValley, pickTrip, routeHint, type ResortId } from '#lib/shared/routes.ts';
 	import { location } from '#lib/app/location.svelte.ts';
 	import { etas, trips } from '#lib/app/trip.svelte.ts';
@@ -29,6 +29,26 @@
 		sortBy = v;
 		try {
 			localStorage.setItem(SORT_KEY, v);
+		} catch {
+			/* ignore */
+		}
+	}
+	// Pass filter: only the ski areas on your Epic or Ikon pass.
+	const PASS_KEY = 'ovroads:pass:v1';
+	let pass = $state<Pass | null>(null);
+	$effect(() => {
+		try {
+			const v = localStorage.getItem(PASS_KEY);
+			if (v === 'epic' || v === 'ikon') pass = v;
+		} catch {
+			/* ignore */
+		}
+	});
+	function setPass(v: Pass | null) {
+		pass = pass === v ? null : v;
+		try {
+			if (pass) localStorage.setItem(PASS_KEY, pass);
+			else localStorage.removeItem(PASS_KEY);
 		} catch {
 			/* ignore */
 		}
@@ -78,19 +98,26 @@
 			? rows.filter((x) => favResorts.has(x.r.id) || (x.t && x.t.minutes <= NEAR_MIN))
 			: rows.slice(0, Math.max(6, favResorts.ids.length + 3))
 	);
+	const onPass = $derived(pass ? rows.filter((x) => PASSES[pass!].resortIds.includes(x.r.id)) : null);
 	const visible = $derived(
-		showAll
-			? rows
-			: open && !near.some((x) => x.r.id === open)
-				? rows.filter((x) => near.includes(x) || x.r.id === open)
-				: near
+		onPass
+			? onPass
+			: showAll
+				? rows
+				: open && !near.some((x) => x.r.id === open)
+					? rows.filter((x) => near.includes(x) || x.r.id === open)
+					: near
 	);
-	const hiddenCount = $derived(rows.length - near.length);
+	const hiddenCount = $derived(onPass ? 0 : rows.length - near.length);
 
-	// Header: "Heading to" + the nearest ski area names, rotating.
+	// Header: "Heading to" + ski area names, rotating: your pass's ski areas when a
+	// pass is picked, else your region's (in list order), else the nearest.
 	// Short names in the rotor so every one fits on the line ("Woodward", not "Woodward Park City").
 	const SHORT: Partial<Record<ResortId, string>> = { woodward: 'Woodward' };
-	const names = $derived(near.slice(0, 8).map((x) => SHORT[x.r.id] ?? x.r.name));
+	const names = $derived.by(() => {
+		const mine = onPass ?? rows.filter((x) => region.current.resortIds.includes(x.r.id));
+		return (mine.length ? mine : near).slice(0, 8).map((x) => SHORT[x.r.id] ?? x.r.name);
+	});
 	let tick = $state(0);
 	let reduce = $state(false);
 	$effect(() => {
@@ -162,7 +189,7 @@
 		</div>
 		<div class="mt-3 flex items-center justify-between gap-3 px-1">
 			<p class="min-w-0 text-[13px] text-white/65">
-				{sortBy === 'snow'
+				{pass ? `${PASSES[pass].name} Pass ski areas · ` : ''}{sortBy === 'snow'
 					? 'Most 7-day snow first (NWS)'
 					: location.exact
 						? 'Fastest first, from your exact location'
@@ -187,6 +214,29 @@
 					</button>
 				{/each}
 			</div>
+		</div>
+
+		<div class="mt-3 flex items-center gap-2 px-1" role="group" aria-label="Filter by pass">
+			<span class="text-[12px] font-semibold text-white/55">Pass</span>
+			{#each Object.entries(PASSES) as [k, p] (k)}
+				<button
+					class="h-8 rounded-full px-3.5 text-[13px] font-semibold ring-1 transition-colors {pass === k
+						? 'bg-white text-[#0b1c3d] ring-white'
+						: 'text-white/85 ring-white/20 hover:bg-white/10'}"
+					aria-pressed={pass === k}
+					onclick={() => setPass(k as Pass)}
+				>
+					{p.name}<span class="nums ml-1.5 opacity-60">{p.resortIds.length}</span>
+				</button>
+			{/each}
+			{#if pass}
+				<button
+					class="h-8 px-2 text-[13px] font-semibold text-white/60 underline-offset-2 hover:underline"
+					onclick={() => setPass(null)}
+				>
+					All ski areas
+				</button>
+			{/if}
 		</div>
 
 		<ul class="mt-4 space-y-2" aria-label="Ski areas">

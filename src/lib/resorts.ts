@@ -214,3 +214,17 @@ export const RESORT_BY_ID = Object.fromEntries(RESORTS.map((x) => [x.id, x])) as
 
 /** Round to ~100 m before a location leaves the device: precise enough for drive times. */
 export const roundCoord = (v: number) => Math.round(v * 1000) / 1000;
+
+/**
+ * Multi-resort passes valid at Utah ski areas, 2026–27 season (checked 2026-12-29
+ * against epicpass.com / ikonpass.com summaries by Ski Utah guides). Ikon days and
+ * blackouts differ by resort and pass tier; we only say "on the pass". Recheck each
+ * spring when next season's line-up is announced.
+ */
+export type Pass = 'epic' | 'ikon';
+export const PASSES: Record<Pass, { name: string; resortIds: string[] }> = {
+	epic: { name: 'Epic', resortIds: ['park-city'] },
+	ikon: { name: 'Ikon', resortIds: ['alta', 'snowbird', 'brighton', 'solitude', 'deer-valley', 'snowbasin'] }
+};
+export const passesFor = (id: string) =>
+	(Object.keys(PASSES) as Pass[]).filter((p) => PASSES[p].resortIds.includes(id));
