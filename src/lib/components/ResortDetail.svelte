@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { alertsBy, forecastBy, forecastShort, forecastTime, forecastVerb } from '#lib/wx-source.ts';
 	import { snow, deg } from '#lib/app/units.svelte.ts';
 	import { tz, localDate } from '#lib/tz.ts';
 	// Resort facts shown when a ski area is expanded in "Heading to".
@@ -98,7 +99,8 @@
 				{/each}
 			</ul>
 			<p class="mt-1.5 text-[11px] text-white/50">
-				Daytime highs and snow · National Weather Service · issued {clock(w!.forecast!.updated)}
+				Daytime highs and snow · {forecastBy(w)} · {forecastVerb(w)}
+				{clock(forecastTime(w))}
 			</p>
 		</div>
 	{/if}
@@ -115,7 +117,7 @@
 						class="flex h-full min-w-0 flex-1 flex-col items-center justify-end px-[1px]"
 						title="{d.wd} {d.date}: {d.inches === null ? 'no data' : `${snow(fmtIn(d.inches))}`} · {d.model
 							? 'Open-Meteo model outlook (low confidence)'
-							: 'NWS forecast'}"
+							: forecastShort(w)}"
 					>
 						{#if d.inches !== null && d.inches >= 1}<span
 								class="nums mb-0.5 text-[10px] font-bold text-white/85"
@@ -150,7 +152,7 @@
 			</ul>
 			<p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-white/60">
 				<span class="flex items-center gap-1.5">
-					<span class="size-2.5 rounded-[3px] bg-[#9cc4ff]"></span>Days 1–7 · NWS forecast
+					<span class="size-2.5 rounded-[3px] bg-[#9cc4ff]"></span>Days 1–7 · {forecastShort(w)}
 				</span>
 				<span class="flex items-center gap-1.5">
 					<span class="hatch size-2.5 rounded-[3px]"></span>Days 8–15 · Open-Meteo model outlook, low

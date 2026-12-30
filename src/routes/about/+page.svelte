@@ -65,13 +65,34 @@
 		</li>
 		<li>
 			<a class="underline" href="https://open-meteo.com" rel="noopener" target="_blank">Open-Meteo</a> — weather-model
-			outlook for days 8–15 of the snow chart, clearly marked as low confidence (NWS covers days 1–7).
+			outlook for days 8–15 of the snow chart, clearly marked as low confidence (NWS covers days 1–7), and the BC
+			ski-area forecasts, where the NWS doesn't reach.
 		</li>
 		<li>
 			<a class="underline" href="https://www.skiutah.com/snowreport" rel="noopener" target="_blank">
 				Ski Utah snow report
 			</a> — open / opening status, hours, lifts, runs, base and 24 / 48 h snow as each resort reports them. Read
 			every 30 minutes; a resort's own update time is shown with its numbers.
+		</li>
+		<li>
+			<a class="underline" href="https://quickmap.dot.ca.gov" rel="noopener" target="_blank">Caltrans</a> — chain
+			controls, lane closures and cameras around Lake Tahoe.
+		</li>
+		<li>
+			<a class="underline" href="https://www.drivebc.ca" rel="noopener" target="_blank">DriveBC</a> — road events
+			and webcams on the North Shore.
+		</li>
+		<li>
+			<a class="underline" href="https://weather.gc.ca" rel="noopener" target="_blank">Environment Canada</a> —
+			official weather warnings for the North Shore.
+		</li>
+		<li>
+			<a class="underline" href="https://avalanche.ca" rel="noopener" target="_blank">Avalanche Canada</a> — avalanche
+			danger for the North Shore; Lake Tahoe's comes from the Sierra Avalanche Center via avalanche.org.
+		</li>
+		<li>
+			Resort websites — lifts and runs for Heavenly, Northstar, Kirkwood, Boreal, Cypress and Mt Seymour,
+			where no snow-report association publishes them. Each card names the site it came from.
 		</li>
 	</ul>
 	<h2 class="tight pt-2 text-[24px] font-semibold">Your location &amp; privacy</h2>

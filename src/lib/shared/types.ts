@@ -32,7 +32,9 @@ export type SourceName =
 	| 'resort-sites'
 	| 'drivebc-events'
 	| 'drivebc-webcams'
-	| 'avcan';
+	| 'avcan'
+	| 'bc-forecast'
+	| 'ec-warnings';
 
 export const SOURCE_LABELS: Record<SourceName, string> = {
 	'udot-events': 'UDOT Traffic — events',
@@ -61,7 +63,9 @@ export const SOURCE_LABELS: Record<SourceName, string> = {
 		'Resort websites — lifts and runs (Heavenly, Northstar, Kirkwood, Boreal, Cypress, Mt Seymour)',
 	'drivebc-events': 'DriveBC — road events (North Shore)',
 	'drivebc-webcams': 'DriveBC — webcams (North Shore)',
-	avcan: 'Avalanche Canada — North Shore forecast'
+	avcan: 'Avalanche Canada — North Shore forecast',
+	'bc-forecast': 'Open-Meteo — North Shore ski-area forecasts',
+	'ec-warnings': 'Environment Canada — North Shore warnings'
 };
 
 export interface SourceHealth {
@@ -254,6 +258,8 @@ export interface NwsPoint {
 	forecast: { updated: number | null; fetchedAt: number; periods: NwsPeriod[] } | null;
 	alerts: NwsAlert[];
 	alertsFetchedAt: number | null;
+	/** Who issued the forecast / alerts when not the NWS (BC). */
+	provider?: { forecast: string; alerts: string };
 	/** Gridpoint data URL (quantitative forecast). */
 	gridUrl?: string | null;
 	/** NWS quantitative snowfall forecast summed over the next 7 days, inches. */

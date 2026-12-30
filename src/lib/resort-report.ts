@@ -30,15 +30,12 @@ export const frac = (f: { open: number; total: number | null } | null) =>
 	f ? (f.total === null ? `${f.open}` : `${f.open}/${f.total}`) : null;
 
 /**
- * Forecast snow over the next 7 days, in inches: the NWS forecast where NWS covers
- * the resort, else the Open-Meteo model outlook (BC has no NWS). Null if neither.
+ * Forecast snow over the next 7 days, in inches: the resort's point forecast (NWS; in
+ * BC the Open-Meteo point forecast), else the Open-Meteo 16-day outlook. Null if neither.
  */
-export function snow7For(
-	snap: Snapshot,
-	id: string
-): { inches: number; source: 'NWS' | 'Open-Meteo' } | null {
-	const w = snap.weather[RESORT_BY_ID[id]?.nws]?.snow7d;
-	if (w) return { inches: w.inches, source: 'NWS' };
+export function snow7For(snap: Snapshot, id: string): { inches: number; source: string } | null {
+	const p = snap.weather[RESORT_BY_ID[id]?.nws];
+	if (p?.snow7d) return { inches: p.snow7d.inches, source: p.provider ? 'Open-Meteo' : 'NWS' };
 	const days = snap.outlook?.find((o) => o.resort === id)?.days.slice(0, 7);
 	if (!days || days.length < 7 || days.some((d) => d.snowIn === null)) return null;
 	return { inches: days.reduce((a, d) => a + (d.snowIn ?? 0), 0), source: 'Open-Meteo' };

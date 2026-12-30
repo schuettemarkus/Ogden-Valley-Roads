@@ -3,7 +3,8 @@
 	// snow is coming and avalanche danger by zone. All from the live snapshot.
 	import WxIcon from '#lib/components/WxIcon.svelte';
 	import { goto } from '$app/navigation';
-	import { REGIONS, type RegionId } from '#lib/regions.ts';
+	import { AREAS, REGIONS, type RegionId } from '#lib/regions.ts';
+	import { degText, snowText } from '#lib/units.ts';
 	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
 	import { RESORTS } from '#lib/resorts.ts';
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
@@ -229,14 +230,14 @@
 							<span>
 								<span class="block">Snow, 7 d</span>
 								<span class="nums mt-0.5 block text-[15px] font-bold text-ink">
-									{snow >= 0 ? `${Math.round(snow)}″` : '—'}
+									{snow >= 0 ? snowText(snow, AREAS[r.area].units) : '—'}
 								</span>
 							</span>
 							<span>
 								<span class="block truncate">{r.weatherName}</span>
 								<span class="nums mt-0.5 flex items-center gap-1 text-[15px] font-bold text-ink">
 									{#if wx}<WxIcon text={wx.shortForecast} night={!wx.isDaytime} size={20} />
-										{wx.temperature}°{:else}—{/if}
+										{degText(wx.temperature, AREAS[r.area].units)}{:else}—{/if}
 								</span>
 							</span>
 						</span>
@@ -294,12 +295,14 @@
 									<span class="block text-[12px] text-ink-3">{rg?.name ?? x.area}</span>
 								</span>
 								<span class="nums text-[19px] font-extrabold" style="color:var(--brand)">
-									{Math.round(inches)}″
+									{snowText(inches, AREAS[rg?.area ?? 'utah'].units)}
 								</span>
 							</li>
 						{/each}
 					</ol>
-					<p class="mt-2 text-[12px] text-ink-3">National Weather Service snowfall forecast, next 7 days.</p>
+					<p class="mt-2 text-[12px] text-ink-3">
+						Forecast snow, next 7 days: National Weather Service (Utah, Tahoe) and Open-Meteo model (BC).
+					</p>
 				</section>
 			{/if}
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { alertsBy, forecastBy, forecastTime, forecastVerb } from '#lib/wx-source.ts';
 	import { snow7For } from '#lib/resort-report.ts';
 	import { snow, deg } from '#lib/app/units.svelte.ts';
 	import WxIcon from '#lib/components/WxIcon.svelte';
@@ -34,7 +35,7 @@
 	let showAllResorts = $state(false);
 	const shownResorts = $derived(showAllResorts ? ordered : ordered.slice(0, 5));
 	const alerts = $derived.by(() => {
-		const seen = new Map<string, { a: NwsAlert; where: string[] }>();
+		const seen = new Map<string, { a: NwsAlert; where: string[]; by: string }>();
 		// Alerts for this region's forecast points and roads only.
 		const R = region.current;
 		const keys = new Set([
@@ -44,7 +45,7 @@
 		]);
 		for (const w of Object.values(snap?.weather ?? {}).filter((w) => keys.has(w.key)))
 			for (const a of w.alerts) {
-				const e = seen.get(a.id) ?? { a, where: [] };
+				const e = seen.get(a.id) ?? { a, where: [], by: alertsBy(w) };
 				e.where.push(w.name);
 				seen.set(a.id, e);
 			}
@@ -62,14 +63,14 @@
 {#if part === 'resorts'}
 	{#if alerts.length}
 		<section class="mt-6 space-y-3" aria-label="Weather alerts">
-			{#each alerts as { a, where } (a.id)}
+			{#each alerts as { a, where, by } (a.id)}
 				<details class="rounded-3xl p-5" style="background:var(--caution-bg)">
 					<summary class="cursor-pointer text-[17px] font-bold" style="color:var(--caution)">
 						{a.event}{a.ends ? ` until ${clock(Date.parse(a.ends))}` : ''}
 					</summary>
 					{#if a.headline}<p class="mt-2 font-semibold">{a.headline}</p>{/if}
 					<p class="mt-2 text-[14px] whitespace-pre-line">{a.description}</p>
-					<p class="mt-2 text-[12px] text-ink-2">National Weather Service · {where.join(', ')}</p>
+					<p class="mt-2 text-[12px] text-ink-2">{by} · {where.join(', ')}</p>
 				</details>
 			{/each}
 		</section>
@@ -142,7 +143,7 @@
 										: `${t.minutes} min`}
 								</span>{/if}
 							{#if now}<span class="nums flex items-center gap-1">
-									<WxIcon text={now.shortForecast} night={!now.isDaytime} size={20} />{now.temperature}°
+									<WxIcon text={now.shortForecast} night={!now.isDaytime} size={20} />{deg(now.temperature)}
 								</span>{/if}
 							{#if s7 !== null}<span class="nums">❄ {snow(s7)} next 7 days</span>{/if}
 							{#if s && s.depthIn !== null}<span class="nums">{snow(s.depthIn)} base</span>{/if}
@@ -203,7 +204,8 @@
 										{/each}
 									</div>
 									<p class="mt-2 text-[12px] text-ink-3">
-										National Weather Service · issued {clock(w.forecast.updated)}
+										{forecastBy(w)} · {forecastVerb(w)}
+										{clock(forecastTime(w))}
 									</p>
 								</div>
 							{/if}
@@ -316,14 +318,14 @@
 {#if part === 'rest' || part === 'all'}
 	{#if alerts.length}
 		<section class="mt-10 space-y-3" aria-label="Weather alerts">
-			{#each alerts as { a, where } (a.id)}
+			{#each alerts as { a, where, by } (a.id)}
 				<details class="rounded-3xl p-5" style="background:var(--caution-bg)">
 					<summary class="cursor-pointer text-[17px] font-bold" style="color:var(--caution)">
 						{a.event}{a.ends ? ` until ${clock(Date.parse(a.ends))}` : ''}
 					</summary>
 					{#if a.headline}<p class="mt-2 font-semibold">{a.headline}</p>{/if}
 					<p class="mt-2 text-[14px] whitespace-pre-line">{a.description}</p>
-					<p class="mt-2 text-[12px] text-ink-2">National Weather Service · {where.join(', ')}</p>
+					<p class="mt-2 text-[12px] text-ink-2">{by} · {where.join(', ')}</p>
 				</details>
 			{/each}
 		</section>

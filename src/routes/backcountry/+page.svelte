@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { forecastBy, forecastTime } from '#lib/wx-source.ts';
 	import { snow, deg } from '#lib/app/units.svelte.ts';
 	// Backcountry morning report: today's Utah Avalanche Center rating for a zone,
 	// what the snow stations saw overnight, the NWS mountain forecast, daylight,
@@ -487,8 +488,8 @@
 						</div>
 					{/if}
 					<p class="mt-2 text-[12px] text-ink-3">
-						National Weather Service, {wx?.name}{wx?.forecast?.updated
-							? ` · updated ${when(wx.forecast.updated)}`
+						{forecastBy(wx)}, {wx?.name}{forecastTime(wx)
+							? ` · updated ${when(forecastTime(wx)!)}`
 							: ''}{snowDays ? ` · snow totals for ${snowDays.name}` : ''}
 					</p>
 				</section>
@@ -569,7 +570,8 @@
 						<p class="mt-2 text-[12px] text-ink-3">UDOT road weather stations, at road level.</p>
 					{/if}
 					<p class="mt-2 text-[12px] text-ink-3">
-						UDOT road status. Forest Service and county trailhead roads aren't covered.
+						{AREA.roads} road status. {AREA.id === 'bc' ? 'Forest service' : 'Forest Service and county'} trailhead
+						roads aren't covered.
 					</p>
 				</section>
 			{/if}
@@ -608,7 +610,11 @@
 	</section>
 
 	<p class="mt-6 text-[12px] leading-[17px] text-ink-3">
-		Danger ratings and travel advice: {AREA.avalancheCenter} via avalanche.org. Snow: NRCS SNOTEL. Weather: National
-		Weather Service. Roads: UDOT. UT Roads is an independent app — the forecast, not this summary, is the authority.
+		Danger ratings and travel advice: {AREA.avalancheCenter}{AREA.id === 'bc' ? '' : ' via avalanche.org'}.
+		Snow: {AREA.id === 'bc' ? 'resort reports and the Open-Meteo model' : 'NRCS SNOTEL'}. Weather: {AREA.id ===
+		'bc'
+			? 'Open-Meteo model; warnings from Environment Canada'
+			: 'National Weather Service'}. Roads: {AREA.roads}. UT Roads is an independent app — the forecast, not
+		this summary, is the authority.
 	</p>
 {/if}

@@ -298,10 +298,10 @@ export const REGIONS: Region[] = [
 			'bc-mt-seymour-rd'
 		],
 		resortIds: ['cypress', 'grouse', 'seymour'],
-		// No NWS in Canada: weather comes from the model outlook (Open-Meteo) instead.
+		// No NWS in Canada: ski-area forecasts from Open-Meteo, warnings from Environment Canada.
 		weather: 'cypress',
 		weatherName: 'Cypress Mountain',
-		storm: [],
+		storm: ['cypress', 'grouse', 'seymour'],
 		avalanche: 'North Shore',
 		avalancheUrl: 'https://avalanche.ca/forecasts',
 		snotel: [],

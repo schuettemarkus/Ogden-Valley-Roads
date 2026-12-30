@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { forecastBy, forecastTime, forecastVerb } from '#lib/wx-source.ts';
 	import { agencyName } from '#lib/shared/agency.ts';
 	import WxIcon from '#lib/components/WxIcon.svelte';
 	import { page } from '$app/state';
@@ -279,7 +280,7 @@
 					{/each}
 				</ul>
 				<p class="mt-1 text-[12px] text-ink-3">
-					National Weather Service · issued <span class="nums">{clock(nws.forecast.updated)}</span>
+					{forecastBy(nws)} · {forecastVerb(nws)} <span class="nums">{clock(forecastTime(nws))}</span>
 				</p>
 			</section>
 		{/if}

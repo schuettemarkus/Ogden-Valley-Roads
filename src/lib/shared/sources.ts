@@ -28,7 +28,9 @@ export const SOURCE_EVERY_MIN: Record<SourceName, number> = {
 	'resort-sites': 30,
 	'drivebc-events': 4,
 	'drivebc-webcams': 60,
-	avcan: 30
+	avcan: 30,
+	'bc-forecast': 30,
+	'ec-warnings': 10
 };
 
 export type SourceState = 'up' | 'late' | 'down' | 'idle';

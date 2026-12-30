@@ -12,6 +12,14 @@ import { normalizeSnotel, snotelUrls } from './snotel';
 import { normalizeSeason, SEASON_KEY, seasonUrls } from './season';
 import { AVCAN_NORTH_SHORE, NAC_MAP_LAYER, normalizeAvalanche, normalizeAvcan } from './avalanche';
 import { normalizeOutlook, outlookUrl } from './outlook';
+import {
+	BC_WX_POINTS,
+	bcForecastUrl,
+	EC_DIR,
+	ecWarnings,
+	latestCitypageFile,
+	normalizeBCForecast
+} from './bcweather';
 import { parseBoreal, parseCypress, parseSeymour, parseVail, RESORT_SITES } from './resort-sites';
 import {
 	DRIVEBC_EVENTS,
@@ -493,6 +501,52 @@ export async function poll(
 			alerts: [],
 			alertsFetchedAt: null
 		};
+	}
+	// BC (no NWS): Open-Meteo point forecasts every 30 min, Environment Canada warnings every 10.
+	for (const p of BC_WX_POINTS) {
+		weather[p.key] ??= {
+			key: p.key,
+			name: p.name,
+			lat: p.lat,
+			lon: p.lon,
+			forecastUrl: null,
+			zones: [],
+			forecast: null,
+			alerts: [],
+			alertsFetchedAt: null
+		};
+		weather[p.key].provider = { forecast: 'Open-Meteo model', alerts: 'Environment Canada' };
+	}
+	if (isDue(sources['bc-forecast'], 30 * MIN, now)) {
+		tasks.push(
+			record('bc-forecast', async () => {
+				const r = normalizeBCForecast(await get(bcForecastUrl()), now);
+				for (const [k, v] of Object.entries(r)) Object.assign(weather[k], v);
+				return Object.keys(r).length;
+			})
+		);
+	}
+	if (isDue(sources['ec-warnings'], 10 * MIN, now)) {
+		tasks.push(
+			record('ec-warnings', async () => {
+				// Newest West Vancouver city-page file: this UTC hour's folder, else the previous hour's.
+				const h = new Date(now).getUTCHours();
+				let file: string | null = null;
+				let dir = '';
+				for (const hh of [h, h - 1].filter((x) => x >= 0)) {
+					dir = `${EC_DIR}${String(hh).padStart(2, '0')}/`;
+					file = latestCitypageFile(String(await get(dir, { text: true })));
+					if (file) break;
+				}
+				if (!file) throw new Error('Environment Canada: no recent North Shore city page');
+				const { alerts } = ecWarnings(String(await get(dir + file, { text: true })));
+				for (const p of BC_WX_POINTS) {
+					weather[p.key].alerts = alerts;
+					weather[p.key].alertsFetchedAt = now;
+				}
+				return alerts.length;
+			})
+		);
 	}
 	if (isDue(sources['nws-forecast'], 2 * MIN, now)) {
 		tasks.push(

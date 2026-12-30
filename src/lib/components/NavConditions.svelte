@@ -29,7 +29,7 @@
 	const storm = $derived.by(() => {
 		const pts = region.storm.map((k) => snap.weather[k]).filter((w) => w?.snow7d);
 		if (!pts.length) {
-			// No NWS here (BC): the Open-Meteo model outlook for the region's ski areas.
+			// No point forecasts yet: the Open-Meteo model outlook for the region's ski areas.
 			const o = region.resortIds
 				.map((id) => ({ id, s: snow7For(snap, id) }))
 				.filter((x) => x.s)
@@ -39,7 +39,7 @@
 				: null;
 		}
 		const top = pts.sort((a, b) => b!.snow7d!.inches - a!.snow7d!.inches)[0]!;
-		return { name: top.name, inches: Math.round(top.snow7d!.inches), src: 'NWS' };
+		return { name: top.name, inches: Math.round(top.snow7d!.inches), src: top.provider?.forecast ?? 'NWS' };
 	});
 	const avyText = $derived(
 		avy && avy.level >= 0 ? `${avy.danger}, level ${avy.level} of 5` : avy ? 'no rating' : 'unavailable'
