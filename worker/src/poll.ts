@@ -10,9 +10,16 @@ import { alertsForZones, normalizeForecast, resolvePoint, snowfall7d } from './n
 import { parseParking } from './parking';
 import { normalizeSnotel, snotelUrls } from './snotel';
 import { normalizeSeason, SEASON_KEY, seasonUrls } from './season';
-import { NAC_MAP_LAYER, normalizeAvalanche } from './avalanche';
+import { AVCAN_NORTH_SHORE, NAC_MAP_LAYER, normalizeAvalanche, normalizeAvcan } from './avalanche';
 import { normalizeOutlook, outlookUrl } from './outlook';
-import { parseBoreal, parseVail, RESORT_SITES } from './resort-sites';
+import { parseBoreal, parseCypress, parseSeymour, parseVail, RESORT_SITES } from './resort-sites';
+import {
+	DRIVEBC_EVENTS,
+	DRIVEBC_WEBCAMS,
+	isDriveBC,
+	normalizeDriveBCCameras,
+	normalizeDriveBCEvents
+} from './drivebc';
 import { SKI_UTAH, SKI_UTAH_MAIN, parseSkiUtahDetail, parseSkiUtahMain, skiUtahDetailUrl } from './skiutah';
 import {
 	caltransUrls,
@@ -101,14 +108,25 @@ const UDOT_JOBS: Job[] = [
 ];
 
 /**
- * UDOT and Caltrans share the events / road-condition / camera lists: each feed
- * replaces only its own entries (Caltrans cameras are "CT:…", its roads are tagged).
+ * UDOT, Caltrans and DriveBC share the events / road-condition / camera lists: each
+ * feed replaces only its own entries (cameras "CT:…" / "BC:…", roads by agency).
  */
 type Shared = 'events' | 'roadConditions' | 'cameras';
-const fromCaltrans = (x: { corridorId: string | null; key?: string }) =>
-	x.key ? x.key.startsWith('CT:') : isCaltrans(x.corridorId ?? '');
-function keepOthers<K extends Shared>(p: Parts, k: K, fresh: Parts[K], caltrans = false): number {
-	const others = (p[k] as Parts[K][number][]).filter((x) => fromCaltrans(x) !== caltrans);
+type Owner = 'udot' | 'caltrans' | 'drivebc';
+const ownerOf = (x: { corridorId: string | null; key?: string }): Owner =>
+	x.key
+		? x.key.startsWith('CT:')
+			? 'caltrans'
+			: x.key.startsWith('BC:')
+				? 'drivebc'
+				: 'udot'
+		: isCaltrans(x.corridorId ?? '')
+			? 'caltrans'
+			: isDriveBC(x.corridorId ?? '')
+				? 'drivebc'
+				: 'udot';
+function keepOthers<K extends Shared>(p: Parts, k: K, fresh: Parts[K], owner: Owner = 'udot'): number {
+	const others = (p[k] as Parts[K][number][]).filter((x) => ownerOf(x) !== owner);
 	(p[k] as Parts[K][number][]) = [...fresh, ...others];
 	return fresh.length;
 }
@@ -256,7 +274,7 @@ export async function poll(
 				const { conditions, closures } = normalizeChainControls(
 					await Promise.all(caltransUrls('cc').map((u) => get(u)))
 				);
-				keepOthers(parts, 'roadConditions', conditions, true);
+				keepOthers(parts, 'roadConditions', conditions, 'caltrans');
 				// Chain-control closures sit with the lane-closure events (both Caltrans).
 				parts.events = [
 					...parts.events.filter((e) => !(isCaltrans(e.corridorId) && e.subType === 'chain control')),
@@ -289,7 +307,7 @@ export async function poll(
 					await Promise.all(caltransUrls('cctv').map((u) => get(u))),
 					wanted
 				);
-				return keepOthers(parts, 'cameras', cams, true);
+				return keepOthers(parts, 'cameras', cams, 'caltrans');
 			})
 		);
 	}
@@ -323,10 +341,46 @@ export async function poll(
 	const mtHour = (new Date(now).getUTCHours() + 24 - 7) % 24;
 	if (isDue(sources['nac-avalanche'], mtHour >= 5 && mtHour < 9 ? 10 * MIN : 30 * MIN, now)) {
 		tasks.push(
-			record(
-				'nac-avalanche',
-				async () => (parts.avalanche = normalizeAvalanche(await get(NAC_MAP_LAYER))).length
+			record('nac-avalanche', async () => {
+				const fresh = normalizeAvalanche(await get(NAC_MAP_LAYER));
+				parts.avalanche = [...fresh, ...(parts.avalanche ?? []).filter((z) => z.center === 'AVCAN')];
+				return fresh.length;
+			})
+		);
+	}
+	// Avalanche Canada (BC North Shore), same cadence: one point forecast.
+	if (isDue(sources['avcan'], 30 * MIN, now)) {
+		tasks.push(
+			record('avcan', async () => {
+				const z = normalizeAvcan(await get(AVCAN_NORTH_SHORE));
+				parts.avalanche = [...(parts.avalanche ?? []).filter((x) => x.center !== 'AVCAN'), z];
+				return 1;
+			})
+		);
+	}
+
+	// DriveBC (BC North Shore): events every 4 min, webcams list hourly.
+	if (isDue(sources['drivebc-events'], 4 * MIN, now)) {
+		tasks.push(
+			record('drivebc-events', async () =>
+				keepOthers(parts, 'events', normalizeDriveBCEvents(await get(DRIVEBC_EVENTS)), 'drivebc')
 			)
+		);
+	}
+	if (isDue(sources['drivebc-webcams'], 60 * MIN, now) && !isDue(sources['udot-cameras'], 30 * MIN, now)) {
+		tasks.push(
+			record('drivebc-webcams', async () => {
+				const wanted = new Set([
+					...ALL_CORRIDORS.flatMap((c) => c.cameraKeys),
+					...RESORTS.flatMap((r) => r.cameraKeys)
+				]);
+				return keepOthers(
+					parts,
+					'cameras',
+					normalizeDriveBCCameras(await get(DRIVEBC_WEBCAMS), wanted),
+					'drivebc'
+				);
+			})
 		);
 	}
 
@@ -390,7 +444,7 @@ export async function poll(
 		);
 	}
 
-	// Tahoe resorts' own websites (lifts / runs): the two stalest per run, each
+	// Resorts' own websites, Tahoe and BC (lifts / runs): the two stalest per run, each
 	// at most every 30 min — a few requests a run, gentle on their sites. Two,
 	// so one resort whose site keeps failing can't hold up the rest.
 	const siteDue = Object.keys(RESORT_SITES)
@@ -408,7 +462,11 @@ export async function poll(
 						const rep =
 							site.kind === 'vail'
 								? parseVail(id, (await get(site.url, { text: true })) as string)
-								: parseBoreal(id, await get(site.lifts), await get(site.trails));
+								: site.kind === 'cypress'
+									? parseCypress(id, await get(site.api))
+									: site.kind === 'seymour'
+										? parseSeymour(id, (await get(site.url, { text: true })) as string)
+										: parseBoreal(id, await get(site.lifts), await get(site.trails));
 						rep.detailAt = now;
 						parts.resortReports = [...(parts.resortReports ?? []).filter((r) => r.resort !== id), rep];
 					} catch (e) {

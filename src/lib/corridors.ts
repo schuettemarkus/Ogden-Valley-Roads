@@ -606,7 +606,70 @@ const TAHOE_CORRIDORS: CorridorConfig[] = [
 ];
 
 /** Every corridor the poller resolves: valley roads, Utah statewide access roads, Lake Tahoe. */
-export const ALL_CORRIDORS: CorridorConfig[] = [...CORRIDORS, ...STATEWIDE_CORRIDORS, ...TAHOE_CORRIDORS];
+// BC North Shore: DriveBC (Open511 events and webcams). Events match by box and by
+// road name, since North Shore roads off the highways carry no route number.
+const drivebc = (c: Omit<TahoeInput, 'routes'> & { roadwayPatterns: string[] }): CorridorConfig =>
+	statewide({ agency: 'drivebc', roadConditionSegments: [], routes: [], ...c });
+
+const BC_CORRIDORS: CorridorConfig[] = [
+	drivebc({
+		id: 'bc-hwy1-north-shore',
+		name: 'Upper Levels Highway',
+		route: 'Hwy 1',
+		extent: 'Horseshoe Bay to Ironworkers Bridge',
+		roadwayPatterns: ['^Highway 1\\b'],
+		bbox: [49.285, -123.29, 49.37, -123.0],
+		cameraKeys: ['BC:1070', 'BC:1162', 'BC:618', 'BC:614', 'BC:854', 'BC:763'],
+		nwsPoint: 'grouse'
+	}),
+	drivebc({
+		id: 'bc-lions-gate',
+		name: 'Lions Gate Bridge & Taylor Way',
+		route: 'Hwy 99',
+		extent: 'Stanley Park to Hwy 1',
+		roadwayPatterns: ['^Highway 99\\b', 'Lions Gate', 'Taylor Way', 'Stanley Park Causeway'],
+		bbox: [49.29, -123.145, 49.345, -123.12],
+		cameraKeys: ['BC:18', 'BC:20', 'BC:21', 'BC:17'],
+		nwsPoint: 'grouse'
+	}),
+	drivebc({
+		id: 'bc-cypress-bowl-rd',
+		name: 'Cypress Bowl Road',
+		route: 'Cypress Bowl Rd',
+		extent: 'Hwy 1 to Cypress Mountain',
+		roadwayPatterns: ['Cypress Bowl'],
+		bbox: [49.34, -123.25, 49.41, -123.18],
+		cameraKeys: ['BC:1162'],
+		nwsPoint: 'cypress'
+	}),
+	drivebc({
+		id: 'bc-capilano-rd',
+		name: 'Capilano Road & Nancy Greene Way',
+		route: 'Capilano Rd',
+		extent: 'Hwy 1 to Grouse Mountain',
+		roadwayPatterns: ['Capilano Road', 'Nancy Greene'],
+		bbox: [49.32, -123.13, 49.375, -123.09],
+		cameraKeys: ['BC:624'],
+		nwsPoint: 'grouse'
+	}),
+	drivebc({
+		id: 'bc-mt-seymour-rd',
+		name: 'Mt Seymour Parkway & Road',
+		route: 'Mt Seymour Rd',
+		extent: 'Hwy 1 to Mt Seymour',
+		roadwayPatterns: ['Seymour'],
+		bbox: [49.3, -123.0, 49.38, -122.92],
+		cameraKeys: ['BC:1068'],
+		nwsPoint: 'seymour'
+	})
+];
+
+export const ALL_CORRIDORS: CorridorConfig[] = [
+	...CORRIDORS,
+	...STATEWIDE_CORRIDORS,
+	...TAHOE_CORRIDORS,
+	...BC_CORRIDORS
+];
 
 export const CORRIDOR_BY_ID: Record<string, CorridorConfig> = Object.fromEntries(
 	ALL_CORRIDORS.map((c) => [c.id, c])

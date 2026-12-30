@@ -337,6 +337,37 @@ export const RESORTS: Resort[] = [
 		snotelNote: 'nearest station, Echo Peak',
 		cameraKeys: ['CT:hwy50atsierraeb', 'CT:hwy50attwinbridges'],
 		site: 'https://www.sierraattahoe.com'
+	}),
+	// BC North Shore (base-area parking, OpenStreetMap). No SNOTEL or NWS in Canada.
+	r({
+		id: 'cypress',
+		name: 'Cypress Mountain',
+		area: 'West Vancouver',
+		dest: { lat: 49.3964, lon: -123.2045 },
+		nws: 'cypress',
+		snotel: null,
+		cameraKeys: ['BC:1162', 'BC:1070'],
+		site: 'https://www.cypressmountain.com'
+	}),
+	r({
+		id: 'grouse',
+		name: 'Grouse Mountain',
+		area: 'North Vancouver',
+		dest: { lat: 49.3713, lon: -123.0992 },
+		nws: 'grouse',
+		snotel: null,
+		cameraKeys: ['BC:624', 'BC:622'],
+		site: 'https://www.grousemountain.com'
+	}),
+	r({
+		id: 'seymour',
+		name: 'Mt Seymour',
+		area: 'North Vancouver',
+		dest: { lat: 49.3667, lon: -122.9483 },
+		nws: 'seymour',
+		snotel: null,
+		cameraKeys: ['BC:854', 'BC:1068'],
+		site: 'https://mtseymour.ca'
 	})
 ];
 

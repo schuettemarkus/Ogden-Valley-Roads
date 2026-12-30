@@ -11,6 +11,8 @@ const vailPage = (host: string) =>
 
 export type ResortSite =
 	| { kind: 'vail'; url: string; via: string }
+	| { kind: 'cypress'; api: string; url: string; via: string }
+	| { kind: 'seymour'; url: string; via: string }
 	| { kind: 'boreal'; lifts: string; trails: string; url: string; via: string };
 
 /** Our resort id → where its lift / run status is published. */
@@ -24,6 +26,20 @@ export const RESORT_SITES: Record<string, ResortSite> = {
 		trails: 'https://api.rideboreal.com/api/v1/dor/drupal/trails',
 		url: 'https://www.rideboreal.com/mountain/conditions',
 		via: 'rideboreal.com'
+	},
+	// BC North Shore. Cypress: the JSON its own conditions page loads. Mt Seymour:
+	// its conditions page (runs only; it lists lift hours, not lift status).
+	// Grouse publishes nothing machine-readable we may read (/api is disallowed).
+	cypress: {
+		kind: 'cypress',
+		api: 'https://www.cypressmountain.com/api/reportpal?resortName=cy&useReportPal=true',
+		url: 'https://www.cypressmountain.com/mountain-report',
+		via: 'cypressmountain.com'
+	},
+	seymour: {
+		kind: 'seymour',
+		url: 'https://mtseymour.ca/the-mountain/todays-conditions-hours',
+		via: 'mtseymour.ca'
 	}
 };
 
@@ -33,17 +49,18 @@ const NOT_ALPINE = /cross.?country|nordic|summer/i;
 function report(
 	resort: string,
 	site: ResortSite,
-	lifts: { open: number; total: number },
+	lifts: { open: number; total: number } | null,
 	runs: { open: number; total: number } | null,
 	reportedAt: number | null
 ): ResortReport {
-	const open = lifts.open > 0;
+	// Without lift status (Mt Seymour), go by today's run status as published.
+	const open = lifts ? lifts.open > 0 : !!runs && runs.open > 0;
 	return {
 		resort,
 		// The feeds show every lift closed overnight, so "no lifts turning" is
 		// not the same as "closed": say what the feed says, nothing more.
 		status: open ? 'open' : 'unknown',
-		statusText: open ? 'Open' : 'Lifts closed right now',
+		statusText: open ? 'Open' : lifts ? 'Lifts closed right now' : 'No runs open today',
 		opening: null,
 		hours: null,
 		new24In: null,
@@ -134,4 +151,57 @@ export function parseBoreal(resort: string, liftsJson: unknown, trailsJson: unkn
 		runs.length ? { open: runs.filter((t) => t.status === 'open').length, total: runs.length } : null,
 		updated ? updated * 1000 : null
 	);
+}
+
+const inch = (v: unknown) => {
+	const n = Number((v as { inches?: unknown } | null)?.inches);
+	return Number.isFinite(n) ? n : null;
+};
+
+/** Cypress (Boyne "ReportPal" JSON): resort-wide counts and the base-area snow report. */
+export function parseCypress(resort: string, json: unknown): ResortReport {
+	const site = RESORT_SITES[resort];
+	const d = json as {
+		updated?: string;
+		currentConditions?: {
+			resortwide?: Record<string, number | null>;
+			resortLocations?: { location?: Record<string, unknown>[] };
+		};
+	};
+	const w = d?.currentConditions?.resortwide;
+	if (!w || typeof w.numLiftsTotal !== 'number') throw new Error('Cypress report: no resort-wide counts');
+	// Mid-mountain, where most snow reports are taken (the base-area stake reads 0 base
+	// even mid-season); else the first non-Nordic location.
+	const locs = d.currentConditions?.resortLocations?.location ?? [];
+	const loc =
+		locs.find((l) => /mid/i.test(String(l.name))) ?? locs.find((l) => !/nordic/i.test(String(l.name))) ?? {};
+	const t = Date.parse(d.updated ?? '');
+	const rep = report(
+		resort,
+		site,
+		{ open: w.numLiftsOpen ?? 0, total: w.numLiftsTotal },
+		typeof w.numTrailsTotal === 'number' ? { open: w.numTrailsOpen ?? 0, total: w.numTrailsTotal } : null,
+		Number.isFinite(t) ? t : null
+	);
+	return {
+		...rep,
+		new24In: inch(loc.snow24Hours),
+		new48In: inch(loc.snow48Hours),
+		seasonIn: inch(loc.snowSeasonTotal),
+		baseIn: inch(loc.base)
+	};
+}
+
+/** Mt Seymour: runs under each lift, with "Status Day: Open | Closed". */
+export function parseSeymour(resort: string, html: string): ResortReport {
+	const site = RESORT_SITES[resort];
+	const i = html.indexOf('<caption class="transition fade-in">Lifts</caption>');
+	if (i < 0) throw new Error('Mt Seymour: lift table not found');
+	const table = html.slice(i, html.indexOf('</table>', i));
+	const runs = new Map<string, string>();
+	for (const m of table.matchAll(/data-history-node-id="(\d+)"[\s\S]*?Status Day:\s*(\w+)/g))
+		if (!runs.has(m[1])) runs.set(m[1], m[2]);
+	if (!runs.size) throw new Error('Mt Seymour: no runs listed');
+	const open = [...runs.values()].filter((v) => v === 'Open').length;
+	return report(resort, site, null, { open, total: runs.size }, null);
 }

@@ -219,7 +219,8 @@ async function cached(
  */
 const SERVED: [number, number, number, number][] = [
 	[36.9, -114.1, 42.1, -109.0],
-	[36.5, -123.6, 40.6, -118.5]
+	[36.5, -123.6, 40.6, -118.5],
+	[49.0, -123.6, 49.6, -122.4]
 ];
 
 /** Single routes reach this far (all of Utah from anywhere in it; Tahoe from Reno or Sacramento). */

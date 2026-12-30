@@ -268,7 +268,7 @@ describe('cameras', () => {
 		const keys = [
 			...ALL_CORRIDORS.flatMap((c) => c.cameraKeys),
 			...RESORTS.flatMap((r) => r.cameraKeys)
-		].filter((k) => !k.startsWith('CT:'));
+		].filter((k) => !k.startsWith('CT:') && !k.startsWith('BC:'));
 		expect(keys.filter((k) => !have.has(k))).toEqual([]);
 	});
 	it('fails loudly when a full feed matches none of our cameras (UDOT changed its keys)', async () => {

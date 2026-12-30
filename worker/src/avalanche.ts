@@ -42,3 +42,39 @@ export function normalizeAvalanche(raw: unknown): AvalancheZone[] {
 			}))
 	);
 }
+
+/** Avalanche Canada point forecast for the North Shore mountains (South Coast region). */
+export const AVCAN_NORTH_SHORE =
+	'https://api.avalanche.ca/forecasts/en/products/point?lat=49.38&long=-123.08';
+
+const AVCAN_LEVEL: Record<string, number> = { low: 1, moderate: 2, considerable: 3, high: 4, extreme: 5 };
+/** North American public avalanche danger scale colours. */
+const SCALE_COLOR = ['', '#50B848', '#FFF200', '#F7941E', '#ED1C24', '#231F20'];
+
+export function normalizeAvcan(raw: unknown): AvalancheZone {
+	const r = (raw as Raw)?.report;
+	const today = r?.dangerRatings?.[0]?.ratings;
+	if (!r || !today) throw new Error('Avalanche Canada: no danger ratings');
+	const levels = ['alp', 'tln', 'btl'].map((k) => String(today[k]?.rating?.value ?? ''));
+	const level = Math.max(-1, ...levels.map((v) => AVCAN_LEVEL[v] ?? -1));
+	const danger = level > 0 ? levels.find((v) => AVCAN_LEVEL[v] === level)! : 'no rating';
+	const text = String(r.highlights ?? '')
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/&nbsp;/g, ' ')
+		.replace(/&amp;/g, '&')
+		.replace(/\s+/g, ' ')
+		.trim();
+	const t = (s: unknown) => (typeof s === 'string' && Number.isFinite(Date.parse(s)) ? Date.parse(s) : null);
+	return {
+		name: 'North Shore',
+		center: 'AVCAN',
+		danger,
+		level,
+		color: level > 0 ? SCALE_COLOR[level] : null,
+		travelAdvice: text,
+		validFrom: t(r.dateIssued),
+		validUntil: t(r.validUntil),
+		link: String((raw as Raw).url ?? 'https://avalanche.ca/forecasts'),
+		warning: null
+	};
+}

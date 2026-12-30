@@ -55,7 +55,12 @@ export const PLACES: Place[] = [
 	P('south-lake-tahoe', 'South Lake Tahoe', 38.9332, -119.9844, 'tahoe-south'),
 	P('stateline', 'Stateline', 38.9599, -119.9407, 'tahoe-south'),
 	P('meyers', 'Meyers', 38.8566, -120.0135, 'tahoe-south'),
-	P('carson-city', 'Carson City', 39.1638, -119.7674, 'tahoe-south')
+	P('carson-city', 'Carson City', 39.1638, -119.7674, 'tahoe-south'),
+	P('vancouver', 'Vancouver', 49.2827, -123.1207, 'north-shore'),
+	P('north-vancouver', 'North Vancouver', 49.32, -123.0724, 'north-shore'),
+	P('west-vancouver', 'West Vancouver', 49.3286, -123.1602, 'north-shore'),
+	P('burnaby', 'Burnaby', 49.2488, -122.9805, 'north-shore'),
+	P('richmond-bc', 'Richmond', 49.1666, -123.1336, 'north-shore')
 ];
 
 function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {

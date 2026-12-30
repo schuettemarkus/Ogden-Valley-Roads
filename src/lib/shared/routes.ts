@@ -121,7 +121,16 @@ const STATEWIDE_RESORTS: Record<ResortId, ResortRoutes> = {
 	'diamond-peak': direct('Diamond Peak', 'SR-28 to Incline Village', ['sr-28-north', 'nv-28']),
 	heavenly: direct('Heavenly', 'Kingsbury Grade or US-50 in town', ['nv-207']),
 	kirkwood: direct('Kirkwood', 'Luther Pass + Carson Pass', ['sr-89-luther', 'sr-88-carson']),
-	'sierra-at-tahoe': direct('Sierra-at-Tahoe', 'US-50 Echo Summit', ['us-50-echo'])
+	'sierra-at-tahoe': direct('Sierra-at-Tahoe', 'US-50 Echo Summit', ['us-50-echo']),
+	cypress: direct('Cypress Mountain', 'Hwy 1 to Cypress Bowl Road', [
+		'bc-hwy1-north-shore',
+		'bc-cypress-bowl-rd'
+	]),
+	grouse: direct('Grouse Mountain', 'Capilano Road & Nancy Greene Way', ['bc-capilano-rd']),
+	seymour: direct('Mt Seymour', 'Hwy 1 to Mt Seymour Parkway & Road', [
+		'bc-hwy1-north-shore',
+		'bc-mt-seymour-rd'
+	])
 };
 
 const RESORT_APPROACHES: Record<ResortId, ResortRoutes> = { ...VALLEY_RESORTS, ...STATEWIDE_RESORTS };

@@ -253,6 +253,10 @@ export function computeCorridorStatus(i: StatusInputs): CorridorStatus {
 		);
 	}
 
+	// DriveBC publishes events, not a per-road condition report: with none on this road,
+	// say exactly that — it doesn't prove the road is clear, so it isn't OPEN.
+	if (corridor.agency === 'drivebc' && i.eventsAvailable)
+		return result('UNKNOWN', 'No DriveBC incidents or closures reported', []);
 	return result('UNKNOWN', corridor.noReport ?? `No ${agencyName(corridor)} report for this road`, []);
 }
 

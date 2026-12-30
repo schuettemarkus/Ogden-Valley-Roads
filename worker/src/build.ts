@@ -45,7 +45,12 @@ export function buildSnapshot(
 			corridor: c,
 			now,
 			events: parts.events.filter((e) => e.corridorId === c.id),
-			eventsAvailable: c.agency === 'caltrans' ? caltransEvents : udotEvents,
+			eventsAvailable:
+				c.agency === 'caltrans'
+					? caltransEvents
+					: c.agency === 'drivebc'
+						? !!sources['drivebc-events']?.fetchedAt
+						: udotEvents,
 			conditions: parts.roadConditions.filter((r) => r.corridorId === c.id),
 			notices: parts.notices.filter((n) => n.corridorIds.includes(c.id)),
 			noticesAvailable

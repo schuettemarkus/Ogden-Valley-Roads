@@ -25,7 +25,10 @@ export const SOURCE_EVERY_MIN: Record<SourceName, number> = {
 	'caltrans-cc': 4,
 	'caltrans-lcs': 10,
 	'caltrans-cctv': 60,
-	'resort-sites': 30
+	'resort-sites': 30,
+	'drivebc-events': 4,
+	'drivebc-webcams': 60,
+	avcan: 30
 };
 
 export type SourceState = 'up' | 'late' | 'down' | 'idle';

@@ -2,7 +2,14 @@
 // avalanche zone and snow stations belong to each region. Never a status.
 
 export type RegionId =
-	'ogden-valley' | 'salt-lake' | 'park-city' | 'provo' | 'logan' | 'tahoe-north' | 'tahoe-south';
+	| 'ogden-valley'
+	| 'salt-lake'
+	| 'park-city'
+	| 'provo'
+	| 'logan'
+	| 'tahoe-north'
+	| 'tahoe-south'
+	| 'north-shore';
 
 /** Regions group into areas (a state or a ski region); each has its timezone and units. */
 export type AreaId = 'utah' | 'tahoe' | 'bc';
@@ -276,6 +283,35 @@ export const REGIONS: Region[] = [
 		bounds: [
 			[-120.25, 38.62],
 			[-119.85, 39.0]
+		]
+	},
+	{
+		id: 'north-shore',
+		area: 'bc',
+		name: 'North Shore & Vancouver',
+		short: 'North Shore',
+		corridorIds: [
+			'bc-hwy1-north-shore',
+			'bc-lions-gate',
+			'bc-cypress-bowl-rd',
+			'bc-capilano-rd',
+			'bc-mt-seymour-rd'
+		],
+		resortIds: ['cypress', 'grouse', 'seymour'],
+		// No NWS in Canada: weather comes from the model outlook (Open-Meteo) instead.
+		weather: 'cypress',
+		weatherName: 'Cypress Mountain',
+		storm: [],
+		avalanche: 'North Shore',
+		avalancheUrl: 'https://avalanche.ca/forecasts',
+		snotel: [],
+		access: [
+			{ area: 'Cypress Bowl & Hollyburn', id: 'bc-cypress-bowl-rd' },
+			{ area: 'Mt Seymour & Brockton', id: 'bc-mt-seymour-rd' }
+		],
+		bounds: [
+			[-123.32, 49.26],
+			[-122.88, 49.44]
 		]
 	}
 ];

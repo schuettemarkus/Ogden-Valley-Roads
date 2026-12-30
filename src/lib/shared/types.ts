@@ -29,7 +29,10 @@ export type SourceName =
 	| 'caltrans-cc'
 	| 'caltrans-lcs'
 	| 'caltrans-cctv'
-	| 'resort-sites';
+	| 'resort-sites'
+	| 'drivebc-events'
+	| 'drivebc-webcams'
+	| 'avcan';
 
 export const SOURCE_LABELS: Record<SourceName, string> = {
 	'udot-events': 'UDOT Traffic — events',
@@ -54,7 +57,11 @@ export const SOURCE_LABELS: Record<SourceName, string> = {
 	'caltrans-cc': 'Caltrans — chain controls (Lake Tahoe)',
 	'caltrans-lcs': 'Caltrans — lane closures (Lake Tahoe)',
 	'caltrans-cctv': 'Caltrans — cameras (Lake Tahoe)',
-	'resort-sites': 'Resort websites — lifts and runs (Heavenly, Northstar, Kirkwood, Boreal)'
+	'resort-sites':
+		'Resort websites — lifts and runs (Heavenly, Northstar, Kirkwood, Boreal, Cypress, Mt Seymour)',
+	'drivebc-events': 'DriveBC — road events (North Shore)',
+	'drivebc-webcams': 'DriveBC — webcams (North Shore)',
+	avcan: 'Avalanche Canada — North Shore forecast'
 };
 
 export interface SourceHealth {
