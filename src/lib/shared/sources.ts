@@ -24,7 +24,8 @@ export const SOURCE_EVERY_MIN: Record<SourceName, number> = {
 	'ski-utah': 30,
 	'caltrans-cc': 4,
 	'caltrans-lcs': 10,
-	'caltrans-cctv': 60
+	'caltrans-cctv': 60,
+	'resort-sites': 30
 };
 
 export type SourceState = 'up' | 'late' | 'down' | 'idle';

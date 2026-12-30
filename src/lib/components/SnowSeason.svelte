@@ -228,7 +228,8 @@
 	<p class="mt-2 text-[12px] leading-[17px] text-ink-3">
 		Season and base: reported by each resort{region.current.area === 'utah'
 			? ' (Ski Utah)'
-			: ' (none published for this area yet)'}. Depth: snow on the ground at the nearest NRCS SNOTEL station{season
+			: ' (not published by resorts here in a form we can read yet)'}. Depth: snow on the ground at the
+		nearest NRCS SNOTEL station{season
 			? `, ${new Date(season.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
 			: ''}. Next 7 days: National Weather Service forecast snow. {failed
 			? 'SNOTEL season data is unavailable right now.'

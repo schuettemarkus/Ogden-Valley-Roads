@@ -56,14 +56,14 @@
 </script>
 
 <div class="space-y-4">
-	<!-- Resort-reported (Ski Utah) -->
+	<!-- Resort-reported (Ski Utah, or the resort's own website) -->
 	{#if rep}
 		<div>
 			<p class="text-[15px] font-bold">
 				{statusWord(rep)}{rep.hours ? ` · ${rep.hours}` : ''}
 			</p>
 			<dl class="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
-				{#each [['Lifts', frac(rep.lifts)], ['Runs', frac(rep.runs)], ['Base', rep.baseIn != null ? `${rep.baseIn}″` : null], ['24 h', rep.new24In != null ? `${rep.new24In}″` : null], ['48 h', rep.new48In != null ? `${rep.new48In}″` : null], ['Season', rep.seasonIn != null ? `${rep.seasonIn}″` : null]] as [k, v] (k)}
+				{#each [['Lifts', frac(rep.lifts)], ['Runs', frac(rep.runs)], ['Base', rep.baseIn != null ? `${rep.baseIn}″` : null], ['24 h', rep.new24In != null ? `${rep.new24In}″` : null], ['48 h', rep.new48In != null ? `${rep.new48In}″` : null], ['Season', rep.seasonIn != null ? `${rep.seasonIn}″` : null]].filter(([, v]) => v !== null || !rep.via) as [k, v] (k)}
 					<div class="rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/15">
 						<dt class="text-[11px] font-semibold text-white/60">{k}</dt>
 						<dd class="nums text-[17px] font-extrabold">{v ?? '—'}</dd>
@@ -71,10 +71,10 @@
 				{/each}
 			</dl>
 			<p class="mt-1.5 text-[11px] text-white/50">
-				Reported by the resort via
-				<a href={rep.link} target="_blank" rel="noopener" class="underline">Ski Utah</a>{rep.reportedAt
-					? ` · updated ${timeAgo(rep.reportedAt, clockStore.now)}`
-					: ''}
+				Reported by the resort {rep.via ? 'on' : 'via'}
+				<a href={rep.link} target="_blank" rel="noopener" class="underline">
+					{rep.via ?? 'Ski Utah'}
+				</a>{rep.reportedAt ? ` · updated ${timeAgo(rep.reportedAt, clockStore.now)}` : ''}
 			</p>
 		</div>
 	{/if}

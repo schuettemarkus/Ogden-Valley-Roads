@@ -12,6 +12,7 @@ import { normalizeSnotel, snotelUrls } from './snotel';
 import { normalizeSeason, SEASON_KEY, seasonUrls } from './season';
 import { NAC_MAP_LAYER, normalizeAvalanche } from './avalanche';
 import { normalizeOutlook, outlookUrl } from './outlook';
+import { parseBoreal, parseVail, RESORT_SITES } from './resort-sites';
 import { SKI_UTAH, SKI_UTAH_MAIN, parseSkiUtahDetail, parseSkiUtahMain, skiUtahDetailUrl } from './skiutah';
 import {
 	caltransUrls,
@@ -349,6 +350,7 @@ export async function poll(
 				const fresh = parseSkiUtahMain((await get(SKI_UTAH_MAIN, { text: true })) as string);
 				const old = new Map((parts.resortReports ?? []).map((r) => [r.resort, r]));
 				// Keep the last lifts / runs read until that resort's page is re-read.
+				const others = (parts.resortReports ?? []).filter((r) => !SKI_UTAH[r.resort]);
 				parts.resortReports = fresh.map((r) => {
 					const o = old.get(r.resort);
 					return o
@@ -362,11 +364,13 @@ export async function poll(
 							}
 						: r;
 				});
+				parts.resortReports.push(...others);
 				return fresh.length;
 			})
 		);
 	}
 	const detailDue = (parts.resortReports ?? [])
+		.filter((r) => SKI_UTAH[r.resort])
 		.filter((r) => !r.detailAt || now - r.detailAt >= 30 * MIN - 20_000)
 		.sort((a, b) => (a.detailAt ?? 0) - (b.detailAt ?? 0))
 		.slice(0, 2);
@@ -383,6 +387,40 @@ export async function poll(
 					/* keep the previous lifts / runs; retried next run */
 				}
 			})()
+		);
+	}
+
+	// Tahoe resorts' own websites (lifts / runs): the two stalest per run, each
+	// at most every 30 min — a few requests a run, gentle on their sites. Two,
+	// so one resort whose site keeps failing can't hold up the rest.
+	const siteDue = Object.keys(RESORT_SITES)
+		.map((id) => ({ id, at: parts.resortReports?.find((r) => r.resort === id)?.detailAt ?? 0 }))
+		.filter((x) => now - x.at >= 30 * MIN - 20_000)
+		.sort((a, b) => a.at - b.at)
+		.slice(0, 2);
+	if (siteDue.length) {
+		tasks.push(
+			record('resort-sites', async () => {
+				const failed: string[] = [];
+				for (const { id } of siteDue) {
+					const site = RESORT_SITES[id];
+					try {
+						const rep =
+							site.kind === 'vail'
+								? parseVail(id, (await get(site.url, { text: true })) as string)
+								: parseBoreal(id, await get(site.lifts), await get(site.trails));
+						rep.detailAt = now;
+						parts.resortReports = [...(parts.resortReports ?? []).filter((r) => r.resort !== id), rep];
+					} catch (e) {
+						// Keep its last report; wait 30 min before trying that resort again.
+						const cur = parts.resortReports?.find((r) => r.resort === id);
+						if (cur) cur.detailAt = now;
+						failed.push(`${id}: ${e instanceof Error ? e.message : String(e)}`);
+					}
+				}
+				if (failed.length) throw new Error(failed.join('; '));
+				return (parts.resortReports ?? []).filter((r) => RESORT_SITES[r.resort]).length;
+			})
 		);
 	}
 

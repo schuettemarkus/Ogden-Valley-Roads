@@ -28,7 +28,8 @@ export type SourceName =
 	| 'nrcs-season'
 	| 'caltrans-cc'
 	| 'caltrans-lcs'
-	| 'caltrans-cctv';
+	| 'caltrans-cctv'
+	| 'resort-sites';
 
 export const SOURCE_LABELS: Record<SourceName, string> = {
 	'udot-events': 'UDOT Traffic — events',
@@ -52,7 +53,8 @@ export const SOURCE_LABELS: Record<SourceName, string> = {
 	'ski-utah': 'Ski Utah — resort snow report (lifts, runs, base)',
 	'caltrans-cc': 'Caltrans — chain controls (Lake Tahoe)',
 	'caltrans-lcs': 'Caltrans — lane closures (Lake Tahoe)',
-	'caltrans-cctv': 'Caltrans — cameras (Lake Tahoe)'
+	'caltrans-cctv': 'Caltrans — cameras (Lake Tahoe)',
+	'resort-sites': 'Resort websites — lifts and runs (Heavenly, Northstar, Kirkwood, Boreal)'
 };
 
 export interface SourceHealth {
@@ -302,7 +304,7 @@ export interface SnowStation {
 	};
 }
 
-/** Resort-reported conditions via the Ski Utah snow report. */
+/** Resort-reported conditions: the Ski Utah snow report, or the resort's own website (`via`). */
 export interface ResortReport {
 	resort: string;
 	status: 'open' | 'opening' | 'closed' | 'unknown';
@@ -323,6 +325,8 @@ export interface ResortReport {
 	/** When we last read the resort's own page (lifts / runs). */
 	detailAt: number | null;
 	link: string;
+	/** Where it was read when not Ski Utah, e.g. "skiheavenly.com". */
+	via?: string;
 }
 
 export interface AvalancheZone {

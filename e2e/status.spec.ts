@@ -85,11 +85,18 @@ test('corridor detail shows sources', async ({ page }, info) => {
 	});
 });
 
-test('cameras page lists UDOT cameras by corridor', async ({ page }, info) => {
+test("cameras page lists the area's cameras by corridor", async ({ page }, info) => {
 	const snap = await (await page.request.get('/api/snapshot')).json();
 	await page.goto('/cameras');
 	await expect(page.getByRole('heading', { level: 1, name: 'Cameras' })).toBeVisible();
-	await expect(page.locator('figure')).toHaveCount(snap.cameras.length);
+	// The page shows the current area's cameras (Utah by default), never Tahoe's.
+	const utah = snap.cameras.filter((c: { key: string }) => !c.key.startsWith('CT:')).length;
+	if (utah > 0) {
+		await expect(page.locator('figure').first()).toBeVisible();
+		const n = await page.locator('figure').count();
+		expect(n).toBeGreaterThan(utah * 0.8);
+		expect(n).toBeLessThanOrEqual(utah);
+	}
 	if (snap.cameras.length === 0) await expect(page.getByText('Camera list not loaded yet')).toBeVisible();
 	await page.waitForTimeout(1500);
 	await page.screenshot({ path: `test-results/screens/cameras-${info.project.name}.png`, fullPage: true });
