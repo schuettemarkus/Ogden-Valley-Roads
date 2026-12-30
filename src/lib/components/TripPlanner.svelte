@@ -24,13 +24,6 @@
 		} catch {
 			/* ignore */
 		}
-		// The storm banner asks for "Most snow" even when this list is already on screen.
-		const onSort = (e: Event) => {
-			const v = (e as CustomEvent).detail;
-			if (v === 'snow' || v === 'time') sortBy = v;
-		};
-		window.addEventListener('ovroads:sort', onSort);
-		return () => window.removeEventListener('ovroads:sort', onSort);
 	});
 	function setSort(v: 'time' | 'snow') {
 		sortBy = v;
@@ -194,26 +187,17 @@
 						</span>{/key}{:else}?{/if}
 			</h2>
 		</div>
-		<div class="mt-3 flex items-center justify-between gap-3 px-1">
-			<p class="min-w-0 text-[13px] text-white/65">
-				{pass ? `${PASSES[pass].name} Pass ski areas · ` : ''}{sortBy === 'snow'
-					? 'Most 7-day snow first (NWS)'
-					: location.exact
-						? 'Fastest first, from your exact location'
-						: location.point
-							? `Fastest first, from ${location.label}`
-							: 'Set your location (top bar) to rank by drive time'}
-			</p>
-			<div
-				class="flex shrink-0 rounded-full bg-white/10 p-0.5 ring-1 ring-white/15"
-				role="group"
-				aria-label="Sort ski areas"
-			>
+		<!-- Sort and pass filters in one row. A pass chip toggles: tap it again for every ski area. -->
+		<div
+			class="no-scrollbar -mx-4 mt-3 flex items-center gap-1.5 overflow-x-auto px-5 lg:-mx-6 lg:px-7 max-[360px]:gap-1"
+		>
+			<div class="flex shrink-0 gap-1.5" role="group" aria-label="Sort ski areas">
 				{#each [['time', 'Fastest'], ['snow', 'Most snow']] as [v, label] (v)}
 					<button
-						class="h-8 rounded-full px-3 text-[13px] font-semibold transition-colors {sortBy === v
-							? 'bg-white text-[#0b1c3d]'
-							: 'text-white/80'}"
+						class="h-8 shrink-0 rounded-full px-3 text-[13px] font-semibold ring-1 transition-colors {sortBy ===
+						v
+							? 'bg-white text-[#0b1c3d] ring-white'
+							: 'text-white/85 ring-white/20 hover:bg-white/10'}"
 						aria-pressed={sortBy === v}
 						onclick={() => setSort(v as 'time' | 'snow')}
 					>
@@ -221,30 +205,25 @@
 					</button>
 				{/each}
 			</div>
+			<span class="mx-0.5 h-5 w-px shrink-0 bg-white/20" aria-hidden="true"></span>
+			<div class="flex shrink-0 gap-1.5" role="group" aria-label="Filter by pass">
+				{#each Object.entries(PASSES) as [k, p] (k)}
+					<button
+						class="h-8 shrink-0 rounded-full px-3 text-[13px] font-semibold ring-1 transition-colors {pass ===
+						k
+							? 'bg-white text-[#0b1c3d] ring-white'
+							: 'text-white/85 ring-white/20 hover:bg-white/10'}"
+						aria-pressed={pass === k}
+						onclick={() => setPass(k as Pass)}
+					>
+						{p.name}<span class="sr-only"> Pass only</span>
+					</button>
+				{/each}
+			</div>
 		</div>
-
-		<div class="mt-3 flex items-center gap-2 px-1" role="group" aria-label="Filter by pass">
-			<span class="text-[12px] font-semibold text-white/55">Pass</span>
-			{#each Object.entries(PASSES) as [k, p] (k)}
-				<button
-					class="h-8 rounded-full px-3.5 text-[13px] font-semibold ring-1 transition-colors {pass === k
-						? 'bg-white text-[#0b1c3d] ring-white'
-						: 'text-white/85 ring-white/20 hover:bg-white/10'}"
-					aria-pressed={pass === k}
-					onclick={() => setPass(k as Pass)}
-				>
-					{p.name}<span class="nums ml-1.5 opacity-60">{p.resortIds.length}</span>
-				</button>
-			{/each}
-			{#if pass}
-				<button
-					class="h-8 px-2 text-[13px] font-semibold text-white/60 underline-offset-2 hover:underline"
-					onclick={() => setPass(null)}
-				>
-					All ski areas
-				</button>
-			{/if}
-		</div>
+		{#if sortBy === 'time' && !location.point}
+			<p class="mt-2 px-1 text-[13px] text-white/65">Set your location (top bar) to rank by drive time.</p>
+		{/if}
 
 		<ul class="mt-4 space-y-2" aria-label="Ski areas">
 			{#each visible as x (x.r.id)}

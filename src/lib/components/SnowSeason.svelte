@@ -30,9 +30,18 @@
 	});
 
 	// Sortable columns: tap a header to sort by it (most first), tap again to flip.
-	type SortKey = 'seasonIn' | 'baseIn' | 'depth' | 'diff';
+	type SortKey = 'seasonIn' | 'baseIn' | 'depth' | 'expected';
 	let sortBy = $state<SortKey>('seasonIn');
 	let desc = $state(true);
+	// The storm banner's "See where it's dumping" lands here, sorted by forecast snow.
+	$effect(() => {
+		const on = () => {
+			sortBy = 'expected';
+			desc = true;
+		};
+		window.addEventListener('ovroads:expected', on);
+		return () => window.removeEventListener('ovroads:expected', on);
+	});
 	function sortOn(k: SortKey) {
 		if (sortBy === k) desc = !desc;
 		else {
@@ -41,10 +50,10 @@
 		}
 	}
 	const COLS: { k: SortKey; label: string; cls: string }[] = [
-		{ k: 'seasonIn', label: 'Season', cls: 'px-1.5' },
-		{ k: 'baseIn', label: 'Base', cls: 'px-1.5 max-sm:hidden' },
-		{ k: 'depth', label: 'Depth', cls: 'px-1.5' },
-		{ k: 'diff', label: 'vs last season', cls: 'w-[72px] pr-4 pl-1.5' }
+		{ k: 'seasonIn', label: 'Season', cls: 'w-[58px] px-1' },
+		{ k: 'baseIn', label: 'Base', cls: 'w-[60px] px-1.5 max-sm:hidden' },
+		{ k: 'depth', label: 'Depth', cls: 'w-[52px] px-1' },
+		{ k: 'expected', label: 'Next 7 days', cls: 'w-[80px] pr-3 pl-1' }
 	];
 
 	const at = (xs: [number, number][], day: number) => xs.find(([d]) => d === day)?.[1] ?? null;
@@ -61,6 +70,7 @@
 				seasonIn: rep?.seasonIn ?? null,
 				baseIn: rep?.baseIn ?? null,
 				depth,
+				expected: snap.weather[r.nws]?.snow7d?.inches ?? null,
 				diff: depth !== null && lastYear !== null ? depth - lastYear : null
 			};
 		}).sort((a, b) => {
@@ -128,18 +138,19 @@
 	const end = $derived(sel?.st?.now.at(-1) ?? null);
 </script>
 
-<section class="mt-8" aria-labelledby="snow-title">
+<section id="snow-season" class="mt-8 scroll-mt-20" aria-labelledby="snow-title">
 	<h2 id="snow-title" class="tight text-[22px] font-bold">Snow this season</h2>
 
 	<div class="card mt-3 overflow-hidden rounded-3xl">
-		<table class="w-full text-[14px]">
+		<!-- Fixed layout: number columns keep their width and long names truncate. -->
+		<table class="w-full table-fixed text-[14px]">
 			<caption class="sr-only">
-				Utah ski areas with season snowfall, base, snow depth and depth vs. the same day last season. Column
+				Utah ski areas with season snowfall, base, snow depth and forecast snow for the next 7 days. Column
 				headers sort the table.
 			</caption>
 			<thead class="text-left text-[11px] tracking-wide text-ink-3 uppercase">
 				<tr class="border-b border-line">
-					<th class="py-2.5 pr-1 pl-4 font-semibold">Resort</th>
+					<th class="py-2.5 pr-1 pl-4 font-semibold max-sm:pl-3.5">Resort</th>
 					{#each COLS as c (c.k)}
 						<th
 							class="{c.cls} py-1 text-right font-semibold"
@@ -176,11 +187,15 @@
 							: ''}"
 						onclick={() => row.st?.now.length && (pick = row.r.id)}
 					>
-						<td class="py-2.5 pr-1 pl-4">
+						<td class="py-2.5 pr-1 pl-4 max-sm:pl-3.5">
 							<span class="flex items-center gap-2.5">
-								<span class="nums w-4 text-right text-[12px] font-bold text-ink-3">{i + 1}</span>
+								<span class="nums w-4 shrink-0 text-right text-[12px] font-bold text-ink-3 max-sm:hidden">
+									{i + 1}
+								</span>
 								<span class="min-w-0">
-									<span class="block truncate font-semibold">{row.r.name}</span>
+									<span class="block leading-[18px] font-semibold [overflow-wrap:anywhere]">
+										{row.r.name}
+									</span>
 									{#if row.st}<span class="block truncate text-[11px] text-ink-3">
 											{row.st.name} SNOTEL
 										</span>{/if}
@@ -195,14 +210,10 @@
 						</td>
 						<td class="nums px-1.5 py-2.5 text-right">{row.depth !== null ? `${row.depth}″` : '—'}</td>
 						<td
-							class="nums py-2.5 pr-4 pl-1.5 text-right font-semibold"
-							style={row.diff !== null && row.diff > 0
-								? 'color:var(--open)'
-								: row.diff !== null && row.diff < 0
-									? 'color:var(--closed)'
-									: ''}
+							class="nums py-2.5 pr-3 pl-1.5 text-right font-semibold"
+							style={row.expected !== null && row.expected >= 1 ? 'color:var(--brand)' : ''}
 						>
-							{row.diff !== null ? signed(row.diff) : '—'}
+							{row.expected !== null ? `${Math.round(row.expected)}″` : '—'}
 						</td>
 					</tr>
 				{/each}
@@ -213,7 +224,7 @@
 		Season and base: reported by each resort (Ski Utah). Depth: snow on the ground at the nearest NRCS SNOTEL
 		station{season
 			? `, ${new Date(season.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
-			: ''}; "vs" compares it with the same date last season. {failed
+			: ''}. Next 7 days: National Weather Service forecast snow. {failed
 			? 'SNOTEL season data is unavailable right now.'
 			: ''}
 	</p>

@@ -37,16 +37,12 @@
 		}
 	}
 	async function plan() {
-		try {
-			localStorage.setItem('ovroads:sort:v1', 'snow'); // Resorts opens on "Most snow"
-		} catch {
-			/* ignore */
-		}
-		window.dispatchEvent(new CustomEvent('ovroads:sort', { detail: 'snow' }));
-		if (page.url.pathname !== '/resorts') await goto('/resorts');
+		// The "Snow this season" table, sorted by the next 7 days' forecast snow.
+		window.dispatchEvent(new CustomEvent('ovroads:expected'));
+		if (page.url.pathname !== '/resorts') await goto('/resorts#snow-season');
 		await tick();
-		// Land on the ranked list, under the sticky header.
-		const el = document.getElementById('resorts');
+		window.dispatchEvent(new CustomEvent('ovroads:expected'));
+		const el = document.getElementById('snow-season');
 		if (el) {
 			const top = el.getBoundingClientRect().top + scrollY - 72;
 			const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -116,15 +112,12 @@
 					{/each}
 				</div>
 			{/if}
-			<div class="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-				<button
-					class="min-h-9 shrink-0 rounded-full bg-white/15 px-3.5 py-1.5 text-[13px] leading-[18px] font-bold whitespace-nowrap ring-1 ring-white/30 hover:bg-white/25"
-					onclick={plan}
-				>
-					See where it's dumping →
-				</button>
-				<span class="text-[11px] text-white/65">National Weather Service</span>
-			</div>
+			<button
+				class="mt-3 min-h-9 rounded-full bg-white/15 px-3.5 py-1.5 text-[13px] leading-[18px] font-bold whitespace-nowrap ring-1 ring-white/30 hover:bg-white/25"
+				onclick={plan}
+			>
+				See where it's dumping →
+			</button>
 		</div>
 	</section>
 {/if}
