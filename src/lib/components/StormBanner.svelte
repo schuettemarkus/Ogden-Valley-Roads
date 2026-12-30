@@ -101,7 +101,7 @@
 					: ''}. Wax the skis.
 			</p>
 			{#if shown.days.length}
-				<div class="mt-3 flex h-12 items-end gap-1.5" aria-hidden="true">
+				<div class="mt-3 flex h-[62px] items-end gap-1.5" aria-hidden="true">
 					{#each shown.days as d (d.date)}
 						<div class="flex flex-1 flex-col items-center gap-1">
 							<span class="nums text-[11px] font-bold text-white/90">
