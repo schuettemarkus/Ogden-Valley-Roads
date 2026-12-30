@@ -151,8 +151,8 @@ export async function handleEta(req: Request, ctx: ExecutionContext): Promise<Re
 	const m = /^(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(url.searchParams.get('from') ?? '');
 	if (!m) return bad('from=lat,lon required');
 	const from = { lat: roundCoord(+m[1]), lon: roundCoord(+m[2]) };
-	if (from.lat < 36.9 || from.lat > 42.1 || from.lon < -114.1 || from.lon > -109.0)
-		return bad('origin outside Utah');
+	if (!SERVED.some(([s, w, n, e]) => from.lat >= s && from.lat <= n && from.lon >= w && from.lon <= e))
+		return bad('origin outside the areas we cover');
 	const scope = url.searchParams.get('scope');
 	if (scope && scope !== 'near' && scope !== 'far') return bad('scope=near|far');
 
@@ -212,6 +212,15 @@ async function cached(
 		);
 	return v;
 }
+
+/**
+ * Where drive times are offered from: [south, west, north, east]. Utah, and northern
+ * California / western Nevada for Lake Tahoe (Bay Area, Sacramento, Reno, Carson City).
+ */
+const SERVED: [number, number, number, number][] = [
+	[36.9, -114.1, 42.1, -109.0],
+	[36.5, -123.6, 40.6, -118.5]
+];
 
 /** Single routes reach this far (all of Utah from anywhere in it; Tahoe from Reno or Sacramento). */
 const FAR_KM = 550;

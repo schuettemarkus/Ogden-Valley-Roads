@@ -54,3 +54,12 @@ export const STATUS_META: Record<
 			'UDOT publishes no current report for this road. That does not mean it is open — check before you go.'
 	}
 };
+
+/**
+ * A status reason without the words the status pill already says: "Closed: …" and
+ * "Restriction in effect: …" next to a "Closed" / "Restricted" label read twice.
+ */
+export const shortReason = (reason: string) => {
+	const t = reason.replace(/^(closed|restriction in effect):\s*/i, '');
+	return t ? t[0].toUpperCase() + t.slice(1) : t;
+};

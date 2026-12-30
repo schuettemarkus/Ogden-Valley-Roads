@@ -142,7 +142,7 @@ export function normalizeChainControls(raws: unknown[]): {
 				category: null,
 				isFullClosure: true,
 				severity: null,
-				description: `Caltrans reports ${c.route} closed to traffic at ${where}.`,
+				description: `Road closed at ${where} (Caltrans).`,
 				comment: null,
 				location: where,
 				mpStart: null,

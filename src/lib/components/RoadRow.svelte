@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { shortReason } from '#lib/app/status-meta.ts';
 	import { agencyName } from '#lib/shared/agency.ts';
 	// One road in the list: star on the left (same as the ski-area rows), the road and
 	// its status, and the status icon on the right. The whole row opens the road; the
@@ -53,7 +54,7 @@
 				<span class="font-bold whitespace-nowrap" style="color:{color}">{word}{stale ? ' · stale' : ''}</span>
 			</StatusInfo>
 			{#if c.status !== 'UNKNOWN' || !cfg.noReport}
-				<span class="truncate text-ink-2">· {c.reason}</span>
+				<span class="truncate text-ink-2">· {shortReason(c.reason)}</span>
 			{/if}
 		</div>
 		{#if c.status === 'UNKNOWN' && cfg.noReport}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { shortReason } from '#lib/app/status-meta.ts';
 	import { agencyName } from '#lib/shared/agency.ts';
 	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
 	// UDOT closures, delays and chain / traction restrictions on the roads of your region,
@@ -87,7 +88,7 @@
 							</span>
 							<span class="mt-0.5 line-clamp-2 text-[14px] leading-[20px]">
 								<b style="color:{m.color}">{m.word}</b>
-								<span class="text-ink-2"> · {top.reason}</span>
+								<span class="text-ink-2"> · {shortReason(top.reason)}</span>
 							</span>
 							<span class="nums mt-0.5 block text-[12px] text-ink-3">
 								{agencyName(CORRIDOR_BY_ID[top.id] ?? {})}{top.lastUpdated
