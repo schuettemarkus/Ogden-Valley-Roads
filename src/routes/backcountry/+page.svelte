@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { snow, deg } from '#lib/app/units.svelte.ts';
 	// Backcountry morning report: today's Utah Avalanche Center rating for a zone,
 	// what the snow stations saw overnight, the NWS mountain forecast, daylight,
 	// and the roads to the trailheads. Every figure names its source and time.
@@ -46,7 +47,6 @@
 		if (d === mtDate(now + 86_400_000)) return `${hm(t)} tomorrow`;
 		return `${new Date(t).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' })}, ${hm(t)}`;
 	};
-	const deg = (f: number) => `${f}°`;
 	const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '±0');
 
 	// "Before you go": ticks are kept per Mountain-time day, so they reset each morning.
@@ -343,7 +343,7 @@
 								class="nums tight mt-0.5 text-[30px] leading-[34px] font-extrabold"
 								style={night.newSnow ? 'color:var(--brand)' : ''}
 							>
-								{night.newSnow ? `${night.newSnow.inches}″` : '0″'}
+								{night.newSnow ? `${snow(night.newSnow.inches)}` : snow(0)}
 							</p>
 							<p class="truncate text-[12px] text-ink-2">
 								{night.newSnow ? night.newSnow.station.name : 'none measured'}
@@ -374,7 +374,7 @@
 					</div>
 					{#if night.water}
 						<p class="mt-3 rounded-2xl bg-[var(--unknown-bg)] px-3.5 py-2.5 text-[14px]">
-							<b class="nums">{night.water.inches}″</b> of new snow water{#if night.water.densityPct !== null}
+							<b class="nums">{snow(night.water.inches)}</b> of new snow water{#if night.water.densityPct !== null}
 								— <b class="nums">{night.water.densityPct}%</b> density, {densityWord(
 									night.water.densityPct
 								)}{/if}
@@ -399,13 +399,13 @@
 										{s.name} <span class="nums text-ink-3">{s.elevationFt.toLocaleString()} ft</span>
 									</td>
 									<td class="nums py-1.5 text-right font-semibold">
-										{s.depthIn ?? '—'}{s.depthIn !== null ? '″' : ''}
+										{snow(s.depthIn)}
 									</td>
 									<td
 										class="nums py-1.5 text-right"
 										style={d && d >= 1 ? 'color:var(--brand);font-weight:700' : ''}
 									>
-										{d == null ? '—' : `${signed(d)}″`}
+										{d == null ? '—' : `${d > 0 ? '+' : d < 0 ? '−' : '±'}${snow(Math.abs(d))}`}
 									</td>
 									<td class="nums py-1.5 text-right">{s.tempF === null ? '—' : deg(Math.round(s.tempF))}</td>
 								</tr>
@@ -431,7 +431,7 @@
 							</div>
 							<div class="shrink-0 text-right">
 								<p class="nums tight text-[34px] leading-[36px] font-extrabold">
-									{periods.day.temperature ?? '—'}°
+									{deg(periods.day.temperature)}
 								</p>
 								<p class="text-[12px] text-ink-3">high</p>
 							</div>
@@ -446,13 +446,13 @@
 						<p class="mt-3 border-t border-line pt-3 text-[14px]">
 							<b>{periods.night.name}:</b>
 							<WxIcon text={periods.night.shortForecast} night size={22} /> low
-							<span class="nums">{periods.night.temperature ?? '—'}°</span>
+							<span class="nums">{deg(periods.night.temperature)}</span>
 						</p>
 					{/if}
 					{#if snowDays}
 						<div class="mt-4 rounded-2xl bg-[var(--unknown-bg)] px-3.5 pt-2.5 pb-2">
 							<p class="text-[13px] text-ink-2">
-								<b class="nums text-ink">{Math.round(snowDays.total)}″</b> of snow in the next 7 days
+								<b class="nums text-ink">{snow(Math.round(snowDays.total))}</b> of snow in the next 7 days
 							</p>
 							<table class="mt-2 w-full table-fixed">
 								<caption class="sr-only">Forecast snow by day, {snowDays.name}</caption>
@@ -461,7 +461,7 @@
 										{#each snowDays.days as d (d.date)}
 											<td class="px-[3px]">
 												<span class="nums block text-center text-[11px] font-bold text-ink-2">
-													{d.inches >= 1 ? `${Math.round(d.inches)}″` : ''}
+													{d.inches >= 1 ? `${snow(Math.round(d.inches))}` : ''}
 												</span>
 												<span
 													class="mt-0.5 block rounded-t-[4px]"
@@ -559,7 +559,7 @@
 								<div class="rounded-2xl bg-[var(--unknown-bg)] px-3.5 py-2.5 text-[13px]">
 									<p class="truncate font-semibold">{s.name}</p>
 									<p class="nums text-ink-2">
-										{s.airTemp !== null ? `${Math.round(s.airTemp)}°` : ''}{s.windSpeed !== null
+										{s.airTemp !== null ? `${deg(s.airTemp)}` : ''}{s.windSpeed !== null
 											? ` · wind ${Math.round(s.windSpeed)} mph${s.windDirection ? ` ${s.windDirection}` : ''}${s.windGust ? `, gusts ${Math.round(s.windGust)}` : ''}`
 											: ''} · {hm(s.lastUpdated)}
 									</p>

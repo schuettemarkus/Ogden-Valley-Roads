@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { snow, deg } from '#lib/app/units.svelte.ts';
 	import { tz, localDate } from '#lib/tz.ts';
 	// Resort facts shown when a ski area is expanded in "Heading to".
 	import type { Resort } from '#lib/resorts.ts';
@@ -63,7 +64,7 @@
 				{statusWord(rep)}{rep.hours ? ` · ${rep.hours}` : ''}
 			</p>
 			<dl class="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
-				{#each [['Lifts', frac(rep.lifts)], ['Runs', frac(rep.runs)], ['Base', rep.baseIn != null ? `${rep.baseIn}″` : null], ['24 h', rep.new24In != null ? `${rep.new24In}″` : null], ['48 h', rep.new48In != null ? `${rep.new48In}″` : null], ['Season', rep.seasonIn != null ? `${rep.seasonIn}″` : null]].filter(([, v]) => v !== null || !rep.via) as [k, v] (k)}
+				{#each [['Lifts', frac(rep.lifts)], ['Runs', frac(rep.runs)], ['Base', rep.baseIn != null ? `${snow(rep.baseIn)}` : null], ['24 h', rep.new24In != null ? `${snow(rep.new24In)}` : null], ['48 h', rep.new48In != null ? `${snow(rep.new48In)}` : null], ['Season', rep.seasonIn != null ? `${snow(rep.seasonIn)}` : null]].filter(([, v]) => v !== null || !rep.via) as [k, v] (k)}
 					<div class="rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/15">
 						<dt class="text-[11px] font-semibold text-white/60">{k}</dt>
 						<dd class="nums text-[17px] font-extrabold">{v ?? '—'}</dd>
@@ -88,9 +89,9 @@
 					>
 						<span class="text-[11px] font-semibold text-white/65">{d.label}</span>
 						<WxIcon text={d.shortForecast} night={!d.isDaytime} size={26} decorative />
-						<span class="nums text-[15px] font-extrabold">{d.temperature ?? '—'}°</span>
+						<span class="nums text-[15px] font-extrabold">{deg(d.temperature)}</span>
 						<span class="nums h-4 text-[11px] font-bold text-[#9cc4ff]">
-							{d.snow !== null && d.snow >= 0.5 ? `${fmtIn(d.snow)}″` : ''}
+							{d.snow !== null && d.snow >= 0.5 ? `${snow(fmtIn(d.snow))}` : ''}
 						</span>
 						<span class="sr-only">{d.shortForecast}</span>
 					</li>
@@ -106,13 +107,13 @@
 		<div>
 			<div class="flex items-baseline justify-between gap-3">
 				<p class="text-[14px] font-bold">Snow, next 15 days</p>
-				<p class="nums text-[13px] font-semibold text-white/75">{fmtIn(snowTotal)}″ total</p>
+				<p class="nums text-[13px] font-semibold text-white/75">{snow(fmtIn(snowTotal))} total</p>
 			</div>
 			<div class="mt-2 flex h-24 items-end" aria-hidden="true">
 				{#each snow15 as d (d.date)}
 					<div
 						class="flex h-full min-w-0 flex-1 flex-col items-center justify-end px-[1px]"
-						title="{d.wd} {d.date}: {d.inches === null ? 'no data' : `${fmtIn(d.inches)}″`} · {d.model
+						title="{d.wd} {d.date}: {d.inches === null ? 'no data' : `${snow(fmtIn(d.inches))}`} · {d.model
 							? 'Open-Meteo model outlook (low confidence)'
 							: 'NWS forecast'}"
 					>

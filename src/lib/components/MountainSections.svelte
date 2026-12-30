@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { snow7For } from '#lib/resort-report.ts';
+	import { snow, deg } from '#lib/app/units.svelte.ts';
 	import WxIcon from '#lib/components/WxIcon.svelte';
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import { clock, timeAgo } from '#lib/app/format.ts';
@@ -50,7 +52,7 @@
 	});
 	const snowBy = $derived(new Map((snap?.snow ?? []).map((s) => [s.triplet, s])));
 	// Show snowfall only: a depth gain. Settling (negative change) reads as 0″.
-	const gain = (n: number | null) => (n === null ? '—' : `${Math.max(0, n)}″`);
+	const gain = (n: number | null) => (n === null ? '—' : `${snow(Math.max(0, n))}`);
 	let open = $state<Record<string, boolean>>({});
 	$effect(() => {
 		for (const r of RESORTS) if (r.valley && open[r.id]) trips.ensure(location.point, r.id);
@@ -92,7 +94,8 @@
 				{@const cams = snap.cameras.filter((c) => r.cameraKeys.includes(c.key))}
 				{@const now = w?.forecast?.periods[0]}
 				{@const t = (pick && trip?.times?.[pick.approach.id]) || e}
-				{@const s7 = w?.snow7d?.inches ?? null}
+				{@const s7r = snow7For(snap, r.id)}
+				{@const s7 = s7r ? Math.round(s7r.inches) : null}
 				<div class="overflow-hidden rounded-[28px] card">
 					<button
 						class="relative block w-full px-5 py-4 text-left text-white"
@@ -141,8 +144,8 @@
 							{#if now}<span class="nums flex items-center gap-1">
 									<WxIcon text={now.shortForecast} night={!now.isDaytime} size={20} />{now.temperature}°
 								</span>{/if}
-							{#if s7 !== null}<span class="nums">❄ {s7}″ next 7 days</span>{/if}
-							{#if s && s.depthIn !== null}<span class="nums">{s.depthIn}″ base</span>{/if}
+							{#if s7 !== null}<span class="nums">❄ {snow(s7)} next 7 days</span>{/if}
+							{#if s && s.depthIn !== null}<span class="nums">{snow(s.depthIn)} base</span>{/if}
 						</span>
 					</button>
 
@@ -187,7 +190,7 @@
 													{p.name.replace(' Night', ' night')}
 												</p>
 												<p class="nums tight mt-1 text-[24px] leading-none font-extrabold">
-													{p.temperature ?? '—'}°
+													{deg(p.temperature)}
 												</p>
 												<p class="mt-2"><WxIcon text={p.shortForecast} night={!p.isDaytime} size={32} /></p>
 												{#if sn}<p
@@ -212,7 +215,7 @@
 									</p>
 									<div class="mt-2 grid grid-cols-3 gap-2">
 										<div>
-											<p class="nums tight text-[26px] leading-none font-extrabold">{s.depthIn}″</p>
+											<p class="nums tight text-[26px] leading-none font-extrabold">{snow(s.depthIn)}</p>
 											<p class="mt-1 text-[12px] text-ink-2">depth</p>
 										</div>
 										<div>
@@ -223,7 +226,7 @@
 										</div>
 										<div>
 											<p class="nums tight text-[26px] leading-none font-extrabold">
-												{s.tempF === null ? '—' : `${Math.round(s.tempF)}°`}
+												{s.tempF === null ? '—' : `${deg(s.tempF)}`}
 											</p>
 											<p class="mt-1 text-[12px] text-ink-2">air</p>
 										</div>

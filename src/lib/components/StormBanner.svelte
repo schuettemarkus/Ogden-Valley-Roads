@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { snow } from '#lib/app/units.svelte.ts';
 	import { formatIsoDate } from '#lib/tz.ts';
 	// Big storm alert: 12″+ of NWS forecast snow in the next 7 days at one of your
 	// region's ski areas. Meant to get you stoked — and to plan the powder day.
@@ -91,7 +92,7 @@
 						</button>
 					</div>
 					<p class="tight mt-0.5 text-[21px] leading-[26px] font-extrabold">
-						<span class="nums">{shown.inches}″</span> of snow on the
+						<span class="nums">{snow(shown.inches)}</span> of snow on the
 						<span class="whitespace-nowrap">way 🙌</span>
 						<span class="sr-only"> at {shown.name} in the next 7 days</span>
 					</p>
@@ -100,7 +101,7 @@
 							{#each shown.days as d (d.date)}
 								<div class="flex flex-1 flex-col items-center gap-1">
 									<span class="nums text-[11px] font-bold text-white/90">
-										{d.inches >= 1 ? `${Math.round(d.inches)}″` : ''}
+										{d.inches >= 1 ? `${snow(Math.round(d.inches))}` : ''}
 									</span>
 									<span
 										class="w-full rounded-t-md bg-white/85"

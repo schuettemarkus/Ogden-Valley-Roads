@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { snow } from '#lib/app/units.svelte.ts';
 	// The season so far, per ski area. Two honest sources, labelled as such:
 	//  • season snowfall and base as each resort reports them (Ski Utah);
 	//  • snow depth measured at the resort's nearest NRCS SNOTEL station, this
@@ -8,7 +9,7 @@
 	import { AREAS, areaResortIds } from '#lib/regions.ts';
 	import { region } from '#lib/app/region.svelte.ts';
 	import { RESORTS } from '#lib/resorts.ts';
-	import { reportFor } from '#lib/resort-report.ts';
+	import { reportFor, snow7For } from '#lib/resort-report.ts';
 	import type { Snapshot } from '#lib/shared/types.ts';
 
 	let { snap }: { snap: Snapshot } = $props();
@@ -74,7 +75,7 @@
 					seasonIn: rep?.seasonIn ?? null,
 					baseIn: rep?.baseIn ?? null,
 					depth,
-					expected: snap.weather[r.nws]?.snow7d?.inches ?? null,
+					expected: snow7For(snap, r.id)?.inches ?? null,
 					diff: depth !== null && lastYear !== null ? depth - lastYear : null
 				};
 			})
@@ -87,7 +88,7 @@
 				return (desc ? bv - av : av - bv) || a.r.name.localeCompare(b.r.name);
 			})
 	);
-	const signed = (n: number) => (n > 0 ? `+${n}″` : n < 0 ? `−${Math.abs(n)}″` : '±0″');
+	const signed = (n: number) => (n > 0 ? `+${snow(n)}` : n < 0 ? `−${snow(Math.abs(n))}` : `±${snow(0)}`);
 
 	// ---- Chart ----
 	const withData = $derived(rows.filter((x) => x.st?.now.length));
@@ -207,18 +208,20 @@
 								</span>
 							</span>
 						</td>
-						<td class="nums px-1.5 py-2.5 text-right font-bold">
-							{row.seasonIn !== null ? `${row.seasonIn}″` : '—'}
+						<td class="nums px-1.5 py-2.5 text-right whitespace-nowrap font-bold">
+							{row.seasonIn !== null ? `${snow(row.seasonIn)}` : '—'}
 						</td>
-						<td class="nums px-1.5 py-2.5 text-right max-sm:hidden">
-							{row.baseIn !== null ? `${row.baseIn}″` : '—'}
+						<td class="nums px-1.5 py-2.5 text-right whitespace-nowrap max-sm:hidden">
+							{row.baseIn !== null ? `${snow(row.baseIn)}` : '—'}
 						</td>
-						<td class="nums px-1.5 py-2.5 text-right">{row.depth !== null ? `${row.depth}″` : '—'}</td>
+						<td class="nums px-1.5 py-2.5 text-right whitespace-nowrap">
+							{row.depth !== null ? `${snow(row.depth)}` : '—'}
+						</td>
 						<td
 							class="nums py-2.5 pr-3 pl-1.5 text-right font-semibold"
 							style={row.expected !== null && row.expected >= 1 ? 'color:var(--brand)' : ''}
 						>
-							{row.expected !== null ? `${Math.round(row.expected)}″` : '—'}
+							{row.expected !== null ? `${snow(Math.round(row.expected))}` : '—'}
 						</td>
 					</tr>
 				{/each}
@@ -226,14 +229,19 @@
 		</table>
 	</div>
 	<p class="mt-2 text-[12px] leading-[17px] text-ink-3">
-		Season and base: reported by each resort{region.current.area === 'utah'
-			? ' (Ski Utah)'
-			: ' (not published by resorts here in a form we can read yet)'}. Depth: snow on the ground at the
-		nearest NRCS SNOTEL station{season
-			? `, ${new Date(season.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
-			: ''}. Next 7 days: National Weather Service forecast snow. {failed
-			? 'SNOTEL season data is unavailable right now.'
-			: ''}
+		{#if region.current.area === 'bc'}
+			Season and base: reported by Cypress Mountain (Mt Seymour and Grouse don't publish them). Depth: there
+			are no NRCS SNOTEL stations in Canada. Next 7 days: Open-Meteo model forecast (NWS doesn't cover BC).
+		{:else}
+			Season and base: reported by each resort{region.current.area === 'utah'
+				? ' (Ski Utah)'
+				: ' (not published by resorts here in a form we can read yet)'}. Depth: snow on the ground at the
+			nearest NRCS SNOTEL station{season
+				? `, ${new Date(season.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+				: ''}. Next 7 days: National Weather Service forecast snow. {failed
+				? 'SNOTEL season data is unavailable right now.'
+				: ''}
+		{/if}
 	</p>
 
 	{#if sel?.st && season}
@@ -303,7 +311,7 @@
 							text-anchor="end"
 							class="fill-[var(--color-ink-3)] text-[11px]"
 						>
-							{Math.round(yMax * f)}″
+							{snow(Math.round(yMax * f))}
 						</text>
 					{/each}
 					{#each MONTHS as m (m.d)}
@@ -335,7 +343,7 @@
 							stroke-width="2"
 						/>
 						<text x={x(end[0]) + 8} y={y(end[1]) - 6} class="fill-[var(--color-ink)] text-[12px] font-bold">
-							{end[1]}″ now
+							{snow(end[1])} now
 						</text>
 					{/if}
 					{#if hover !== null}
@@ -372,10 +380,12 @@
 					>
 						<p class="font-semibold">{dateOf(season.seasonStart, hover).replace(/, \d{4}$/, '')}</p>
 						<p class="nums">
-							<span style="color:var(--brand)">●</span> This season: {hv.now !== null ? `${hv.now}″` : '—'}
+							<span style="color:var(--brand)">●</span> This season: {hv.now !== null
+								? `${snow(hv.now)}`
+								: '—'}
 						</p>
 						<p class="nums text-ink-2">
-							<span class="text-ink-3">●</span> Last season: {hv.last !== null ? `${hv.last}″` : '—'}
+							<span class="text-ink-3">●</span> Last season: {hv.last !== null ? `${snow(hv.last)}` : '—'}
 						</p>
 					</div>
 				{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { snow, dist } from '#lib/app/units.svelte.ts';
 	// "Heading to" — every Utah ski area ranked by the drive time of its
 	// recommended route. The time opens the trip in the device's navigation app;
 	// tap the name to expand forecast, snow outlook, parking and cameras.
@@ -11,7 +12,7 @@
 	import { favResorts } from '#lib/app/favorites.svelte.ts';
 	import StarButton from './StarButton.svelte';
 	import ResortDetail from './ResortDetail.svelte';
-	import { frac, reportFor, snow3d, statusColor, statusWord } from '#lib/resort-report.ts';
+	import { frac, reportFor, snow3d, snow7For, statusColor, statusWord } from '#lib/resort-report.ts';
 	import type { Snapshot, Status } from '#lib/shared/types.ts';
 
 	let { snap, stale }: { snap: Snapshot; stale: boolean } = $props();
@@ -54,7 +55,7 @@
 			/* ignore */
 		}
 	}
-	const snow7 = (id: ResortId) => snap.weather[RESORT_BY_ID[id].nws]?.snow7d?.inches ?? null;
+	const snow7 = (id: ResortId) => snow7For(snap, id)?.inches ?? null;
 	// Every ski area starts collapsed; tap one to open it.
 	let open = $state<ResortId | null>(null);
 	let showAll = $state(false);
@@ -281,8 +282,8 @@
 									</svg>
 									<span class="truncate">
 										{ROAD[x.pick ? x.pick.worst : 'CLOSED']}{rep?.baseIn != null
-											? ` · ${rep.baseIn}″ base`
-											: ''}{s3 != null && s3 >= 1 ? ` · ❄ ${s3}″ next 3 d` : ''}
+											? ` · ${snow(rep.baseIn)} base`
+											: ''}{s3 != null && s3 >= 1 ? ` · ❄ ${snow(s3)} next 3 d` : ''}
 									</span>
 								</span>
 							</span>
@@ -308,7 +309,7 @@
 								target="_blank"
 								rel="noopener"
 								class="mr-3 flex shrink-0 items-center gap-2 rounded-2xl bg-white/12 py-1.5 pr-3 pl-2 ring-1 ring-white/20 hover:bg-white/18 active:scale-[0.97]"
-								aria-label="Navigate to {x.r.name}: {hm(x.t.minutes)}, {x.t.miles} miles"
+								aria-label="Navigate to {x.r.name}: {hm(x.t.minutes)}, {dist(x.t.miles)}les"
 							>
 								<!-- Road-sign "directions" mark: blue diamond, turn-right arrow. -->
 								<svg viewBox="0 0 24 24" class="size-[26px] shrink-0" aria-hidden="true">
@@ -341,15 +342,15 @@
 								<span class="flex flex-col items-end">
 									<span class="nums text-[17px] leading-[21px] font-extrabold">{hm(x.t.minutes)}</span>
 									<span class="nums text-[11px] leading-[14px] text-white/65">
-										{x.t.miles} mi{sortBy === 'snow' && snow7(x.r.id) !== null
-											? ` · ❄ ${Math.round(snow7(x.r.id)!)}″`
+										{dist(x.t.miles)}{sortBy === 'snow' && snow7(x.r.id) !== null
+											? ` · ❄ ${snow(Math.round(snow7(x.r.id)!))}`
 											: ''}
 									</span>
 								</span>
 							</a>
 						{:else if sortBy === 'snow' && snow7(x.r.id) !== null}
 							<span class="nums mr-4 text-[18px] font-extrabold text-[#9cc4ff]">
-								❄ {Math.round(snow7(x.r.id)!)}″
+								❄ {snow(Math.round(snow7(x.r.id)!))}
 							</span>
 						{:else if location.point}
 							<span class="mr-4 block h-5 w-12 animate-pulse rounded bg-white/15"></span>
