@@ -1,6 +1,6 @@
 <script lang="ts">
-	// First-visit tour, laid over the live app. It opens on Resorts, where a small,
-	// optional "Use my location" sits next to the drive times it powers (no full-screen
+	// First-visit tour, laid over the live app. It opens on Resorts, where "Next" also
+	// shares your location for drive times (a one-line notice says so; no full-screen
 	// ask), then walks through the four tabs: each step switches to that tab and spotlights its main
 	// feature and its tab button. Last: notifications and "add to home screen".
 	// Every number shown is live data; nothing is a mock-up.
@@ -50,7 +50,13 @@
 	let topics = $state<Topic[]>(['roads', 'storm']);
 	const toggle = (t: Topic) => (topics = topics.includes(t) ? topics.filter((x) => x !== t) : [...topics, t]);
 
+	// "Next" on the first step also shares your location (the notice above it says so):
+	// one tap, inside the click, so the browser shows its permission prompt.
+	const asksLocation = $derived(
+		step === 0 && !location.point && location.state !== 'denied' && location.state !== 'unavailable'
+	);
 	function next() {
+		if (asksLocation && location.state !== 'locating') location.detect();
 		if (step < STEPS.length - 1) step++;
 		else done();
 	}
@@ -245,24 +251,23 @@
 							<p class="text-[13px] leading-[18px] text-white/60">
 								Location is off. You can pick a town from the top bar any time.
 							</p>
-						{:else}
-							<!-- Optional and low-key: the tour goes on either way. -->
-							<div class="flex items-center justify-between gap-3">
-								<p class="min-w-0 text-[13px] leading-[18px] text-white/60">
-									Drive times from where you are. Rounded to about 100 m, never stored.
-								</p>
-								<button
-									class="flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold ring-1 ring-white/25 hover:bg-white/10"
-									onclick={() => location.detect()}
+						{:else if asksLocation}
+							<p class="flex items-start gap-2 text-[13px] leading-[18px] text-white/60">
+								<svg
+									viewBox="0 0 24 24"
+									class="mt-px size-3.5 shrink-0"
+									fill="currentColor"
+									aria-hidden="true"
 								>
-									<svg viewBox="0 0 24 24" class="size-3.5" fill="currentColor" aria-hidden="true">
-										<path
-											d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"
-										/>
-									</svg>
-									Use my location
-								</button>
-							</div>
+									<path
+										d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"
+									/>
+								</svg>
+								<span>
+									Next shares your location for drive times, rounded to about 100 m and never stored. Change
+									it any time from the top bar.
+								</span>
+							</p>
 						{/if}
 					{:else if cur.target === 'backcountry'}
 						{#if avy && avy.level >= 1}
