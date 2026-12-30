@@ -87,7 +87,7 @@
 				{@const park = snap.parking.find(
 					(p) => p.resort === r.parking && clockStore.now - p.updatedAt <= 7 * DAY
 				)}
-				{@const cams = snap.cameras.filter((c) => r.cameraIds.includes(c.id))}
+				{@const cams = snap.cameras.filter((c) => r.cameraKeys.includes(c.key))}
 				{@const now = w?.forecast?.periods[0]}
 				{@const t = (pick && trip?.times?.[pick.approach.id]) || e}
 				{@const s7 = w?.snow7d?.inches ?? null}

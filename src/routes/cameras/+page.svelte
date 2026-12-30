@@ -10,7 +10,7 @@
 
 	const cams = $derived(snapshot.data?.cameras ?? []);
 	const mine = $derived(
-		favorites.ids.map((id) => cams.find((c) => c.id === id)).filter((c): c is Camera => !!c)
+		favorites.ids.map((k) => cams.find((c) => c.key === k)).filter((c): c is Camera => !!c)
 	);
 	const groups = $derived(
 		// This region's roads first, then every other covered road.
@@ -25,7 +25,7 @@
 	const offRoad = $derived(
 		RESORTS.map((r) => ({
 			r,
-			cams: cams.filter((x) => !x.corridorId && r.cameraIds.includes(x.id))
+			cams: cams.filter((x) => !x.corridorId && r.cameraKeys.includes(x.key))
 		})).filter((g) => g.cams.length)
 	);
 	let viewer = $state<{ list: Camera[]; start: number } | null>(null);

@@ -24,9 +24,10 @@ class FavoriteSet<T extends string | number> {
 	}
 }
 
-export const favorites = new FavoriteSet<number>(
-	'ovroads:favcams:v1',
-	(x): x is number => typeof x === 'number'
+/** Starred cameras by stable UDOT key ("ADX:3376"); v1 stored Ids, which UDOT renumbered. */
+export const favorites = new FavoriteSet<string>(
+	'ovroads:favcams:v2',
+	(x): x is string => typeof x === 'string' && /^[A-Za-z]+:\w+$/.test(x)
 );
 export const favRoads = new FavoriteSet<string>(
 	'ovroads:favroads:v1',

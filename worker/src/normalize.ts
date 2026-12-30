@@ -17,7 +17,7 @@ import type {
 } from '../../src/lib/shared/types';
 
 /** Cameras a resort lists, kept even when they sit off our corridors. */
-const RESORT_CAMERA_IDS = new Set(RESORTS.flatMap((r) => r.cameraIds));
+const RESORT_CAMERA_KEYS = new Set(RESORTS.flatMap((r) => r.cameraKeys));
 
 type Raw = Record<string, any>;
 
@@ -133,16 +133,19 @@ export function normalizeRoadConditions(raw: unknown, now: number): RoadConditio
 
 export function normalizeCameras(raw: unknown): Camera[] {
 	const out: Camera[] = [];
-	for (const cam of asArray(raw)) {
+	const all = asArray(raw);
+	for (const cam of all) {
 		const id = Number(cam.Id);
-		const c = ALL_CORRIDORS.find((c) => c.cameraIds.includes(id));
+		const key = `${String(cam.Source ?? '')}:${String(cam.SourceId ?? '')}`;
+		const c = ALL_CORRIDORS.find((c) => c.cameraKeys.includes(key));
 		// Resort cameras off our corridors (e.g. US-91 for Cherry Peak) are kept with no corridor.
-		if (!c && !RESORT_CAMERA_IDS.has(id)) continue;
+		if (!c && !RESORT_CAMERA_KEYS.has(key)) continue;
 		const lat = num(cam.Latitude);
 		const lon = num(cam.Longitude);
 		if (lat === null || lon === null) continue;
 		out.push({
 			id,
+			key,
 			corridorId: c?.id ?? '',
 			name: String(cam.Location ?? '').trim(),
 			roadway: normalizeRoadway(cam.Roadway) ?? normalizeRoadway(cam.Location),
@@ -160,8 +163,11 @@ export function normalizeCameras(raw: unknown): Camera[] {
 		});
 	}
 	// Keep the configured order within each corridor.
-	const order = new Map(ALL_CORRIDORS.flatMap((c) => c.cameraIds.map((id, i) => [id, i] as const)));
-	return out.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+	// A full statewide feed that matches none of ours means UDOT changed its keys:
+	// fail loudly (source health, /status) instead of quietly showing no cameras.
+	if (all.length >= 200 && out.length === 0) throw new Error(`no configured camera in ${all.length} UDOT cameras`);
+	const order = new Map(ALL_CORRIDORS.flatMap((c) => c.cameraKeys.map((k, i) => [k, i] as const)));
+	return out.sort((a, b) => (order.get(a.key) ?? 0) - (order.get(b.key) ?? 0));
 }
 
 export function normalizeSigns(raw: unknown, now: number): MessageSign[] {

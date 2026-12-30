@@ -25,16 +25,20 @@ export interface Resort {
 	snotel: string | null;
 	snotelNote?: string;
 	parking: 'snowbasin' | 'powder-mountain' | null;
-	cameraIds: number[];
+	/**
+	 * UDOT cameras as "Source:SourceId" (e.g. "ADX:3376"). UDOT renumbers camera Ids
+	 * now and then (Dec 20 and Dec 28, 2026); Source + SourceId has stayed the same.
+	 */
+	cameraKeys: string[];
 	site: string;
 	/** Via points per approach id (valley resorts only). */
 	via: Record<string, (keyof typeof VIA)[]>;
 }
 
-const r = (x: Omit<Resort, 'parking' | 'cameraIds' | 'via' | 'valley'> & Partial<Resort>): Resort => ({
+const r = (x: Omit<Resort, 'parking' | 'cameraKeys' | 'via' | 'valley'> & Partial<Resort>): Resort => ({
 	valley: false,
 	parking: null,
-	cameraIds: [],
+	cameraKeys: [],
 	via: { direct: [] },
 	...x
 });
@@ -49,7 +53,7 @@ export const RESORTS: Resort[] = [
 		nws: 'snowbasin',
 		snotel: null,
 		parking: 'snowbasin',
-		cameraIds: [179250, 178027],
+		cameraKeys: ['ADX:2955', 'ADX:2929'],
 		site: 'https://www.snowbasin.com',
 		via: {
 			valley: [],
@@ -67,7 +71,7 @@ export const RESORTS: Resort[] = [
 		nws: 'powder-mountain',
 		snotel: '1300:UT:SNTL',
 		parking: 'powder-mountain',
-		cameraIds: [179677, 179759],
+		cameraKeys: ['ADX:3009', 'ADX:4669'],
 		site: 'https://www.powdermountain.com',
 		via: { valley: [], 'ogden-canyon': ['ogdenCanyon'], divide: ['divide'], trappers: ['weber', 'trappers'] }
 	}),
@@ -80,7 +84,7 @@ export const RESORTS: Resort[] = [
 		nws: 'nordic-valley',
 		snotel: '333:UT:SNTL',
 		snotelNote: 'nearest station, Ben Lomond Trail',
-		cameraIds: [180079],
+		cameraKeys: ['ADX:4102'],
 		site: 'https://www.nordicvalley.ski',
 		via: { valley: [], divide: ['divide'], 'ogden-canyon': ['ogdenCanyon'], trappers: ['weber', 'trappers'] }
 	}),
@@ -89,7 +93,7 @@ export const RESORTS: Resort[] = [
 		name: 'Alta',
 		area: 'Little Cottonwood',
 		dest: { lat: 40.5884, lon: -111.6386 },
-		cameraIds: [178136, 178421, 178493],
+		cameraKeys: ['ADX:3592', 'ADX:3594', 'ADX:3197'],
 		nws: 'alta',
 		snotel: '1308:UT:SNTL',
 		site: 'https://www.alta.com'
@@ -99,7 +103,7 @@ export const RESORTS: Resort[] = [
 		name: 'Snowbird',
 		area: 'Little Cottonwood',
 		dest: { lat: 40.581, lon: -111.6566 },
-		cameraIds: [170413, 178421, 179317],
+		cameraKeys: ['ADX:4613', 'ADX:3594', 'ADX:3195'],
 		nws: 'snowbird',
 		snotel: '766:UT:SNTL',
 		site: 'https://www.snowbird.com'
@@ -109,7 +113,7 @@ export const RESORTS: Resort[] = [
 		name: 'Brighton',
 		area: 'Big Cottonwood',
 		dest: { lat: 40.598, lon: -111.5832 },
-		cameraIds: [177322, 179390, 179316],
+		cameraKeys: ['ADX:3915', 'ADX:3896', 'ADX:3176'],
 		nws: 'brighton',
 		snotel: '366:UT:SNTL',
 		site: 'https://brightonresort.com'
@@ -119,7 +123,7 @@ export const RESORTS: Resort[] = [
 		name: 'Solitude',
 		area: 'Big Cottonwood',
 		dest: { lat: 40.6199, lon: -111.5919 },
-		cameraIds: [179390, 179316, 177824],
+		cameraKeys: ['ADX:3896', 'ADX:3176', 'ADX:3175'],
 		nws: 'solitude',
 		snotel: '366:UT:SNTL',
 		site: 'https://www.solitudemountain.com'
@@ -129,7 +133,7 @@ export const RESORTS: Resort[] = [
 		name: 'Park City',
 		area: 'Park City',
 		dest: { lat: 40.6514, lon: -111.508 },
-		cameraIds: [172460, 179937, 177337],
+		cameraKeys: ['ADX:3087', 'ADX:3622', 'ADX:2478'],
 		nws: 'park-city',
 		snotel: '814:UT:SNTL',
 		site: 'https://www.parkcitymountain.com'
@@ -139,7 +143,7 @@ export const RESORTS: Resort[] = [
 		name: 'Deer Valley',
 		area: 'Park City',
 		dest: { lat: 40.6374, lon: -111.4783 },
-		cameraIds: [179685, 177340, 178272],
+		cameraKeys: ['ADX:3099', 'ADX:3926', 'ADX:3377'],
 		nws: 'deer-valley',
 		snotel: '814:UT:SNTL',
 		site: 'https://www.deervalley.com'
@@ -149,7 +153,7 @@ export const RESORTS: Resort[] = [
 		name: 'Woodward Park City',
 		area: 'Park City',
 		dest: { lat: 40.7517, lon: -111.5713 },
-		cameraIds: [180326, 180193],
+		cameraKeys: ['ADX:2374', 'ADX:2375'],
 		nws: 'woodward',
 		snotel: '684:UT:SNTL',
 		site: 'https://www.woodwardparkcity.com'
@@ -159,7 +163,7 @@ export const RESORTS: Resort[] = [
 		name: 'Sundance',
 		area: 'Provo Canyon',
 		dest: { lat: 40.392, lon: -111.579 },
-		cameraIds: [178717, 178280, 177604],
+		cameraKeys: ['ADX:4692', 'ADX:4645', 'ADX:2791'],
 		nws: 'sundance',
 		snotel: '820:UT:SNTL',
 		site: 'https://www.sundanceresort.com'
@@ -169,7 +173,7 @@ export const RESORTS: Resort[] = [
 		name: 'Beaver Mountain',
 		area: 'Logan Canyon',
 		dest: { lat: 41.9682, lon: -111.5441 },
-		cameraIds: [179561, 177497],
+		cameraKeys: ['ADX:2986', 'ADX:4651'],
 		nws: 'beaver-mountain',
 		snotel: '1115:UT:SNTL',
 		site: 'https://www.skithebeav.com'
@@ -179,7 +183,7 @@ export const RESORTS: Resort[] = [
 		name: 'Cherry Peak',
 		area: 'Cache Valley',
 		dest: { lat: 41.927, lon: -111.756 },
-		cameraIds: [178375, 171628],
+		cameraKeys: ['ADX:3635', 'ADX:3312'],
 		nws: 'cherry-peak',
 		snotel: '823:UT:SNTL',
 		site: 'https://www.skicherrypeak.com'
@@ -189,7 +193,7 @@ export const RESORTS: Resort[] = [
 		name: 'Brian Head',
 		area: 'Southern Utah',
 		dest: { lat: 37.702, lon: -112.85 },
-		cameraIds: [180236, 178742],
+		cameraKeys: ['ADX:3282', 'ADX:2942'],
 		nws: 'brian-head',
 		snotel: '1154:UT:SNTL',
 		site: 'https://www.brianhead.com'
@@ -199,7 +203,7 @@ export const RESORTS: Resort[] = [
 		name: 'Eagle Point',
 		area: 'Southern Utah',
 		dest: { lat: 38.32, lon: -112.384 },
-		cameraIds: [180221],
+		cameraKeys: ['ADX:3246'],
 		nws: 'eagle-point',
 		snotel: '339:UT:SNTL',
 		site: 'https://www.eaglepointresort.com'

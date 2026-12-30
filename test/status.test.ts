@@ -249,3 +249,29 @@ describe('road-condition segments', () => {
 		expect(() => normalizeRoadConditions(renamed, 0)).toThrow(/renamed/);
 	});
 });
+
+describe('cameras', () => {
+	it('every configured camera key is in the recorded UDOT feed', async () => {
+		const { readFileSync } = await import('node:fs');
+		const { ALL_CORRIDORS } = await import('../src/lib/corridors');
+		const { RESORTS } = await import('../src/lib/resorts');
+		const feed = JSON.parse(readFileSync('test/recorded/cameras.json', 'utf8')).data as {
+			Source: string;
+			SourceId: string;
+		}[];
+		const have = new Set(feed.map((c) => `${c.Source}:${c.SourceId}`));
+		const keys = [...ALL_CORRIDORS.flatMap((c) => c.cameraKeys), ...RESORTS.flatMap((r) => r.cameraKeys)];
+		expect(keys.filter((k) => !have.has(k))).toEqual([]);
+	});
+	it('fails loudly when a full feed matches none of our cameras (UDOT changed its keys)', async () => {
+		const N = await import('../worker/src/normalize');
+		const junk = Array.from({ length: 250 }, (_, i) => ({
+			Id: i,
+			Source: 'XYZ',
+			SourceId: String(i),
+			Latitude: 40,
+			Longitude: -111
+		}));
+		expect(() => N.normalizeCameras(junk)).toThrow(/no configured camera/);
+	});
+});

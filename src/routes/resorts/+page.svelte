@@ -14,7 +14,7 @@
 	const snap = $derived(snapshot.data);
 	const stale = $derived(freshness(snap, clockStore.now) === 'unavailable');
 	const myCams = $derived(
-		favorites.ids.map((id) => snap?.cameras.find((c) => c.id === id)).filter((c): c is Camera => !!c)
+		favorites.ids.map((k) => snap?.cameras.find((c) => c.key === k)).filter((c): c is Camera => !!c)
 	);
 </script>
 

@@ -117,8 +117,8 @@ console.table(
 				.join(', ') || '—'
 	}))
 );
-const configured = CORRIDORS.flatMap((c) => c.cameraIds);
-const missing = configured.filter((id) => !cams.some((c) => c.id === id));
+const configured = CORRIDORS.flatMap((c) => c.cameraKeys);
+const missing = configured.filter((k) => !cams.some((c) => c.key === k));
 console.log('Configured cameras missing from API:', missing.length ? missing : 'none');
 console.log(
 	'Parking parsed:',

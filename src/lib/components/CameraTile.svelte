@@ -54,16 +54,16 @@
 	</button>
 	<button
 		class="absolute top-1.5 right-1.5 flex size-11 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur"
-		onclick={() => favorites.toggle(cam.id)}
-		aria-pressed={favorites.has(cam.id)}
-		aria-label={favorites.has(cam.id)
+		onclick={() => favorites.toggle(cam.key)}
+		aria-pressed={favorites.has(cam.key)}
+		aria-label={favorites.has(cam.key)
 			? `Remove ${cam.name} from my cameras`
 			: `Add ${cam.name} to my cameras`}
 	>
 		<svg
 			viewBox="0 0 24 24"
 			class="size-5"
-			fill={favorites.has(cam.id) ? 'currentColor' : 'none'}
+			fill={favorites.has(cam.key) ? 'currentColor' : 'none'}
 			stroke="currentColor"
 			stroke-width="2"
 			stroke-linejoin="round"

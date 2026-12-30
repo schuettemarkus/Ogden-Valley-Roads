@@ -116,7 +116,10 @@ interface CameraView {
 }
 
 export interface Camera {
+	/** UDOT's camera Id: used for the image URL, but UDOT renumbers it. */
 	id: number;
+	/** Stable "Source:SourceId" key (e.g. "ADX:3376"): config, stars and lists use this. */
+	key: string;
 	/** '' for a resort camera that isn't on one of our corridors. */
 	corridorId: string;
 	name: string;

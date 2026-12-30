@@ -15,7 +15,7 @@
 	const park = $derived(
 		snap.parking.find((p) => p.resort === r.parking && clockStore.now - p.updatedAt <= 7 * DAY)
 	);
-	const cams = $derived(snap.cameras.filter((c) => r.cameraIds.includes(c.id)));
+	const cams = $derived(snap.cameras.filter((c) => r.cameraKeys.includes(c.key)));
 	// One tile per day: the daytime period, with its high.
 	const days = $derived.by(() => {
 		const ps = (w?.forecast?.periods ?? []).filter((p) => p.isDaytime).slice(0, 7);

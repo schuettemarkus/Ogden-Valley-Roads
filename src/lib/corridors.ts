@@ -34,7 +34,11 @@ export interface CorridorConfig {
 	/** UDOT forecast driving-condition segments (by Roadway name). */
 	forecastSegments: string[];
 	/** Camera IDs (from the official Ogden Valley page, reconciled with the API). */
-	cameraIds: number[];
+	/**
+	 * UDOT cameras as "Source:SourceId" (e.g. "ADX:3376"). UDOT renumbers camera Ids
+	 * now and then (Dec 20 and Dec 28, 2026); Source + SourceId has stayed the same.
+	 */
+	cameraKeys: string[];
 	/** UDOT weather station IDs. */
 	stationIds: number[];
 	/** UDOT mountain-pass IDs. */
@@ -69,7 +73,7 @@ export const CORRIDORS: CorridorConfig[] = [
 		signBbox: [41.22, -111.945, 41.29, -111.774],
 		roadConditionSegments: ['SR-39 (SR-203 Harrison Blvd to SR-167 Trappers Loop)'],
 		forecastSegments: [],
-		cameraIds: [179479, 178954, 180077],
+		cameraKeys: ['ADX:3947', 'ADX:2954', 'ADX:4068'],
 		stationIds: [1650126, 1650186],
 		passIds: [6],
 		noticePatterns: ['ogden canyon'],
@@ -85,7 +89,7 @@ export const CORRIDORS: CorridorConfig[] = [
 		bbox: [41.13, -111.84, 41.27, -111.74],
 		roadConditionSegments: ['SR-167 Trappers Loop (I-84 Mountain Green to SR-39)'],
 		forecastSegments: [],
-		cameraIds: [178027],
+		cameraKeys: ['ADX:2929'],
 		stationIds: [1650142],
 		passIds: [71],
 		noticePatterns: ['trappers loop', 'sr-167', 'sr 167'],
@@ -101,7 +105,7 @@ export const CORRIDORS: CorridorConfig[] = [
 		bbox: [41.1, -111.945, 41.17, -111.78],
 		roadConditionSegments: ['I-84 (US-89 Uintah Junction to SR-167 Mountain Green)'],
 		forecastSegments: ['I-84 Uintah Jct to Jct SR-167 at Mountain Green'],
-		cameraIds: [177383, 180009, 178208, 178378, 178367, 179622],
+		cameraKeys: ['ADX:4581', 'ADX:3740', 'ADX:2878', 'ADX:3582', 'ADX:3741', 'ADX:3216'],
 		stationIds: [1650062, 1650252],
 		passIds: [],
 		noticePatterns: ['weber canyon', 'i-84', 'i 84'],
@@ -117,7 +121,7 @@ export const CORRIDORS: CorridorConfig[] = [
 		bbox: [41.19, -111.88, 41.235, -111.8],
 		roadConditionSegments: ['SR-226 (SR-167 Trappers Loop to Snowbasin)'],
 		forecastSegments: [],
-		cameraIds: [179250],
+		cameraKeys: ['ADX:2955'],
 		stationIds: [],
 		passIds: [8],
 		noticePatterns: ['snowbasin road', 'sr-226', 'sr 226'],
@@ -133,7 +137,7 @@ export const CORRIDORS: CorridorConfig[] = [
 		bbox: [41.25, -111.87, 41.4, -111.76],
 		roadConditionSegments: ['SR-158 (SR-39 Pineview Dam to Powder Mountain)'],
 		forecastSegments: [],
-		cameraIds: [179759, 179677],
+		cameraKeys: ['ADX:4669', 'ADX:3009'],
 		stationIds: [1650271],
 		passIds: [7],
 		noticePatterns: ['powder mountain road', 'sr-158', 'sr 158'],
@@ -154,7 +158,7 @@ export const CORRIDORS: CorridorConfig[] = [
 		noReport: "Weber County road — UDOT doesn't report its conditions. Check the camera.",
 		roadConditionSegments: [],
 		forecastSegments: [],
-		cameraIds: [180079],
+		cameraKeys: ['ADX:4102'],
 		stationIds: [1650192],
 		passIds: [],
 		noticePatterns: ['north ogden divide', 'north ogden canyon'],
@@ -177,7 +181,7 @@ export const CORRIDORS: CorridorConfig[] = [
 		bbox: [41.24, -111.774, 41.6, -111.1],
 		roadConditionSegments: ['SR-39 (SR-167 Trappers Loop to Monte Cristo Closure Gate)'],
 		forecastSegments: [],
-		cameraIds: [179675, 178262],
+		cameraKeys: ['ADX:2983', 'ADX:3671'],
 		stationIds: [1650260],
 		passIds: [5],
 		noticePatterns: ['monte cristo'],
@@ -195,13 +199,13 @@ export const CORRIDORS: CorridorConfig[] = [
 const statewide = (
 	c: Omit<
 		CorridorConfig,
-		'region' | 'forecastSegments' | 'cameraIds' | 'stationIds' | 'passIds' | 'noticePatterns' | 'seasonal'
+		'region' | 'forecastSegments' | 'cameraKeys' | 'stationIds' | 'passIds' | 'noticePatterns' | 'seasonal'
 	> &
-		Partial<Pick<CorridorConfig, 'cameraIds' | 'stationIds' | 'passIds' | 'seasonal'>>
+		Partial<Pick<CorridorConfig, 'cameraKeys' | 'stationIds' | 'passIds' | 'seasonal'>>
 ): CorridorConfig => ({
 	region: 'statewide',
 	forecastSegments: [],
-	cameraIds: [],
+	cameraKeys: [],
 	stationIds: [],
 	passIds: [],
 	noticePatterns: [],
@@ -222,7 +226,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 			'SR-210 (SR-209 Mouth of Little Cottonwood to White Pine)',
 			'SR-210 (White Pine to Alta)'
 		],
-		cameraIds: [180376, 179317, 178493, 178421, 178136, 170413],
+		cameraKeys: ['ADX:2649', 'ADX:3195', 'ADX:3197', 'ADX:3594', 'ADX:3592', 'ADX:4613'],
 		stationIds: [1650226, 1844865],
 		nwsPoint: 'alta'
 	}),
@@ -237,7 +241,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 			'SR-190 (SR-210 Mouth of Big Cottonwood to Cardiff Fork)',
 			'SR-190 (Cardiff Fork to Brighton)'
 		],
-		cameraIds: [177806, 177824, 179390, 177322, 179316],
+		cameraKeys: ['ADX:3173', 'ADX:3175', 'ADX:3896', 'ADX:3915', 'ADX:3176'],
 		stationIds: [1650085, 1650206],
 		nwsPoint: 'brighton'
 	}),
@@ -249,7 +253,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		routes: ['I-80'],
 		bbox: [40.7, -111.818, 40.766, -111.572],
 		roadConditionSegments: ["I-80 over Parley's Summit (I-215 Mouth of Parley's to SR-224 Kimball Junction)"],
-		cameraIds: [180184, 180229, 171859, 179362],
+		cameraKeys: ['ADX:2297', 'ADX:2365', 'ADX:4413', 'ADX:4064'],
 		stationIds: [1650059, 1650136],
 		passIds: [9],
 		nwsPoint: 'park-city'
@@ -266,7 +270,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 			"I-80 over Parley's Summit (I-215 Mouth of Parley's to SR-224 Kimball Junction)",
 			'I-80 (SR-224 Kimball Junction to SR-32 Wanship)'
 		],
-		cameraIds: [180326, 180246, 180166, 180193],
+		cameraKeys: ['ADX:2374', 'ADX:2377', 'ADX:2379', 'ADX:2375'],
 		stationIds: [1650060, 1650138],
 		nwsPoint: 'park-city'
 	}),
@@ -278,7 +282,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		routes: ['SR-224'],
 		bbox: [40.666, -111.557, 40.738, -111.512],
 		roadConditionSegments: ['SR-224 (I-80 Kimball Junction to Swede Alley Park City)'],
-		cameraIds: [177721, 178084, 178479, 172460, 177337, 179937],
+		cameraKeys: ['ADX:3623', 'ADX:2479', 'ADX:3625', 'ADX:3087', 'ADX:2478', 'ADX:3622'],
 		stationIds: [1650052, 1650236],
 		nwsPoint: 'park-city'
 	}),
@@ -290,7 +294,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		routes: ['SR-224'],
 		bbox: [40.596, -111.534, 40.666, -111.484],
 		roadConditionSegments: ['SR-224 (Swede Alley Park City to Empire Pass)'],
-		cameraIds: [179685, 178272, 177340],
+		cameraKeys: ['ADX:3099', 'ADX:3377', 'ADX:3926'],
 		stationIds: [1650114],
 		passIds: [74],
 		nwsPoint: 'deer-valley'
@@ -303,7 +307,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		routes: ['US-40'],
 		bbox: [40.615, -111.509, 40.743, -111.431],
 		roadConditionSegments: ['US-40 (I-80 Silver Creek Junction to US-40 Heber)'],
-		cameraIds: [180220, 179815, 178964],
+		cameraKeys: ['ADX:2399', 'ADX:2394', 'ADX:2936'],
 		stationIds: [1650066],
 		passIds: [11],
 		nwsPoint: 'park-city'
@@ -316,7 +320,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		routes: ['SR-248'],
 		bbox: [40.624, -111.472, 40.694, -111.271],
 		roadConditionSegments: ["SR-248 (US-40 Quinn's Junction to SR-32 Kamas)"],
-		cameraIds: [178042, 178744],
+		cameraKeys: ['ADX:3782', 'ADX:2937'],
 		stationIds: [1650145],
 		passIds: [75],
 		nwsPoint: 'park-city'
@@ -330,7 +334,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		routes: ['US-189'],
 		bbox: [40.303, -111.666, 40.466, -111.462],
 		roadConditionSegments: ['US-189 Provo Canyon (SR-52 Orem to SR-113 Charleston)'],
-		cameraIds: [178579, 177938, 177604, 177619],
+		cameraKeys: ['ADX:3321', 'ADX:2788', 'ADX:2791', 'ADX:2813'],
 		stationIds: [1650162, 1650069, 1650163],
 		passIds: [17],
 		nwsPoint: 'sundance'
@@ -343,7 +347,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		routes: ['SR-92'],
 		bbox: [40.355, -111.592, 40.403, -111.546],
 		roadConditionSegments: ['SR-92 (US-191 Provo Canyon to Aspen Grove)'],
-		cameraIds: [178717, 178280],
+		cameraKeys: ['ADX:4692', 'ADX:4645'],
 		nwsPoint: 'sundance'
 	}),
 	statewide({
@@ -354,7 +358,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		routes: ['SR-92'],
 		bbox: [40.422, -111.762, 40.464, -111.631],
 		roadConditionSegments: ['SR-92 (Canyon Road Highland to Alpine Loop Closure Gate)'],
-		cameraIds: [179928, 178254, 178770],
+		cameraKeys: ['ADX:3763', 'ADX:3762', 'ADX:3759'],
 		stationIds: [1650253],
 		passIds: [15],
 		nwsPoint: 'sundance'
@@ -371,7 +375,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 			'US-89/91 over Sardine Summit (I-15 Brigham City to SR-23 Wellsville)',
 			'US-89/91 (SR-23 Wellsville to SR-30 Logan)'
 		],
-		cameraIds: [177522, 178697, 178715],
+		cameraKeys: ['ADX:4255', 'ADX:4252', 'ADX:4263'],
 		stationIds: [1650064, 1650100],
 		passIds: [3],
 		nwsPoint: 'beaver-mountain'
@@ -384,7 +388,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		routes: ['US-89'],
 		bbox: [41.735, -111.82, 41.98, -111.4],
 		roadConditionSegments: ['US-89 (US-91 Logan to SR-30 Garden City)'],
-		cameraIds: [178219, 177497, 179561],
+		cameraKeys: ['ADX:4589', 'ADX:4651', 'ADX:2986'],
 		passIds: [4],
 		nwsPoint: 'beaver-mountain'
 	}),
@@ -397,7 +401,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		routes: ['SR-143'],
 		bbox: [37.65, -112.9, 37.88, -112.78],
 		roadConditionSegments: ['SR-143 (SR-274 Parowan to Brian Head)'],
-		cameraIds: [180236, 178742],
+		cameraKeys: ['ADX:3282', 'ADX:2942'],
 		nwsPoint: 'brian-head'
 	}),
 	statewide({
@@ -408,7 +412,7 @@ const STATEWIDE_CORRIDORS: CorridorConfig[] = [
 		routes: ['SR-153'],
 		bbox: [38.25, -112.66, 38.36, -112.35],
 		roadConditionSegments: [],
-		cameraIds: [180221],
+		cameraKeys: ['ADX:3246'],
 		nwsPoint: 'eagle-point'
 	})
 ];
