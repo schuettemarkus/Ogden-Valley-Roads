@@ -129,7 +129,8 @@ test.describe('first visit', () => {
 		await page.goto('/resorts');
 		const dialog = page.getByRole('dialog');
 		await expect(dialog).toBeVisible({ timeout: 15_000 });
-		await dialog.getByRole('button', { name: /^(Next|Not now)$/ }).click();
+		// Location is a small optional button on the first step, not a separate screen.
+		await expect(dialog.getByRole('button', { name: 'Use my location' })).toBeVisible();
 		for (const [path, name] of [
 			['/resorts', 'Resorts'],
 			['/backcountry', 'Backcountry'],

@@ -1,7 +1,7 @@
 <script lang="ts">
-	// First-visit tour, laid over the live app. It opens on Resorts, asks for location
-	// (so every step after it shows your own roads, ski areas and snow), then walks
-	// through the four tabs: each step switches to that tab and spotlights its main
+	// First-visit tour, laid over the live app. It opens on Resorts, where a small,
+	// optional "Use my location" sits next to the drive times it powers (no full-screen
+	// ask), then walks through the four tabs: each step switches to that tab and spotlights its main
 	// feature and its tab button. Last: notifications and "add to home screen".
 	// Every number shown is live data; nothing is a mock-up.
 	import { goto } from '$app/navigation';
@@ -20,7 +20,6 @@
 
 	type Step = { name: string; path: string; target: string | null };
 	const STEPS: Step[] = [
-		{ name: 'Location', path: '/resorts', target: null },
 		{ name: 'Resorts', path: '/resorts', target: 'resorts' },
 		{ name: 'Backcountry', path: '/backcountry', target: 'backcountry' },
 		{ name: 'Roads', path: '/roads', target: 'roads' },
@@ -231,7 +230,7 @@
 		</div>
 		{#key step}
 			<div class="step mt-4">
-				<p class="eyebrow">{cur.name} · {step} of 4</p>
+				<p class="eyebrow">{cur.name} · {step + 1} of 4</p>
 				<h2 id="ob-title" class="tight mt-1.5 text-[24px] leading-[28px] font-extrabold">{copy.title}</h2>
 				<p id="ob-text" class="mt-1.5 text-[15px] leading-[21px] text-white/75">{copy.text}</p>
 				<div class="mt-3 text-[14px]">
@@ -240,7 +239,31 @@
 							<p class="fact">
 								<span>Closest: <b>{nearest.r.name}</b></span><b class="nums">{hm(nearest.t!.minutes)}</b>
 							</p>
-						{:else if location.point}<p class="fact text-white/60">Working out drive times…</p>{/if}
+						{:else if location.point}<p class="fact text-white/60">Working out drive times…</p>
+						{:else if location.state === 'locating'}<p class="fact text-white/60">Finding you…</p>
+						{:else if location.state === 'denied'}
+							<p class="text-[13px] leading-[18px] text-white/60">
+								Location is off. You can pick a town from the top bar any time.
+							</p>
+						{:else}
+							<!-- Optional and low-key: the tour goes on either way. -->
+							<div class="flex items-center justify-between gap-3">
+								<p class="min-w-0 text-[13px] leading-[18px] text-white/60">
+									Drive times from where you are. Rounded to about 100 m, never stored.
+								</p>
+								<button
+									class="flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold ring-1 ring-white/25 hover:bg-white/10"
+									onclick={() => location.detect()}
+								>
+									<svg viewBox="0 0 24 24" class="size-3.5" fill="currentColor" aria-hidden="true">
+										<path
+											d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"
+										/>
+									</svg>
+									Use my location
+								</button>
+							</div>
+						{/if}
 					{:else if cur.target === 'backcountry'}
 						{#if avy && avy.level >= 1}
 							<p class="fact">
@@ -286,10 +309,10 @@
 			{/if}
 			<button
 				class="ml-auto h-12 rounded-full bg-white px-7 text-[16px] font-bold text-[#0b1c3d] active:scale-[0.98]"
-				data-autofocus={step > 0 && step < STEPS.length - 1 ? true : undefined}
+				data-autofocus={step < STEPS.length - 1 ? true : undefined}
 				onclick={next}
 			>
-				{step === 0 && !location.point ? 'Not now' : step === STEPS.length - 1 ? 'Start exploring' : 'Next'}
+				{step === STEPS.length - 1 ? 'Start exploring' : 'Next'}
 			</button>
 		</div>
 	</div>
@@ -323,149 +346,99 @@
 			</div>
 			{#key step}
 				<div class="step mt-6">
-					{#if step === 0}
-						<img src="/icons/icon-192.png" alt="" class="size-16 rounded-[18px] shadow-lg" />
-						<h2 id="ob-title" class="tight mt-5 text-[30px] leading-[34px] font-extrabold">
-							Your mountains,<br /><span class="text-[#9cc4ff]">live.</span>
-						</h2>
-						<p class="mt-3 text-[16px] leading-[23px] text-white/75">
-							Canyon roads, ski areas, backcountry and cameras for where you are. Share your location and
-							every drive time, road and snow total is yours.
+					<p class="eyebrow">Stay in the loop</p>
+					<h2 id="ob-title" class="tight mt-2 text-[28px] leading-[32px] font-extrabold">
+						We'll tell you first
+					</h2>
+					<p class="mt-2 text-[15px] leading-[22px] text-white/70">
+						A heads-up when a road near you closes or gets chain laws, and when a big storm is on the way.
+					</p>
+					<div class="mt-5 space-y-2">
+						{#each [['roads', 'Road updates', 'Closures, chain laws and delays near you'], ['storm', 'Storm watch', `12″+ of snow forecast for ${R.name}`]] as [t, label, sub] (t)}
+							<label
+								class="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-white/[0.07] px-4 py-3 ring-1 ring-white/10"
+							>
+								<span>
+									<b class="block">{label}</b><span class="text-[13px] text-white/60">{sub}</span>
+								</span>
+								<input
+									type="checkbox"
+									class="switch"
+									checked={topics.includes(t as Topic)}
+									onchange={() => toggle(t as Topic)}
+									disabled={push.state === 'on' || push.state === 'unsupported'}
+								/>
+							</label>
+						{/each}
+					</div>
+					{#if push.state === 'on'}
+						<p class="mt-3 text-center text-[14px] font-semibold text-[#6ee7b7]">✓ Notifications are on</p>
+					{:else if push.state === 'unsupported'}
+						<p class="mt-3 text-[13px] leading-[19px] text-white/60">
+							{install.ios
+								? 'On iPhone, notifications work once UT Roads is on your Home Screen — add it below, open it from there, and turn them on in About.'
+								: "This browser doesn't support notifications."}
 						</p>
-						<div class="mt-6 rounded-3xl bg-white/[0.07] p-4 ring-1 ring-white/10">
-							{#if location.exact || location.manual}
-								<p class="flex items-center gap-3 text-[16px] font-semibold">
-									<span
-										class="flex size-9 items-center justify-center rounded-full bg-[#34d399]/20 text-[#6ee7b7]"
-									>
-										✓
-									</span>
-									<span>
-										{location.label}
-										<span class="block text-[13px] font-normal text-white/60">{R.name} region</span>
-									</span>
-								</p>
-							{:else if location.state === 'locating'}
-								<p class="text-[15px] text-white/75">Finding you…</p>
-							{:else if location.state === 'denied'}
-								<p class="text-[15px] leading-[21px] text-white/75">
-									Location is off for this site. You can pick a town from the location button at the top any
-									time.
-								</p>
-							{:else}
-								<button
-									data-autofocus
-									class="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-[16px] font-bold text-[#0b1c3d] active:scale-[0.98]"
-									onclick={() => location.detect()}
-								>
-									<svg viewBox="0 0 24 24" class="size-[18px]" fill="currentColor" aria-hidden="true">
-										<path
-											d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"
-										/>
-									</svg>
-									Use my location
-								</button>
-								<p class="mt-2.5 text-center text-[12px] text-white/50">
-									Rounded to about 100 m and only used for drive times. Never stored.
-								</p>
-							{/if}
-						</div>
+					{:else if push.state === 'denied'}
+						<p class="mt-3 text-[13px] text-white/60">
+							Notifications are blocked for this site in your browser settings.
+						</p>
 					{:else}
-						<p class="eyebrow">Stay in the loop</p>
-						<h2 id="ob-title" class="tight mt-2 text-[28px] leading-[32px] font-extrabold">
-							We'll tell you first
-						</h2>
-						<p class="mt-2 text-[15px] leading-[22px] text-white/70">
-							A heads-up when a road near you closes or gets chain laws, and when a big storm is on the way.
-						</p>
-						<div class="mt-5 space-y-2">
-							{#each [['roads', 'Road updates', 'Closures, chain laws and delays near you'], ['storm', 'Storm watch', `12″+ of snow forecast for ${R.name}`]] as [t, label, sub] (t)}
-								<label
-									class="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-white/[0.07] px-4 py-3 ring-1 ring-white/10"
-								>
-									<span>
-										<b class="block">{label}</b><span class="text-[13px] text-white/60">{sub}</span>
-									</span>
-									<input
-										type="checkbox"
-										class="switch"
-										checked={topics.includes(t as Topic)}
-										onchange={() => toggle(t as Topic)}
-										disabled={push.state === 'on' || push.state === 'unsupported'}
-									/>
-								</label>
-							{/each}
-						</div>
-						{#if push.state === 'on'}
-							<p class="mt-3 text-center text-[14px] font-semibold text-[#6ee7b7]">✓ Notifications are on</p>
-						{:else if push.state === 'unsupported'}
-							<p class="mt-3 text-[13px] leading-[19px] text-white/60">
-								{install.ios
-									? 'On iPhone, notifications work once UT Roads is on your Home Screen — add it below, open it from there, and turn them on in About.'
-									: "This browser doesn't support notifications."}
+						<button
+							data-autofocus
+							class="mt-3 h-12 w-full rounded-full bg-white/12 text-[16px] font-bold ring-1 ring-white/25 hover:bg-white/18 disabled:opacity-50"
+							disabled={!topics.length || push.state === 'working'}
+							onclick={() => push.enable(topics)}
+						>
+							{push.state === 'working' ? 'Turning on…' : 'Turn on notifications'}
+						</button>
+						{#if push.error}<p class="mt-2 text-center text-[13px] text-[#fca5a5]">{push.error}</p>{/if}
+					{/if}
+
+					<!-- Add to home screen -->
+					<div class="mt-5 rounded-3xl bg-white/[0.07] p-4 ring-1 ring-white/10">
+						{#if install.installed}
+							<p class="text-[15px] font-semibold">✓ UT Roads is on your home screen</p>
+						{:else if install.canPrompt}
+							<p class="text-[15px] font-semibold">Use it like an app</p>
+							<p class="mt-1 text-[13px] text-white/60">
+								Full screen, one tap away, until it's in the app stores.
 							</p>
-						{:else if push.state === 'denied'}
-							<p class="mt-3 text-[13px] text-white/60">
-								Notifications are blocked for this site in your browser settings.
+							<button
+								class="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-[16px] font-bold text-[#0b1c3d] active:scale-[0.98]"
+								onclick={() => install.prompt()}
+							>
+								<img src="/icons/icon-192.png" alt="" class="size-6 rounded-md" /> Add to Home Screen
+							</button>
+						{:else if install.ios}
+							<p class="text-[15px] font-semibold">Use it like an app</p>
+							<p class="mt-2 flex items-center gap-2 text-[14px] text-white/75">
+								Tap
+								<span
+									class="inline-flex size-8 items-center justify-center rounded-lg bg-white/10"
+									aria-label="Share"
+								>
+									<svg
+										viewBox="0 0 24 24"
+										class="size-[18px]"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+									>
+										<path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9" />
+									</svg>
+								</span>
+								then <b>Add to Home Screen</b>.
 							</p>
 						{:else}
-							<button
-								data-autofocus
-								class="mt-3 h-12 w-full rounded-full bg-white/12 text-[16px] font-bold ring-1 ring-white/25 hover:bg-white/18 disabled:opacity-50"
-								disabled={!topics.length || push.state === 'working'}
-								onclick={() => push.enable(topics)}
-							>
-								{push.state === 'working' ? 'Turning on…' : 'Turn on notifications'}
-							</button>
-							{#if push.error}<p class="mt-2 text-center text-[13px] text-[#fca5a5]">{push.error}</p>{/if}
+							<p class="text-[14px] text-white/70">
+								Use your browser's menu → <b>Install</b> or <b>Add to Home screen</b> to use UT Roads like an app.
+							</p>
 						{/if}
-
-						<!-- Add to home screen -->
-						<div class="mt-5 rounded-3xl bg-white/[0.07] p-4 ring-1 ring-white/10">
-							{#if install.installed}
-								<p class="text-[15px] font-semibold">✓ UT Roads is on your home screen</p>
-							{:else if install.canPrompt}
-								<p class="text-[15px] font-semibold">Use it like an app</p>
-								<p class="mt-1 text-[13px] text-white/60">
-									Full screen, one tap away, until it's in the app stores.
-								</p>
-								<button
-									class="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-[16px] font-bold text-[#0b1c3d] active:scale-[0.98]"
-									onclick={() => install.prompt()}
-								>
-									<img src="/icons/icon-192.png" alt="" class="size-6 rounded-md" /> Add to Home Screen
-								</button>
-							{:else if install.ios}
-								<p class="text-[15px] font-semibold">Use it like an app</p>
-								<p class="mt-2 flex items-center gap-2 text-[14px] text-white/75">
-									Tap
-									<span
-										class="inline-flex size-8 items-center justify-center rounded-lg bg-white/10"
-										aria-label="Share"
-									>
-										<svg
-											viewBox="0 0 24 24"
-											class="size-[18px]"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="2"
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											aria-hidden="true"
-										>
-											<path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9" />
-										</svg>
-									</span>
-									then <b>Add to Home Screen</b>.
-								</p>
-							{:else}
-								<p class="text-[14px] text-white/70">
-									Use your browser's menu → <b>Install</b> or <b>Add to Home screen</b> to use UT Roads like an
-									app.
-								</p>
-							{/if}
-						</div>
-					{/if}
+					</div>
 				</div>
 			{/key}
 			<div class="mt-5 flex items-center gap-3">
@@ -479,10 +452,10 @@
 				{/if}
 				<button
 					class="ml-auto h-12 rounded-full bg-white px-7 text-[16px] font-bold text-[#0b1c3d] active:scale-[0.98]"
-					data-autofocus={step > 0 && step < STEPS.length - 1 ? true : undefined}
+					data-autofocus={step < STEPS.length - 1 ? true : undefined}
 					onclick={next}
 				>
-					{step === 0 && !location.point ? 'Not now' : step === STEPS.length - 1 ? 'Start exploring' : 'Next'}
+					{step === STEPS.length - 1 ? 'Start exploring' : 'Next'}
 				</button>
 			</div>
 		</div>
