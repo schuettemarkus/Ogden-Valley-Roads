@@ -46,6 +46,34 @@
 	const deg = (f: number) => `${f}°`;
 	const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '±0');
 
+	// "Before you go": ticks are kept per Mountain-time day, so they reset each morning.
+	const CHECKS = [
+		'Read the whole forecast, not just the rating',
+		'Beacon, shovel and probe, and practice',
+		'A partner, and someone who knows your plan',
+		'A turnaround time before last light'
+	];
+	const CHECK_KEY = 'ovroads:bc-checks:v1';
+	let checked = $state<number[]>([]);
+	const today = $derived(mtDate(now));
+	$effect(() => {
+		const day = today;
+		try {
+			const v = JSON.parse(localStorage.getItem(CHECK_KEY) ?? 'null');
+			checked = v?.day === day && Array.isArray(v.ticks) ? v.ticks : [];
+		} catch {
+			checked = [];
+		}
+	});
+	function toggleCheck(i: number) {
+		checked = checked.includes(i) ? checked.filter((x) => x !== i) : [...checked, i];
+		try {
+			localStorage.setItem(CHECK_KEY, JSON.stringify({ day: today, ticks: checked }));
+		} catch {
+			/* ignore */
+		}
+	}
+
 	// North American danger scale colours (as used by avalanche.org).
 	const SCALE = [
 		{ n: 1, word: 'Low', bg: '#50B848', fg: '#111' },
@@ -64,8 +92,27 @@
 				a.name.localeCompare(b.name)
 		)
 	);
+	const ZONE_KEY = 'ovroads:bc-zone:v1';
 	let picked = $state<string | null>(null);
-	const zoneName = $derived(picked ?? region.current.avalanche);
+	$effect(() => {
+		try {
+			picked = localStorage.getItem(ZONE_KEY);
+		} catch {
+			/* ignore */
+		}
+	});
+	function pick(name: string) {
+		picked = name;
+		try {
+			localStorage.setItem(ZONE_KEY, name);
+		} catch {
+			/* ignore */
+		}
+	}
+	// A remembered zone that no longer exists in the feed falls back to your region's.
+	const zoneName = $derived(
+		picked && zones.some((z) => z.name === picked) ? picked : region.current.avalanche
+	);
 	const zone = $derived(zones.find((z) => z.name === zoneName) ?? null);
 	const zr = $derived(regionForZone(zoneName, region.current));
 	const issue = $derived(issueOf(zone, now));
@@ -80,7 +127,13 @@
 		const pts = zr.storm.map((k) => snap.weather[k]).filter((w) => w?.snow7d?.days?.length);
 		if (!pts.length) return null;
 		const top = pts.sort((a, b) => b!.snow7d!.inches - a!.snow7d!.inches)[0]!;
-		return { name: top.name, days: top.snow7d!.days!.slice(0, 3), updated: top.snow7d!.updated };
+		const days = top.snow7d!.days!.slice(0, 7);
+		return {
+			name: top.name,
+			days,
+			total: top.snow7d!.inches,
+			max: Math.max(1, ...days.map((d) => d.inches))
+		};
 	});
 	const alerts = $derived(
 		snap && zr
@@ -122,9 +175,6 @@
 </svelte:head>
 
 <h1 class="tight mt-4 text-[32px] leading-[36px] font-bold">Backcountry</h1>
-<p class="mt-1 text-[15px] text-ink-2">
-	The morning report: avalanche danger, the night's snow, today's weather.
-</p>
 
 {#if !snap}
 	<div class="mt-6 space-y-3" aria-busy="true" aria-label="Loading">
@@ -157,7 +207,7 @@
 						? 'bg-white text-[#0b1c3d]'
 						: 'bg-white/10 text-white/85 hover:bg-white/15'}"
 					aria-pressed={z.name === zoneName}
-					onclick={() => (picked = z.name)}
+					onclick={() => pick(z.name)}
 				>
 					<span
 						class="nums flex size-6 items-center justify-center rounded-full text-[12px] font-extrabold"
@@ -199,7 +249,7 @@
 						></span>
 					{/each}
 				</div>
-				<div class="mt-1.5 flex justify-between text-[11px] text-white/45" aria-hidden="true">
+				<div class="mt-1.5 flex justify-between text-[11px] text-white/65" aria-hidden="true">
 					<span>Low</span><span>Moderate</span><span>Considerable</span><span>High</span><span>Extreme</span>
 				</div>
 			</div>
@@ -387,20 +437,43 @@
 						</p>
 					{/if}
 					{#if snowDays}
-						<div class="mt-3 grid grid-cols-3 gap-2">
-							{#each snowDays.days as d (d.date)}
-								<div class="rounded-2xl bg-[var(--unknown-bg)] px-3 py-2 text-center">
-									<p class="text-[12px] text-ink-3">
-										{new Date(`${d.date}T12:00:00-07:00`).toLocaleDateString('en-US', {
-											timeZone: TZ,
-											weekday: 'short'
-										})}
-									</p>
-									<p class="nums text-[17px] font-bold" style={d.inches >= 1 ? 'color:var(--brand)' : ''}>
-										{d.inches >= 1 ? '❄ ' : ''}{Math.round(d.inches)}″
-									</p>
-								</div>
-							{/each}
+						<div class="mt-4 rounded-2xl bg-[var(--unknown-bg)] px-3.5 pt-2.5 pb-2">
+							<p class="text-[13px] text-ink-2">
+								<b class="nums text-ink">{Math.round(snowDays.total)}″</b> of snow in the next 7 days
+							</p>
+							<table class="mt-2 w-full table-fixed">
+								<caption class="sr-only">Forecast snow by day, {snowDays.name}</caption>
+								<tbody>
+									<tr class="h-14 align-bottom">
+										{#each snowDays.days as d (d.date)}
+											<td class="px-[3px]">
+												<span class="nums block text-center text-[11px] font-bold text-ink-2">
+													{d.inches >= 1 ? `${Math.round(d.inches)}″` : ''}
+												</span>
+												<span
+													class="mt-0.5 block rounded-t-[4px]"
+													style="height:{Math.max(
+														3,
+														(d.inches / snowDays.max) * 30
+													)}px;background:{d.inches >= 1 ? 'var(--brand)' : 'var(--color-line)'}"
+													aria-hidden="true"
+												></span>
+												<span class="sr-only">{Math.round(d.inches)} inches</span>
+											</td>
+										{/each}
+									</tr>
+									<tr>
+										{#each snowDays.days as d (d.date)}
+											<th scope="col" class="pt-1 text-center text-[11px] font-normal text-ink-3">
+												{new Date(`${d.date}T12:00:00-07:00`).toLocaleDateString('en-US', {
+													timeZone: TZ,
+													weekday: 'short'
+												})}
+											</th>
+										{/each}
+									</tr>
+								</tbody>
+							</table>
 						</div>
 					{/if}
 					<p class="mt-2 text-[12px] text-ink-3">
@@ -501,12 +574,27 @@
 	<!-- Before you go -->
 	<section class="card mt-3 rounded-3xl p-5" aria-labelledby="checklist">
 		<h2 id="checklist" class="tight text-[19px] font-bold">Before you go</h2>
-		<ul class="mt-2 grid gap-1.5 text-[15px] sm:grid-cols-2">
-			<li>✓ Read the whole forecast, not just the rating</li>
-			<li>✓ Beacon, shovel and probe — and practice</li>
-			<li>✓ A partner, and someone who knows your plan</li>
-			<li>✓ A turnaround time before last light</li>
+		<p class="mt-0.5 text-[13px] text-ink-3">Tap to check off. It resets every morning.</p>
+		<ul class="mt-3 grid gap-2 sm:grid-cols-2">
+			{#each CHECKS as c, i (c)}
+				<li>
+					<label
+						class="flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 text-[15px] ring-1 ring-line transition-colors has-[:checked]:bg-[var(--unknown-bg)] has-[:checked]:text-ink-2"
+					>
+						<input
+							type="checkbox"
+							class="size-5 shrink-0 accent-[var(--brand)]"
+							checked={checked.includes(i)}
+							onchange={() => toggleCheck(i)}
+						/>
+						{c}
+					</label>
+				</li>
+			{/each}
 		</ul>
+		{#if checked.length === CHECKS.length}
+			<p class="mt-3 text-[14px] font-semibold" role="status">All set. Have a good tour.</p>
+		{/if}
 	</section>
 
 	<p class="mt-6 text-[12px] leading-[17px] text-ink-3">

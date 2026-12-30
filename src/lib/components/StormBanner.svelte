@@ -1,7 +1,9 @@
 <script lang="ts">
 	// Big storm alert: 12″+ of NWS forecast snow in the next 7 days at one of your
 	// region's ski areas. Meant to get you stoked — and to plan the powder day.
+	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { stormFor } from '#lib/shared/alerts.ts';
 	import type { Region } from '#lib/regions.ts';
 	import type { Snapshot } from '#lib/shared/types.ts';
@@ -34,19 +36,28 @@
 			/* ignore */
 		}
 	}
-	function plan() {
+	async function plan() {
 		try {
 			localStorage.setItem('ovroads:sort:v1', 'snow'); // Resorts opens on "Most snow"
 		} catch {
 			/* ignore */
 		}
-		goto('/resorts');
+		window.dispatchEvent(new CustomEvent('ovroads:sort', { detail: 'snow' }));
+		if (page.url.pathname !== '/resorts') await goto('/resorts');
+		await tick();
+		// Land on the ranked list, under the sticky header.
+		const el = document.getElementById('resorts');
+		if (el) {
+			const top = el.getBoundingClientRect().top + scrollY - 72;
+			const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+		}
 	}
 </script>
 
 {#if shown}
 	<section
-		class="storm relative mb-4 overflow-hidden rounded-3xl p-5 text-white shadow-[var(--shadow-lg)]"
+		class="storm relative mb-4 overflow-hidden rounded-3xl p-4 text-white shadow-[var(--shadow-lg)]"
 		aria-label="Big storm alert"
 	>
 		<!-- falling snow -->
@@ -62,9 +73,9 @@
 		</div>
 		<div class="relative">
 			<div class="flex items-start justify-between gap-3">
-				<p class="text-[13px] font-bold tracking-wide text-white/80 uppercase">Big storm incoming</p>
+				<p class="text-[12px] font-bold tracking-wide text-white/80 uppercase">Big storm incoming</p>
 				<button
-					class="-mt-1.5 -mr-2 flex size-9 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
+					class="-mt-2 -mr-2 flex size-9 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
 					aria-label="Dismiss storm alert"
 					onclick={dismiss}
 				>
@@ -81,16 +92,16 @@
 					</svg>
 				</button>
 			</div>
-			<p class="tight mt-1 text-[30px] leading-[34px] font-extrabold">
+			<p class="tight mt-0.5 text-[22px] leading-[27px] font-extrabold">
 				<span class="nums">{shown.inches}″</span> of fresh snow is on the way 🙌
 			</p>
-			<p class="mt-1.5 text-[15px] leading-[21px] text-white/85">
+			<p class="mt-1 text-[14px] leading-[19px] text-white/85">
 				Forecast for {shown.name} over the next 7 days{shown.peak && shown.peak.inches >= 1
 					? ` — the most lands ${day(shown.peak.date, true)}`
 					: ''}. Wax the skis.
 			</p>
 			{#if shown.days.length}
-				<div class="mt-4 flex h-16 items-end gap-1.5" aria-hidden="true">
+				<div class="mt-3 flex h-12 items-end gap-1.5" aria-hidden="true">
 					{#each shown.days as d (d.date)}
 						<div class="flex flex-1 flex-col items-center gap-1">
 							<span class="nums text-[11px] font-bold text-white/90">
@@ -98,16 +109,16 @@
 							</span>
 							<span
 								class="w-full rounded-t-md bg-white/85"
-								style="height:{Math.max(3, (d.inches / max) * 38)}px"
+								style="height:{Math.max(3, (d.inches / max) * 24)}px"
 							></span>
 							<span class="text-[10px] text-white/70">{day(d.date)}</span>
 						</div>
 					{/each}
 				</div>
 			{/if}
-			<div class="mt-4 flex items-center justify-between gap-3">
+			<div class="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
 				<button
-					class="h-10 rounded-full bg-white/15 px-4 text-[14px] font-bold ring-1 ring-white/30 hover:bg-white/25"
+					class="min-h-9 shrink-0 rounded-full bg-white/15 px-3.5 py-1.5 text-[13px] leading-[18px] font-bold whitespace-nowrap ring-1 ring-white/30 hover:bg-white/25"
 					onclick={plan}
 				>
 					See where it's dumping →
@@ -132,7 +143,7 @@
 	}
 	@keyframes fall {
 		to {
-			transform: translateY(240px) rotate(140deg);
+			transform: translateY(200px) rotate(140deg);
 			opacity: 0;
 		}
 	}

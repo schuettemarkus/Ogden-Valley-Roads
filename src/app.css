@@ -154,16 +154,28 @@ html {
 	color: var(--text);
 	-webkit-text-size-adjust: 100%;
 	-webkit-tap-highlight-color: transparent;
+	/* No sideways page panning on iOS (it drags fixed/sticky bars off their spots).
+	   clip, unlike hidden, doesn't make a scroll container, so sticky still works. */
+	overflow-x: clip;
 }
 body {
-	background: var(--sky), var(--bg);
-	background-attachment: fixed;
+	/* The sky sits on its own fixed layer: iOS Safari doesn't support
+	   background-attachment: fixed and repaints sticky/fixed bars badly with it.
+	   The body stays transparent so that layer shows (html paints --bg). */
 	font-family: var(--font-sans);
 	font-size: 15px;
 	line-height: 22px;
 	font-weight: 450;
 	font-feature-settings: 'cv11', 'ss01';
 	min-height: 100dvh;
+}
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background: var(--sky), var(--bg);
+	pointer-events: none;
 }
 .nums,
 .mono {

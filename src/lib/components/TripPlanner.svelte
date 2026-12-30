@@ -24,6 +24,13 @@
 		} catch {
 			/* ignore */
 		}
+		// The storm banner asks for "Most snow" even when this list is already on screen.
+		const onSort = (e: Event) => {
+			const v = (e as CustomEvent).detail;
+			if (v === 'snow' || v === 'time') sortBy = v;
+		};
+		window.addEventListener('ovroads:sort', onSort);
+		return () => window.removeEventListener('ovroads:sort', onSort);
 	});
 	function setSort(v: 'time' | 'snow') {
 		sortBy = v;

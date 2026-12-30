@@ -145,7 +145,14 @@
 	function onTouchStart(e: TouchEvent) {
 		const t = e.touches[0];
 		if (e.touches.length !== 1) return (start = null);
-		const back = t.clientX <= EDGE && page.url.pathname !== '/resorts';
+		// Not when the finger lands on a sideways-scrolling row (zone chips, filters).
+		const inRow = [...e.composedPath()].some(
+			(n) =>
+				n instanceof HTMLElement &&
+				n.scrollWidth > n.clientWidth + 1 &&
+				/auto|scroll/.test(getComputedStyle(n).overflowX)
+		);
+		const back = t.clientX <= EDGE && page.url.pathname !== '/resorts' && !inRow;
 		// Not on the map, where dragging pans.
 		const onMap = !!(e.target as Element | null)?.closest?.('.maplibregl-map');
 		const top = scrollY <= 0 && !onMap;
