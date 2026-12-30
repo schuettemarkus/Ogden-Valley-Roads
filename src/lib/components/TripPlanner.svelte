@@ -226,7 +226,9 @@
 			</div>
 		</div>
 		{#if sortBy === 'time' && !location.point}
-			<p class="mt-2 px-1 text-[13px] text-white/65">Set your location (top bar) to rank by drive time.</p>
+			<p class="mt-2 px-1 text-[13px] text-white/65">
+				Turn on location, or pick a town under About → Your location, to rank by drive time.
+			</p>
 		{/if}
 
 		<ul class="mt-4 space-y-2" aria-label="Ski areas">

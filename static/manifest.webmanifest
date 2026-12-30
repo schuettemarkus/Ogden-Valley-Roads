@@ -1,6 +1,6 @@
 {
-	"name": "UT Roads — Utah canyon & ski-area road status",
-	"short_name": "UT Roads",
+	"name": "Snowfield — mountain roads, snow & avalanche danger",
+	"short_name": "Snowfield",
 	"description": "Live status of Utah's canyon and ski-area roads from UDOT Traffic, with snow, avalanche danger and drive times. Independent app.",
 	"start_url": "/resorts",
 	"scope": "/",

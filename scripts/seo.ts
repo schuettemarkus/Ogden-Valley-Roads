@@ -20,7 +20,7 @@ if (!shell.includes('<!--seo:head-->') || !shell.includes('<!--seo:body-->'))
 
 const esc = (s: string) =>
 	s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const NAME = 'UT Roads';
+const NAME = 'Snowfield';
 const TAGLINE = 'Live Utah canyon & ski-area road status';
 const DESC =
 	"Live status of Utah's canyon and ski-area roads — closures, traction law, delays and road conditions from UDOT Traffic — with snow, avalanche danger, forecasts and drive times for Ogden Valley, Salt Lake, Park City, Provo & Sundance and Logan. Independent app.";
@@ -91,11 +91,11 @@ const FAQ: [string, string][] = [
 		`${NAME} sorts ski areas by National Weather Service forecast snow and alerts you when a big storm (12 inches or more) is coming to your region.`
 	],
 	[
-		'Is UT Roads free? Is there an app?',
+		'Is Snowfield free? Is there an app?',
 		`Yes, it's free with no account. It works like an app when added to your home screen; iPhone and Android apps are coming.`
 	],
 	[
-		'Is UT Roads affiliated with UDOT?',
+		'Is Snowfield affiliated with UDOT?',
 		'No. It is an independent app that shows public UDOT, NWS, Utah Avalanche Center, NRCS and Ski Utah data. Always obey posted signs.'
 	]
 ];
@@ -185,7 +185,7 @@ const pages: Page[] = [
 		path: '/about',
 		title: `About ${NAME} — sources, privacy and how statuses work`,
 		description:
-			'How UT Roads decides a road status, where the data comes from (UDOT, NWS, Utah Avalanche Center, NRCS SNOTEL) and how your location is handled.',
+			'How Snowfield decides a road status, where the data comes from (UDOT, NWS, Utah Avalanche Center, NRCS SNOTEL) and how your location is handled.',
 		body: `<h1>About ${NAME}</h1><p>${esc(DESC)}</p><p>A road shows Open only with a fresh positive UDOT road-condition report and no closure, restriction or delay; with no report the app says "No UDOT report" and never assumes open.</p>${SOURCES}`,
 		jsonld: [
 			crumbs([
@@ -198,7 +198,7 @@ const pages: Page[] = [
 		path: '/privacy',
 		title: `Privacy — ${NAME}`,
 		description:
-			'What UT Roads collects (very little), why, and how to delete it. No accounts, ads, cookies or third-party trackers.',
+			'What Snowfield collects (very little), why, and how to delete it. No accounts, ads, cookies or third-party trackers.',
 		body: `<h1>Privacy</h1><p>No accounts, no ads, no cookies, no third-party trackers. Cookie-less daily page counts are published on /analytics. Location is rounded to about 100 m and used only for drive times.</p>`,
 		jsonld: [
 			crumbs([
@@ -211,7 +211,7 @@ const pages: Page[] = [
 		path: '/terms',
 		title: `Terms of use — ${NAME}`,
 		description:
-			'UT Roads is an independent, informational app. Always obey posted signs and read the full avalanche forecast.',
+			'Snowfield is an independent, informational app. Always obey posted signs and read the full avalanche forecast.',
 		body: `<h1>Terms of use</h1><p>Information for planning only. Not affiliated with UDOT. Always obey posted signs.</p>`,
 		jsonld: [
 			crumbs([
@@ -224,8 +224,8 @@ const pages: Page[] = [
 		path: '/analytics',
 		title: `Analytics — ${NAME}`,
 		description:
-			'UT Roads public analytics: daily visitors, page views, app waitlist sign-ups and notification subscribers, counted without cookies.',
-		body: `<h1>Analytics</h1><p>Open, cookie-less numbers for UT Roads: visitors, page views, waitlist sign-ups and notification subscribers. JSON at /api/stats.</p>`,
+			'Snowfield public analytics: daily visitors, page views, app waitlist sign-ups and notification subscribers, counted without cookies.',
+		body: `<h1>Analytics</h1><p>Open, cookie-less numbers for Snowfield: visitors, page views, waitlist sign-ups and notification subscribers. JSON at /api/stats.</p>`,
 		jsonld: [
 			crumbs([
 				[NAME, '/'],
@@ -237,8 +237,8 @@ const pages: Page[] = [
 		path: '/status',
 		title: `Status — ${NAME}`,
 		description:
-			'Live status of UT Roads: API endpoints, the 2-minute data poller and every data source (UDOT, NWS, NRCS SNOTEL, Utah Avalanche Center, Ski Utah) with 30-day uptime.',
-		body: `<h1>Status</h1><p>Live status of every UT Roads endpoint and data source, with 30-day uptime. JSON at /api/health and /api/uptime.</p>`,
+			'Live status of Snowfield: API endpoints, the 2-minute data poller and every data source (UDOT, NWS, NRCS SNOTEL, Utah Avalanche Center, Ski Utah) with 30-day uptime.',
+		body: `<h1>Status</h1><p>Live status of every Snowfield endpoint and data source, with 30-day uptime. JSON at /api/health and /api/uptime.</p>`,
 		jsonld: [
 			crumbs([
 				[NAME, '/'],
@@ -286,7 +286,7 @@ function render(p: Page): string {
 		`<meta property="og:image" content="${SITE}/og.png" />`,
 		`<meta property="og:image:width" content="1200" />`,
 		`<meta property="og:image:height" content="630" />`,
-		`<meta property="og:image:alt" content="UT Roads — live Utah canyon and ski-area road status" />`,
+		`<meta property="og:image:alt" content="Snowfield logo: a white mountain on a blue tile" />`,
 		`<meta property="og:locale" content="en_US" />`,
 		`<meta name="twitter:card" content="summary_large_image" />`,
 		`<meta name="twitter:title" content="${esc(p.title)}" />`,
@@ -349,7 +349,7 @@ const AI_BOTS = [
 ];
 writeFileSync(
 	`${OUT}/robots.txt`,
-	`# UT Roads welcomes search engines and AI agents.\nUser-agent: *\nAllow: /\n\n${AI_BOTS.map((b) => `User-agent: ${b}\nAllow: /`).join('\n\n')}\n\nSitemap: ${SITE}/sitemap.xml\n`
+	`# Snowfield welcomes search engines and AI agents.\nUser-agent: *\nAllow: /\n\n${AI_BOTS.map((b) => `User-agent: ${b}\nAllow: /`).join('\n\n')}\n\nSitemap: ${SITE}/sitemap.xml\n`
 );
 
 writeFileSync(

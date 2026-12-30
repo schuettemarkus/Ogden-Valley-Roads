@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Wordmark from '#lib/components/Wordmark.svelte';
 	import AppSettings from '#lib/components/AppSettings.svelte';
+	import LocationSettings from '#lib/components/LocationSettings.svelte';
 </script>
 
 <svelte:head>
@@ -16,12 +17,13 @@
 	<p>
 		UT Roads shows the current status of Utah's canyon and ski-area roads on one screen, by region: Ogden
 		Valley (OV Roads), Salt Lake (SLC Roads), Park City (PC Roads), Provo &amp; Sundance and Logan. The app
-		picks the region nearest to you; tap the region name at the top to switch.
+		picks the region nearest to you; tap your location at the top right to switch.
 	</p>
 	<p class="card rounded-3xl p-5 font-semibold">
 		UT Roads is an independent app and is not affiliated with or endorsed by the Utah Department of
 		Transportation. Data from UDOT Traffic and the National Weather Service. Always obey posted signs.
 	</p>
+	<LocationSettings />
 	<AppSettings />
 	<h2 id="sources" class="tight scroll-mt-20 pt-2 text-[24px] font-semibold">Where the data comes from</h2>
 	<ul class="list-disc space-y-2 pl-5">

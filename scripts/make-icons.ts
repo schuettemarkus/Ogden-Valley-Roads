@@ -31,17 +31,12 @@ const badge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <path d="${MOUNTAIN}" transform="translate(4.4 -5.6) scale(2.3)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>`;
 
+// Link preview: just the mark, the name and one line, on flat navy.
 const og = `<!doctype html><html><body style="margin:0">
-<div style="width:1200px;height:630px;box-sizing:border-box;padding:72px 80px;color:#fff;font-family:-apple-system,'SF Pro Display','Inter Tight',Helvetica,Arial,sans-serif;
-  background:linear-gradient(155deg,#0e2a5c 0%,#1f4fbf 55%,#3f86f5 100%);position:relative;overflow:hidden">
-  <svg viewBox="0 0 1200 300" style="position:absolute;left:0;bottom:0;width:1200px;opacity:.18"><path d="M0 300 180 120l120 110 160-190 200 180 140-110 200 160 200-170v200Z" fill="#fff"/></svg>
-  <div style="display:flex;align-items:center;gap:28px">
-    <div style="width:120px;height:120px">${glyph(16)}</div>
-    <div style="font-size:96px;font-weight:800;letter-spacing:-3px">UT <span style="font-weight:600">Roads</span></div>
-  </div>
-  <div style="margin-top:44px;font-size:46px;font-weight:700;line-height:1.15;max-width:960px">Live canyon &amp; ski-area road status for Utah</div>
-  <div style="margin-top:22px;font-size:30px;opacity:.85">Ogden Valley · Salt Lake · Park City · Provo &amp; Sundance · Logan</div>
-  <div style="position:absolute;left:80px;bottom:56px;font-size:24px;opacity:.75">UDOT Traffic · NWS · Utah Avalanche Center · NRCS SNOTEL — independent app</div>
+<div style="width:1200px;height:630px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;background:#0e1b33;color:#fff;font-family:-apple-system,'SF Pro Display','Inter Tight',Helvetica,Arial,sans-serif">
+  <div style="width:176px;height:176px">${glyph(16)}</div>
+  <div style="font-size:120px;font-weight:800;letter-spacing:-4px;line-height:1">Snowfield</div>
+  <div style="font-size:38px;font-weight:500;opacity:.75">Mountain roads, snow &amp; avalanche danger, live</div>
 </div></body></html>`;
 
 const b = await chromium.launch();

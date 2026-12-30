@@ -11,7 +11,7 @@
 	import Freshness from '#lib/components/Freshness.svelte';
 	import { region } from '#lib/app/region.svelte.ts';
 	import { location } from '#lib/app/location.svelte.ts';
-	import RegionPicker from '#lib/components/RegionPicker.svelte';
+	import BrandLogo from '#lib/components/BrandLogo.svelte';
 	import LocationChip from '#lib/components/LocationChip.svelte';
 	import NavConditions from '#lib/components/NavConditions.svelte';
 	import AlertBanner from '#lib/components/AlertBanner.svelte';
@@ -326,7 +326,7 @@
 		aria-label="Main"
 	>
 		<div class="mb-6 px-3">
-			<RegionPicker size={26} heading={page.url.pathname === '/resorts'} />
+			<BrandLogo size={44} heading={page.url.pathname === '/resorts'} />
 		</div>
 		{#each tabs.filter((t) => t.href !== '/about') as t (t.href)}
 			{@render sideLink(t)}
@@ -342,12 +342,12 @@
 	</nav>
 
 	<div class="min-w-0 flex-1">
-		<!-- One top bar on every page: logo = region menu (with the UT Roads overview),
-		     avalanche, new snow, 7-day snow; on the right last update and your location. -->
+		<!-- One top bar on every page: logo (→ all-regions overview), avalanche, new snow,
+		     7-day snow; on the right your location, whose menu also switches region. -->
 		<header class="glass sticky top-0 z-30 !border-x-0 !border-t-0 pt-[env(safe-area-inset-top)] text-ink">
 			<div class="flex h-14 items-center gap-0.5 px-3 max-[380px]:px-2.5 sm:gap-1.5 sm:px-4 lg:px-8">
 				<div class="shrink-0 lg:hidden">
-					<RegionPicker size={17} heading={page.url.pathname === '/resorts'} />
+					<BrandLogo size={36} heading={page.url.pathname === '/resorts'} />
 				</div>
 				{#if snapshot.data && !onOverview}
 					<NavConditions snap={snapshot.data} region={region.current} />

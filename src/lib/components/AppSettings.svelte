@@ -18,7 +18,9 @@
 
 <section class="card rounded-3xl p-5" aria-labelledby="settings">
 	<h2 id="settings" class="tight text-[21px] font-bold">Notifications &amp; app</h2>
-	<p class="mt-1 text-[14px] text-ink-2">For {region.current.name}. Change region from the logo menu.</p>
+	<p class="mt-1 text-[14px] text-ink-2">
+		For {region.current.name}. Change region from your location at the top right.
+	</p>
 	<ul class="mt-3 divide-y divide-line">
 		{#each TOPICS as [t, label, sub] (t)}
 			<li>
