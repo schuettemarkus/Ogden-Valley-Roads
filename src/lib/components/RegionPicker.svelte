@@ -7,7 +7,7 @@
 		.filter((g) => g.regions.length);
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import Wordmark from './Wordmark.svelte';
+	import AppMark from './AppMark.svelte';
 	import { region } from '#lib/app/region.svelte.ts';
 	import { location } from '#lib/app/location.svelte.ts';
 
@@ -36,10 +36,10 @@
 			aria-expanded={open}
 			aria-label="{onOverview || !region.known ? 'UT' : region.current.short} Roads, {region.known
 				? region.current.name
-				: 'Utah'} — change region"
+				: AREAS[region.current.area].name} — change region"
 			onclick={() => (open = !open)}
 		>
-			<Wordmark {size} ut={onOverview} />
+			<AppMark size={Math.round(size * 1.45)} />
 			<span class="sr-only">{region.known && !onOverview ? region.current.name : 'Choose region'}</span>
 			<svg
 				viewBox="0 0 24 24"

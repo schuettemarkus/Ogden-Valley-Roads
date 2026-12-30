@@ -3,39 +3,32 @@
 import { chromium } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 
-// The UT Roads mark: a snowy peak against a back range, and a golden canyon road
-// winding up into the pass — mountains + roads, the two things the app watches.
-// No text, so it still reads at 16 px. `inner` shrinks the artwork about the centre
-// (maskable icons keep it inside the 80% safe zone).
-const ROAD = 'M21 66c1-7 12-7 13-13s-4-7-1.5-12c1.2-2.4 3-3.6 4.5-5.5';
-const art = `
-  <path d="M30 50 45 23l17 27Z" fill="#c9d9fa"/>
-  <path d="M45 23l17 27H52Z" fill="#b3c9f5"/>
-  <path d="M3 50 26 14l17 36Z" fill="#fff"/>
-  <path d="M26 14l17 36H31Z" fill="#e3ecfc"/>
-  <path d="${ROAD}" fill="none" stroke="#0b1c3d" stroke-width="7.6" stroke-linecap="round" opacity=".22"/>
-  <path d="${ROAD}" fill="none" stroke="#ffc94a" stroke-width="5.6" stroke-linecap="round"/>
-  <path d="${ROAD}" fill="none" stroke="#0b1c3d" stroke-width="1.1" stroke-dasharray="2.4 2.8" stroke-linecap="round"/>`;
-const glyph = (rx: number, inner = 1) => `
+// The mark: the Resorts tab's mountain (two peaks, a ridge notch), in white on the
+// brand blue. Same 24-unit path as the tab icon, scaled up. No text, so it reads at 16 px.
+// `inner` shrinks it about the centre (maskable icons keep it inside the 80% safe zone).
+export const MOUNTAIN = 'M2 20 9 8l4 6 3-4 6 10H2ZM9 8l2 3';
+const glyph = (rx: number, inner = 1) => {
+	const k = 2.3 * inner; // 24-unit path → 64-unit tile
+	const tx = 32 - 12 * k;
+	const ty = 32 - 14.4 * k; // path spans y 8–20; its visual centre sits a touch low
+	return `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2=".6" y2="1">
-      <stop offset="0" stop-color="#0b1c3d"/><stop offset=".6" stop-color="#1b4fcf"/><stop offset="1" stop-color="#3f86f5"/>
+    <linearGradient id="g" x1="0" y1="0" x2=".7" y2="1">
+      <stop offset="0" stop-color="#3f86f5"/><stop offset="1" stop-color="#1b4fcf"/>
     </linearGradient>
     <clipPath id="c"><rect width="64" height="64" rx="${rx}"/></clipPath>
   </defs>
   <g clip-path="url(#c)">
     <rect width="64" height="64" fill="url(#g)"/>
-    <circle cx="50" cy="13" r="3" fill="#fff" opacity=".85"/>
-    <!-- back range runs edge to edge so masked / scaled icons never show its end -->
-    <path d="M-2 46l12-12 8 6 14-16 10 11 9-7 20 18V66H-2Z" transform="translate(0 ${(1 - inner) * 14})" fill="#7aa4f8" opacity=".32"/>
-    <g transform="translate(${32 - 32 * inner} ${32 - 32 * inner}) scale(${inner})">${art}</g>
+    <path d="${MOUNTAIN}" transform="translate(${tx} ${ty}) scale(${k})" fill="none" stroke="#fff"
+      stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   </g>
 </svg>`;
+};
 /** Notification badge: one-colour silhouette on transparent (Android tints it). */
 const badge = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <path d="M4 52 27 14l7 10 5-6 22 34Z" fill="#fff"/>
-  <path d="M20 64c1-7 13-7 14-13s-5-7-2-12" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/>
+  <path d="${MOUNTAIN}" transform="translate(4.4 -5.6) scale(2.3)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>`;
 
 const og = `<!doctype html><html><body style="margin:0">
