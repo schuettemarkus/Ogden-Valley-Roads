@@ -90,8 +90,8 @@
 							</svg>
 						</button>
 					</div>
-					<p class="tight mt-0.5 text-[22px] leading-[27px] font-extrabold">
-						<span class="nums">{shown.inches}″</span> of fresh snow is on the
+					<p class="tight mt-0.5 text-[21px] leading-[26px] font-extrabold">
+						<span class="nums">{shown.inches}″</span> of snow on the
 						<span class="whitespace-nowrap">way 🙌</span>
 						<span class="sr-only"> at {shown.name} in the next 7 days</span>
 					</p>

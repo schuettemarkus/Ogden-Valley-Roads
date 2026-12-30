@@ -349,12 +349,12 @@
 		</header>
 
 		<main id="main" class="px-4 pt-4 pb-[calc(112px+env(safe-area-inset-bottom))] lg:px-8 lg:pb-12">
+			{#if !onboarding.done && !onboarding.open && !QUIET.includes(page.url.pathname)}
+				<StartGuide />
+			{/if}
 			{#if snapshot.data && page.url.pathname !== '/roads' && !QUIET.includes(page.url.pathname)}
 				<StormBanner snap={snapshot.data} region={region.current} />
 				<AlertBanner snap={snapshot.data} region={region.current} />
-			{/if}
-			{#if !onboarding.done && !onboarding.open && !QUIET.includes(page.url.pathname)}
-				<StartGuide />
 			{/if}
 			<!-- Re-mount the page when the area (and so the timezone) changes. -->
 			{#key area.id}{@render children()}{/key}
