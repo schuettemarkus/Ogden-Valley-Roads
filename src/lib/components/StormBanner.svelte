@@ -69,7 +69,9 @@
 				</div>
 				<div class="relative">
 					<div class="flex items-start justify-between gap-3">
-						<p class="text-[12px] font-bold tracking-wide text-white/80 uppercase">Big storm incoming</p>
+						<p class="text-[12px] font-bold tracking-wide text-white/80 uppercase">
+							Big storm · {shown.name}
+						</p>
 						<button
 							class="-mt-2 -mr-2 flex size-9 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
 							aria-label="Dismiss storm alert"
@@ -89,12 +91,9 @@
 						</button>
 					</div>
 					<p class="tight mt-0.5 text-[22px] leading-[27px] font-extrabold">
-						<span class="nums">{shown.inches}″</span> of fresh snow is on the way 🙌
-					</p>
-					<p class="mt-1 text-[14px] leading-[19px] text-white/85">
-						Forecast for {shown.name} over the next 7 days{shown.peak && shown.peak.inches >= 1
-							? ` — the most lands ${day(shown.peak.date, true)}`
-							: ''}. Wax the skis.
+						<span class="nums">{shown.inches}″</span> of fresh snow is on the
+						<span class="whitespace-nowrap">way 🙌</span>
+						<span class="sr-only"> at {shown.name} in the next 7 days</span>
 					</p>
 					{#if shown.days.length}
 						<div class="mt-3 flex h-[62px] items-end gap-1.5" aria-hidden="true">
