@@ -122,15 +122,21 @@ test('roads map loads and draws corridor lines', async ({ page }, info) => {
 });
 
 test.describe('first visit', () => {
-	test('the tour lays over the app and walks through each tab', async ({ browser }, info) => {
+	test('Start guide opens the tour, which walks through each tab', async ({ browser }, info) => {
 		// A fresh context: no onboarded flag.
 		const ctx = await browser.newContext({ ...info.project.use, baseURL: info.project.use.baseURL });
 		const page = await ctx.newPage();
 		await page.goto('/resorts');
 		const dialog = page.getByRole('dialog');
+		// No pop-up: the tour waits behind a Start guide button.
+		await page.waitForTimeout(1500);
+		await expect(dialog).toHaveCount(0);
+		await page.getByRole('button', { name: 'Start guide' }).click();
 		await expect(dialog).toBeVisible({ timeout: 15_000 });
-		// Location: no separate screen; Next on the first step shares it, and says so.
-		await expect(dialog.getByText(/Next shares your location/)).toBeVisible();
+		// Location is asked for on arrival now; the first step explains it or says it's off.
+		await expect(
+			dialog.getByText(/Next shares your location|Location is off|Closest:|Finding you/)
+		).toBeVisible();
 		for (const [path, name] of [
 			['/resorts', 'Resorts'],
 			['/backcountry', 'Backcountry'],

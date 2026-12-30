@@ -15,7 +15,6 @@
 	import { STATUS_META } from '#lib/app/status-meta.ts';
 	import type { CorridorStatus, Status } from '#lib/shared/types.ts';
 	import { install } from '#lib/app/install.svelte.ts';
-	import { onboarding } from '#lib/app/onboarding.svelte.ts';
 
 	const snap = $derived(snapshot.data);
 	const stale = $derived(freshness(snap, clockStore.now) === 'unavailable');
@@ -146,12 +145,6 @@
 			</button>
 			<a
 				href="/resorts"
-				onclick={(e) => {
-					if (!onboarding.done) {
-						e.preventDefault();
-						onboarding.show();
-					}
-				}}
 				class="flex h-11 items-center rounded-full bg-white/15 px-5 text-[15px] font-bold ring-1 ring-white/25"
 			>
 				Open UT Roads

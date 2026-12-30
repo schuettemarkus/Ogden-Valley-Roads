@@ -18,6 +18,7 @@
 	import StormBanner from '#lib/components/StormBanner.svelte';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import Onboarding from '#lib/components/Onboarding.svelte';
+	import StartGuide from '#lib/components/StartGuide.svelte';
 	import { onboarding } from '#lib/app/onboarding.svelte.ts';
 	import { install } from '#lib/app/install.svelte.ts';
 	import { push } from '#lib/app/push.svelte.ts';
@@ -52,20 +53,11 @@
 		clockStore.start();
 		onboarding.start();
 		install.start();
-		// New visitors get the location prompt from onboarding, with an explanation.
-		location.start(!onboarding.done);
+		// Location is detected right away, first visit included (the browser asks once).
+		location.start();
 		push.init();
 		// The home-screen app opens straight into Resorts, not the welcome page.
 		if (install.standalone && page.url.pathname === '/') goto('/resorts', { replaceState: true });
-	});
-	// New visitors get the tour once they're in the app (not on the welcome page, which
-	// is for reading and the waitlist, nor on About / Privacy / Terms). It lays itself
-	// over the app and starts on Resorts.
-	$effect(() => {
-		const path = page.url.pathname;
-		if (onboarding.done || onboarding.open || path === '/' || QUIET.includes(path)) return;
-		const t = setTimeout(() => onboarding.show(), 700);
-		return () => clearTimeout(t);
 	});
 	// Cookie-less page count for the public /analytics page: path only, plus the
 	// referring site on the first page of a visit. Skipped with Global Privacy Control
@@ -360,6 +352,9 @@
 			{#if snapshot.data && page.url.pathname !== '/roads' && !QUIET.includes(page.url.pathname)}
 				<StormBanner snap={snapshot.data} region={region.current} />
 				<AlertBanner snap={snapshot.data} region={region.current} />
+			{/if}
+			{#if !onboarding.done && !onboarding.open && !QUIET.includes(page.url.pathname)}
+				<StartGuide />
 			{/if}
 			<!-- Re-mount the page when the area (and so the timezone) changes. -->
 			{#key area.id}{@render children()}{/key}
