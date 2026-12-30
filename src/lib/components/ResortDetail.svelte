@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tz, localDate } from '#lib/tz.ts';
 	// Resort facts shown when a ski area is expanded in "Heading to".
 	import type { Resort } from '#lib/resorts.ts';
 	import type { Snapshot } from '#lib/shared/types.ts';
@@ -19,20 +20,18 @@
 	// One tile per day: the daytime period, with its high.
 	const days = $derived.by(() => {
 		const ps = (w?.forecast?.periods ?? []).filter((p) => p.isDaytime).slice(0, 7);
-		const today = new Date().toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Denver' });
+		const today = new Date().toLocaleDateString('en-US', { weekday: 'short', timeZone: tz() });
 		return ps.map((p) => {
 			const wd = new Date(p.startTime).toLocaleDateString('en-US', {
 				weekday: 'short',
-				timeZone: 'America/Denver'
+				timeZone: tz()
 			});
-			const iso = new Date(p.startTime).toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
+			const iso = localDate(new Date(p.startTime).getTime());
 			return { ...p, label: wd === today ? 'Today' : wd, snow: nwsSnow.get(iso) ?? null };
 		});
 	});
 	// 15-day snow: NWS quantitative forecast for days 1–7, Open-Meteo model outlook for 8–15.
-	const todayIso = $derived(
-		new Date(clockStore.now).toLocaleDateString('en-CA', { timeZone: 'America/Denver' })
-	);
+	const todayIso = $derived(localDate(clockStore.now));
 	const nwsSnow = $derived(new Map((w?.snow7d?.days ?? []).map((d) => [d.date, d.inches])));
 	const outlook = $derived(snap.outlook?.find((o) => o.resort === r.id) ?? null);
 	const snow15 = $derived.by(() => {

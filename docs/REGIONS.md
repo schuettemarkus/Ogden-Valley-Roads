@@ -1,7 +1,7 @@
 # New regions: Lake Tahoe and BC North Shore
 
 Researched 2026-12-29. Every source below was fetched live from this machine on that date.
-Decisions (user, 2026-12-29): the Tahoe region covers **both the California and Nevada sides**;
+Decisions (user, 2026-12-29): the Tahoe region covers **both the California and Nevada sides**; reading lift/run status from resort websites is OK **when no other credible source exists**;
 the **BC region uses metric** (km, cm, °C), Utah and Tahoe stay imperial.
 
 ## Lake Tahoe (CA + NV)
@@ -11,7 +11,7 @@ the **BC region uses metric** (km, cm, °C), Utah and Tahoe stay imperial.
 | Chain controls (R-0 … R-3, closed) | Caltrans CWWP2 `https://cwwp2.dot.ca.gov/data/d3/cc/ccStatusD03.json` (+ `d10/…D10.json` for SR-88 Kirkwood) | Open JSON, no key | Per location: route, direction, lat/lon, status code + text, timestamp. Status `MAX` / `TTA` are truck-only. Live 12-29: SR-89 Emerald Bay `RC` (closed), SR-88 Carson Spur `ROAD CLOSED`, I-80 Donner `R-2`. |
 | Lane / full closures | Caltrans `…/lcs/lcsStatusD03.json` (+ D10) | Open JSON | begin/end lat/lon + route, `typeOfClosure` Full/Lane, start/end epochs, `code1097` = closure actually in place. |
 | Cameras | Caltrans `…/cctv/cctvStatusD03.json` (+ D10) | Open JSON | 39 in-service cameras around Tahoe in D3; still image `currentImageURL`. |
-| Nevada roads (SR-431 Mt Rose Hwy, SR-28 east shore, US-50 Spooner, SR-207 Kingsbury) | NDOT 511 `https://www.nvroads.com/api/v2/get/...` | **Needs a free developer key** (same platform as UDOT) | Don't use the website's internal `/List/GetData` endpoints. Until a key: Nevada roads show "No NDOT report". |
+| Nevada roads (SR-431 Mt Rose Hwy, SR-28 east shore, US-50 Spooner, SR-207 Kingsbury) | NDOT 511 API `https://www.nvroads.com/api/v2/get/...` | **Key required, and NDOT isn't issuing keys** ("APIs currently under review", user 2026-12-29) | nvroads.com robots.txt disallows the map's data endpoints (`/list/getdata/`, `/map/map*/`), so we don't read them, even though the user OK'd scraping. NDOT's public GIS server (gis.dot.nv.gov) has only static inventory; USDOT's WZDx registry has no Nevada feed. Nevada-only roads show "No NDOT feed, check nvroads.com" with a link. Recheck the API each month. |
 | Weather, snow forecast, alerts | NWS `api.weather.gov` | Open | Same pipeline as Utah. |
 | Snow depth | NRCS SNOTEL (CA / NV stations) | Open | Same pipeline as Utah. |
 | Avalanche danger | Sierra Avalanche Center via `api.avalanche.org/v2/public/products/map-layer` | Open | Same feed as UAC. |

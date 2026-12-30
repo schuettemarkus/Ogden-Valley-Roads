@@ -1,6 +1,10 @@
 <script lang="ts">
 	// The logo ("OV Roads ▾") doubles as the region switcher.
-	import { REGIONS } from '#lib/regions.ts';
+	import { AREAS, REGIONS } from '#lib/regions.ts';
+	// Regions listed under their area (Utah, Lake Tahoe, BC); headings only once there's more than one.
+	const groups = Object.values(AREAS)
+		.map((a) => ({ a, regions: REGIONS.filter((r) => r.area === a.id) }))
+		.filter((g) => g.regions.length);
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Wordmark from './Wordmark.svelte';
@@ -87,22 +91,32 @@
 				{#if !region.manual}<span aria-hidden="true">✓</span>{/if}
 			</button>
 			<div class="my-1 h-px bg-[var(--border)]"></div>
-			{#each REGIONS as r (r.id)}
-				<button
-					role="menuitemradio"
-					aria-checked={region.manual === r.id}
-					class="flex h-12 w-full items-center justify-between gap-3 rounded-2xl px-3 text-left text-[15px] hover:bg-surface-2 {region.manual ===
-					r.id
-						? 'font-bold'
-						: ''}"
-					onclick={() => pick(r.id)}
-				>
-					<span>
-						{r.name}
-						<span class="ml-1 text-[12px] font-semibold" style="color:var(--brand)">{r.short} Roads</span>
-					</span>
-					{#if region.manual === r.id}<span aria-hidden="true">✓</span>{/if}
-				</button>
+			{#each groups as g (g.a.id)}
+				{#if groups.length > 1}
+					<p
+						class="px-3 pt-2.5 pb-1 text-[11px] font-semibold tracking-wide text-ink-3 uppercase"
+						role="presentation"
+					>
+						{g.a.name}
+					</p>
+				{/if}
+				{#each g.regions as r (r.id)}
+					<button
+						role="menuitemradio"
+						aria-checked={region.manual === r.id}
+						class="flex h-12 w-full items-center justify-between gap-3 rounded-2xl px-3 text-left text-[15px] hover:bg-surface-2 {region.manual ===
+						r.id
+							? 'font-bold'
+							: ''}"
+						onclick={() => pick(r.id)}
+					>
+						<span>
+							{r.name}
+							<span class="ml-1 text-[12px] font-semibold" style="color:var(--brand)">{r.short} Roads</span>
+						</span>
+						{#if region.manual === r.id}<span aria-hidden="true">✓</span>{/if}
+					</button>
+				{/each}
 			{/each}
 			<div class="my-1 h-px bg-[var(--border)]"></div>
 			<a

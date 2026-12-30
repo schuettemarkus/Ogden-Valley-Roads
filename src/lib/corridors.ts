@@ -8,8 +8,12 @@
 /** [minLat, minLon, maxLat, maxLon] */
 export type BBox = [number, number, number, number];
 
+import type { Agency } from './shared/agency';
+
 export interface CorridorConfig {
 	id: string;
+	/** Who reports this road (UDOT when unset). */
+	agency?: Agency;
 	/** 'valley' roads make up the Ogden Valley road list; 'statewide' are resort access roads elsewhere. */
 	region?: 'valley' | 'statewide';
 	name: string;

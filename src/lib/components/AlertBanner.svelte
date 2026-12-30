@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { agencyName } from '#lib/shared/agency.ts';
+	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
 	// UDOT closures, delays and chain / traction restrictions on the roads of your region,
 	// as a card at the top of the page styled like a row of the road list. Swipe it
 	// sideways (or tap ×) to dismiss; more alerts wait underneath as a stack. Seasonal
@@ -88,10 +90,9 @@
 								<span class="text-ink-2"> · {top.reason}</span>
 							</span>
 							<span class="nums mt-0.5 block text-[12px] text-ink-3">
-								UDOT{top.lastUpdated ? ` · ${timeAgo(top.lastUpdated, clockStore.now)}` : ''}{alerts.length >
-								1
-									? ` · 1 of ${alerts.length}`
-									: ''}
+								{agencyName(CORRIDOR_BY_ID[top.id] ?? {})}{top.lastUpdated
+									? ` · ${timeAgo(top.lastUpdated, clockStore.now)}`
+									: ''}{alerts.length > 1 ? ` · 1 of ${alerts.length}` : ''}
 							</span>
 						</a>
 						<div class="flex shrink-0 flex-col items-end self-start">

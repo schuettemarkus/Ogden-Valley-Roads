@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { setZone, tz } from '#lib/tz.ts';
+	import { AREAS } from '#lib/regions.ts';
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
@@ -23,13 +25,21 @@
 
 	let { children }: LayoutProps = $props();
 
+	// Show times in the timezone of the region's area (Utah: Mountain; Tahoe, BC: Pacific).
+	// Set while deriving, so the zone is in place before the keyed page below renders.
+	const area = $derived.by(() => {
+		const a = AREAS[region.current.area];
+		setZone(a.tz);
+		return a;
+	});
+
 	// Home top bar: date, title and the road summary (seasonal closures excluded).
 	const today = $derived(
 		new Date(clockStore.now).toLocaleDateString('en-US', {
 			weekday: 'long',
 			month: 'long',
 			day: 'numeric',
-			timeZone: 'America/Denver'
+			timeZone: tz()
 		})
 	);
 	const onOverview = $derived(page.url.pathname === '/');
@@ -351,7 +361,8 @@
 				<StormBanner snap={snapshot.data} region={region.current} />
 				<AlertBanner snap={snapshot.data} region={region.current} />
 			{/if}
-			{@render children()}
+			<!-- Re-mount the page when the area (and so the timezone) changes. -->
+			{#key area.id}{@render children()}{/key}
 			<!-- Every page ends with the data age (tap to refresh) and the site links. -->
 			<SiteFooter>{@render updated('rounded-full px-3 py-1.5 hover:bg-ink/5')}</SiteFooter>
 		</main>

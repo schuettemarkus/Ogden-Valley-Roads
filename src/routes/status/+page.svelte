@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tz } from '#lib/tz.ts';
 	// Live status of everything UT Roads depends on: our own API endpoints (checked from
 	// your browser right now), the 2-minute poller, every data source it reads (with a
 	// 30-day uptime history), and the snapshot's integrity checks.
@@ -176,7 +177,7 @@
 		const day = new Date(d.end * 3_600_000).toLocaleDateString('en-US', {
 			month: 'short',
 			day: 'numeric',
-			timeZone: 'America/Denver'
+			timeZone: tz()
 		});
 		const n = d.ok + d.fail;
 		return n ? `${day}: ${d.ok} of ${n} checks worked` : `${day}: no checks recorded`;

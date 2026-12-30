@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatIsoDate } from '#lib/tz.ts';
 	// Big storm alert: 12″+ of NWS forecast snow in the next 7 days at one of your
 	// region's ski areas. Meant to get you stoked — and to plan the powder day.
 	import { tick } from 'svelte';
@@ -22,11 +23,7 @@
 	const storm = $derived(stormFor(snap, region));
 	const shown = $derived(storm && storm.key !== dismissed ? storm : null);
 	const max = $derived(Math.max(1, ...(shown?.days.map((d) => d.inches) ?? [1])));
-	const day = (iso: string, long = false) =>
-		new Date(`${iso}T12:00:00-07:00`).toLocaleDateString('en-US', {
-			weekday: long ? 'long' : 'short',
-			timeZone: 'America/Denver'
-		});
+	const day = (iso: string, long = false) => formatIsoDate(iso, { weekday: long ? 'long' : 'short' });
 
 	function dismiss() {
 		if (!storm) return;

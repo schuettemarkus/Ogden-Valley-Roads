@@ -3,8 +3,24 @@
 
 export type RegionId = 'ogden-valley' | 'salt-lake' | 'park-city' | 'provo' | 'logan';
 
+/** Regions group into areas (a state or a ski region); each has its timezone and units. */
+export type AreaId = 'utah' | 'tahoe' | 'bc';
+export interface Area {
+	id: AreaId;
+	name: string;
+	tz: string;
+	/** Metric shows km, cm and °C (Canada); imperial shows mi, inches and °F. */
+	units: 'imperial' | 'metric';
+}
+export const AREAS: Record<AreaId, Area> = {
+	utah: { id: 'utah', name: 'Utah', tz: 'America/Denver', units: 'imperial' },
+	tahoe: { id: 'tahoe', name: 'Lake Tahoe', tz: 'America/Los_Angeles', units: 'imperial' },
+	bc: { id: 'bc', name: 'British Columbia', tz: 'America/Vancouver', units: 'metric' }
+};
+
 export interface Region {
 	id: RegionId;
+	area: AreaId;
 	name: string;
 	/** Wordmark prefix: "OV" → "OV Roads". */
 	short: string;
@@ -31,6 +47,7 @@ export interface Region {
 export const REGIONS: Region[] = [
 	{
 		id: 'ogden-valley',
+		area: 'utah',
 		name: 'Ogden Valley',
 		short: 'OV',
 		corridorIds: [
@@ -62,6 +79,7 @@ export const REGIONS: Region[] = [
 	},
 	{
 		id: 'salt-lake',
+		area: 'utah',
 		name: 'Salt Lake',
 		short: 'SLC',
 		corridorIds: ['little-cottonwood', 'big-cottonwood', 'parleys'],
@@ -84,6 +102,7 @@ export const REGIONS: Region[] = [
 	},
 	{
 		id: 'park-city',
+		area: 'utah',
 		name: 'Park City',
 		short: 'PC',
 		corridorIds: ['parleys', 'i80-kimball', 'sr-224', 'deer-valley-dr', 'us-40-heber', 'sr-248'],
@@ -106,6 +125,7 @@ export const REGIONS: Region[] = [
 	},
 	{
 		id: 'provo',
+		area: 'utah',
 		name: 'Provo & Sundance',
 		short: 'Provo',
 		corridorIds: ['provo-canyon', 'sr-92-sundance', 'american-fork-canyon'],
@@ -128,6 +148,7 @@ export const REGIONS: Region[] = [
 	},
 	{
 		id: 'logan',
+		area: 'utah',
 		name: 'Logan',
 		short: 'Logan',
 		corridorIds: ['sardine-canyon', 'logan-canyon'],

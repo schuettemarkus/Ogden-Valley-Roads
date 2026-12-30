@@ -3,6 +3,8 @@
 	// what the snow stations saw overnight, the NWS mountain forecast, daylight,
 	// and the roads to the trailheads. Every figure names its source and time.
 	import WxIcon from '#lib/components/WxIcon.svelte';
+	import { formatIsoDate } from '#lib/tz.ts';
+	import { AREAS } from '#lib/regions.ts';
 	import { snapshot } from '#lib/app/snapshot.svelte.ts';
 	import { clockStore } from '#lib/app/now.svelte.ts';
 	import { region } from '#lib/app/region.svelte.ts';
@@ -25,7 +27,7 @@
 	const now = $derived(clockStore.now);
 	const stale = $derived(freshness(snap, now) === 'unavailable');
 
-	const TZ = 'America/Denver';
+	const TZ = $derived(AREAS[region.current.area].tz);
 	const hm = (t: number | null | undefined) =>
 		t ? new Date(t).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }) : '—';
 	const dayName = (t: number) =>
@@ -465,10 +467,7 @@
 									<tr>
 										{#each snowDays.days as d (d.date)}
 											<th scope="col" class="pt-1 text-center text-[11px] font-normal text-ink-3">
-												{new Date(`${d.date}T12:00:00-07:00`).toLocaleDateString('en-US', {
-													timeZone: TZ,
-													weekday: 'short'
-												})}
+												{formatIsoDate(d.date, { weekday: 'short' })}
 											</th>
 										{/each}
 									</tr>

@@ -1,10 +1,12 @@
 // Backcountry morning report: pure helpers over snapshot data. Nothing here
 // invents a value — every figure comes from a named source, or is null.
+import { localDate } from './tz.ts';
 import { REGIONS, type Region } from '#lib/regions.ts';
 import type { AvalancheZone, NwsPeriod, SnowStation } from '#lib/shared/types.ts';
 
 /** Mountain-time calendar date (YYYY-MM-DD). Utah ski season is all MST (UTC−7). */
-export const mtDate = (t: number) => new Date(t - 7 * 3_600_000).toISOString().slice(0, 10);
+/** Calendar day in the region's timezone (name kept from the Utah-only days). */
+export const mtDate = (t: number) => localDate(t);
 
 /** The region whose data (stations, weather, roads) backs a UAC zone, preferring yours. */
 export function regionForZone(zone: string, mine: Region): Region | null {

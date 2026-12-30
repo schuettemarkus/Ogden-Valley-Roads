@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { agencyName } from '#lib/shared/agency.ts';
 	// One road in the list: star on the left (same as the ski-area rows), the road and
 	// its status, and the status icon on the right. The whole row opens the road; the
 	// status word (tap for what it means) and the star are separate controls.
@@ -20,10 +21,14 @@
 	const m = $derived(STATUS_META[c.status]);
 	const color = $derived(stale ? 'var(--unknown)' : m.color);
 	const bg = $derived(stale ? 'var(--unknown-bg)' : m.bg);
-	const word = $derived(c.status === 'UNKNOWN' ? 'No UDOT report' : m.word);
+	const word = $derived(c.status === 'UNKNOWN' ? `No ${agencyName(cfg)} report` : m.word);
 	const meta = $derived(
 		[
-			c.status === 'DELAYS' ? (c.delayNote ? `UDOT: ${c.delayNote}` : 'no delay estimate') : null,
+			c.status === 'DELAYS'
+				? c.delayNote
+					? `${agencyName(cfg)}: ${c.delayNote}`
+					: 'no delay estimate'
+				: null,
 			c.status === 'UNKNOWN' && station?.airTemp != null ? `${Math.round(station.airTemp)}°F at road` : null,
 			c.lastUpdated ? timeAgo(c.lastUpdated, clockStore.now) : null
 		].filter(Boolean)

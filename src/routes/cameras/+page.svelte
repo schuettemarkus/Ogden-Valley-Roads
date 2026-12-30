@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tz } from '#lib/tz.ts';
 	import { ALL_CORRIDORS, CORRIDOR_BY_ID } from '#lib/corridors.ts';
 	import { RESORTS } from '#lib/resorts.ts';
 	import { region } from '#lib/app/region.svelte.ts';
@@ -97,7 +98,7 @@
 	<p class="mt-8 text-[13px] text-ink-3">
 		Camera list and names from UDOT Traffic, fetched {snapshot.data.sources['udot-cameras']?.fetchedAt
 			? new Date(snapshot.data.sources['udot-cameras'].fetchedAt).toLocaleString('en-US', {
-					timeZone: 'America/Denver',
+					timeZone: tz(),
 					hour: 'numeric',
 					minute: '2-digit',
 					timeZoneName: 'short'

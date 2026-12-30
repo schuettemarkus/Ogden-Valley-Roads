@@ -383,5 +383,4 @@
 			We only use your email to announce the app. <a href="/privacy" class="underline">Privacy</a>
 		</p>
 	</section>
-
 {/if}

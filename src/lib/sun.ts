@@ -1,6 +1,7 @@
 // Sunrise, sunset and civil first light from the NOAA solar position equations
 // (the "sunrise equation" with refraction, accurate to about a minute at Utah latitudes).
 // Pure arithmetic on the date and coordinates — no data source involved.
+import { localDate } from './tz.ts';
 
 const RAD = Math.PI / 180;
 
@@ -41,9 +42,9 @@ export interface Daylight {
 
 /** Daylight for the Mountain-time calendar day containing `now`. */
 export function daylight(now: number, lat: number, lon: number): Daylight {
-	// Noon MST of today's local date, so the calculation lands on the right day.
-	const local = new Date(now - 7 * 3_600_000);
-	const noon = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate(), 19);
+	// ~Noon in the mountain west of today's local date, so the calculation lands on the right day.
+	const [y, m, d] = localDate(now).split('-').map(Number);
+	const noon = Date.UTC(y, m - 1, d, 19);
 	const sunrise = sunTime(noon, lat, lon, -0.833, true);
 	const sunset = sunTime(noon, lat, lon, -0.833, false);
 	return {

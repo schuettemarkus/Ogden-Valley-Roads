@@ -59,16 +59,31 @@
 			<circle cx="12" cy="12" r="5" fill="#ffc83d" />
 			<g stroke="#f0a800" stroke-width="2"><path d="M12 3v2M3 12h2M5.6 5.6l1.4 1.4M18.4 5.6 17 7" /></g>
 		{/if}
-		<path d="M10 26h14a5 5 0 0 0 0-10 7 7 0 0 0-13.4 2A4 4 0 0 0 10 26Z" fill="#dfe6ef" stroke="#7b8ca0" stroke-width="1.4" />
+		<path
+			d="M10 26h14a5 5 0 0 0 0-10 7 7 0 0 0-13.4 2A4 4 0 0 0 10 26Z"
+			fill="#dfe6ef"
+			stroke="#7b8ca0"
+			stroke-width="1.4"
+		/>
 	{:else if kind === 'cloud' || kind === 'fog'}
-		<path d="M8 22h16a6 6 0 0 0 0-12 8 8 0 0 0-15.3 2.5A5 5 0 0 0 8 22Z" fill="#c4cfdb" stroke="#7b8ca0" stroke-width="1.4" />
+		<path
+			d="M8 22h16a6 6 0 0 0 0-12 8 8 0 0 0-15.3 2.5A5 5 0 0 0 8 22Z"
+			fill="#c4cfdb"
+			stroke="#7b8ca0"
+			stroke-width="1.4"
+		/>
 		{#if kind === 'fog'}<g stroke="#7b8ca0" stroke-width="2"><path d="M6 26h20M9 29h14" /></g>{/if}
 	{:else if kind === 'wind'}
 		<g stroke="#7b8ca0" stroke-width="2.4">
 			<path d="M4 12h16a4 4 0 1 0-4-4M4 18h22a4 4 0 1 1-4 4M4 24h10" />
 		</g>
 	{:else}
-		<path d="M8 19h16a6 6 0 0 0 0-12 8 8 0 0 0-15.3 2.5A5 5 0 0 0 8 19Z" fill="#c4cfdb" stroke="#7b8ca0" stroke-width="1.4" />
+		<path
+			d="M8 19h16a6 6 0 0 0 0-12 8 8 0 0 0-15.3 2.5A5 5 0 0 0 8 19Z"
+			fill="#c4cfdb"
+			stroke="#7b8ca0"
+			stroke-width="1.4"
+		/>
 		{#if kind === 'rain'}
 			<g stroke="#4aa3ff" stroke-width="2.2"><path d="M11 23l-1.5 4M17 23l-1.5 4M23 23l-1.5 4" /></g>
 		{:else if kind === 'snow'}

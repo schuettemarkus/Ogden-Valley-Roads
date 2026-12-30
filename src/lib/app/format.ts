@@ -1,4 +1,4 @@
-const TZ = 'America/Denver';
+import { tz } from '#lib/tz.ts';
 
 export function timeAgo(ms: number | null, now: number): string {
 	if (ms === null) return 'time not reported';
@@ -14,7 +14,7 @@ export function timeAgo(ms: number | null, now: number): string {
 export function clock(ms: number | null): string {
 	if (ms === null) return '—';
 	return new Date(ms).toLocaleString('en-US', {
-		timeZone: TZ,
+		timeZone: tz(),
 		month: 'short',
 		day: 'numeric',
 		hour: 'numeric',
@@ -26,7 +26,7 @@ export function clock(ms: number | null): string {
 export function dateOnly(ms: number | null): string {
 	if (ms === null) return '—';
 	return new Date(ms).toLocaleDateString('en-US', {
-		timeZone: TZ,
+		timeZone: tz(),
 		month: 'short',
 		day: 'numeric',
 		year: 'numeric'

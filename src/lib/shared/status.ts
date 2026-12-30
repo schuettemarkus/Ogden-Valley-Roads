@@ -6,6 +6,7 @@
 // Dry with no restriction, a working events feed, and nothing worse.
 // Missing data is UNKNOWN ("No UDOT report"), never OPEN.
 
+import { agencyName } from './agency';
 import type { CorridorConfig } from '../corridors';
 import type { CorridorStatus, Notice, RoadCondition, RoadEvent, SourceRef, Status } from './types';
 
@@ -245,7 +246,7 @@ export function computeCorridorStatus(i: StatusInputs): CorridorStatus {
 		return result('UNKNOWN', 'UDOT road-condition report is more than 24 h old', reported.map(conditionRef));
 	}
 
-	return result('UNKNOWN', corridor.noReport ?? 'No UDOT report for this road', []);
+	return result('UNKNOWN', corridor.noReport ?? `No ${agencyName(corridor)} report for this road`, []);
 }
 
 /** Corridors that are closed for the season are reported separately, not in the headline. */

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { agencyName } from '#lib/shared/agency.ts';
 	import WxIcon from '#lib/components/WxIcon.svelte';
 	import { page } from '$app/state';
 	import { CORRIDOR_BY_ID } from '#lib/corridors.ts';
@@ -30,7 +31,7 @@
 
 	async function share() {
 		if (!cfg || !c) return;
-		const text = `${cfg.name} (${cfg.route}): ${c.status === 'UNKNOWN' ? 'No UDOT report' : c.status} — ${c.reason}`;
+		const text = `${cfg.name} (${cfg.route}): ${c.status === 'UNKNOWN' ? `No ${agencyName(cfg)} report` : c.status} — ${c.reason}`;
 		try {
 			if (navigator.share)
 				await navigator.share({ title: `UT Roads — ${cfg.name}`, text, url: location.href });
